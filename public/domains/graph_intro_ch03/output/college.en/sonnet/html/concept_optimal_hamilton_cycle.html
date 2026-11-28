@@ -40,7 +40,28 @@ section:first-of-type{border-top:none;padding-top:0}
 <p><strong>Worked example.</strong> Suppose four cities — A, B, C, D — have travel costs given by a symmetric matrix:</p>
 $$\begin{pmatrix} 0 & 10 & 15 & 20 \\ 10 & 0 & 35 & 25 \\ 15 & 35 & 0 & 30 \\ 20 & 25 & 30 & 0 \end{pmatrix}$$
 <p>There are three distinct cycles to evaluate:</p>
-<p>| Cycle | Total cost | |---|---| | A → B → C → D → A | $10 + 35 + 30 + 20 = 95$ | | A → B → D → C → A | $10 + 25 + 30 + 15 = 80$ | | A → C → B → D → A | $15 + 35 + 25 + 20 = 95$ |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Cycle</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Total cost</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">A → B → C → D → A</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$10 + 35 + 30 + 20 = 95$</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">A → B → D → C → A</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$10 + 25 + 30 + 15 = 80$</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">A → C → B → D → A</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$15 + 35 + 25 + 20 = 95$</td>
+    </tr>
+  </tbody>
+</table>
 <p>The optimal Hamilton cycle is <strong>A → B → D → C → A</strong> with total cost <strong>80</strong>.</p>
 <p><strong>Problem-solving application.</strong> When exact enumeration is too slow, the <strong>nearest-neighbor heuristic</strong> provides a fast approximation: start at any city, always travel next to the closest unvisited city, and return home at the end. Applied to the example above starting at A: A → B (cost 10) → D (cost 25) → C (cost 30) → A (cost 15) = 80, which happens to be optimal here. In general the heuristic can miss the true optimum, but it runs in $O(n^2)$ time versus the exponential cost of brute force. For guaranteed optimality on larger instances, algorithms like branch-and-bound or integer linear programming are used in practice.</p>
   </main>

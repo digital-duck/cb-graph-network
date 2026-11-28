@@ -38,7 +38,28 @@ section:first-of-type{border-top:none;padding-top:0}
 <p>A <strong>router</strong> is a networking device (or software process) that forwards data packets between different networks, using destination addresses to decide the best path for each packet. Where a switch connects devices within the same network, a router connects <em>different</em> networks — your home Wi-Fi to your ISP, your ISP to the wider internet, or one corporate subnet to another. Every time you load a webpage, your request may hop through a dozen routers before reaching the server.</p>
 <p>Routers maintain a <strong>routing table</strong>: a map from destination IP address ranges to next-hop addresses or outgoing interfaces. When a packet arrives, the router inspects its destination IP, finds the longest matching prefix in the table, and forwards the packet accordingly. If no specific route matches, the packet goes to a <strong>default route</strong> (often written <code>0.0.0.0/0</code>), which points toward the broader internet.</p>
 <p><strong>Worked example.</strong> Suppose a router has this simplified table:</p>
-<p>| Destination | Next Hop | |-------------|----------| | 10.0.1.0/24 | eth0 (local) | | 10.0.2.0/24 | eth1 (local) | | 0.0.0.0/0   | 203.0.113.1 (ISP gateway) |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Destination</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Next Hop</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">10.0.1.0/24</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">eth0 (local)</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">10.0.2.0/24</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">eth1 (local)</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0.0.0.0/0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">203.0.113.1 (ISP gateway)</td>
+    </tr>
+  </tbody>
+</table>
 <p>A packet destined for <code>10.0.2.47</code> matches the second row (longest prefix), so the router sends it out <code>eth1</code>. A packet destined for <code>8.8.8.8</code> matches only the default route and is handed off to the ISP gateway.</p>
 <p>You can inspect your own machine's routing table with a single command:</p>
 <pre><code>ip route show        # Linux

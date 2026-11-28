@@ -37,7 +37,32 @@ section:first-of-type{border-top:none;padding-top:0}
     <h2 id="http">Http</h2>
 <p><strong>HyperText Transfer Protocol (HTTP)</strong> is the request-response protocol that powers communication on the web. When your browser loads a page, it sends an HTTP request to a server; the server processes it and returns an HTTP response. Every interaction — fetching HTML, submitting a form, calling an API — follows this same pattern.</p>
 <p>An HTTP message has two parts: <strong>headers</strong> (metadata about the message) and an optional <strong>body</strong> (the actual content). Requests include a method that signals intent:</p>
-<p>| Method | Purpose | |--------|---------| | <code>GET</code> | Retrieve a resource | | <code>POST</code> | Send data to create or process | | <code>PUT</code> / <code>PATCH</code> | Update a resource | | <code>DELETE</code> | Remove a resource |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Method</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;"><code>GET</code></td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Retrieve a resource</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;"><code>POST</code></td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Send data to create or process</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;"><code>PUT</code> / <code>PATCH</code></td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Update a resource</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;"><code>DELETE</code></td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Remove a resource</td>
+    </tr>
+  </tbody>
+</table>
 <p>Responses carry a <strong>status code</strong> that tells you what happened: <code>200 OK</code> (success), <code>404 Not Found</code> (resource missing), <code>500 Internal Server Error</code> (server crashed), and so on.</p>
 <p><strong>Worked example.</strong> Suppose you want to fetch JSON data from a public API using Python:</p>
 <pre><code>import requests

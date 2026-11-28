@@ -39,7 +39,47 @@ section:first-of-type{border-top:none;padding-top:0}
 <p>To compute it, count how many nodes have each degree, then divide by the total number of nodes $N$:</p>
 $$P(k) = \frac{\text{number of nodes with degree } k}{N}$$
 <p><strong>Worked example.</strong> Suppose a small network has 10 nodes with degrees: 1, 2, 2, 3, 3, 3, 4, 4, 5, 7. Count the occurrences:</p>
-<p>| $k$ | Count | $P(k)$ | |-----|-------|--------| | 1   | 1     | 0.10   | | 2   | 2     | 0.20   | | 3   | 3     | 0.30   | | 4   | 2     | 0.20   | | 5   | 1     | 0.10   | | 7   | 1     | 0.10   |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$k$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Count</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$P(k)$</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0.10</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">2</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">2</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0.20</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">3</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">3</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0.30</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">4</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">2</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0.20</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">5</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0.10</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">7</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0.10</td>
+    </tr>
+  </tbody>
+</table>
 <p>The distribution sums to 1. The mean degree is $\langle k \rangle = \frac{1}{N}\sum_i k_i = \frac{1+2+2+3+3+3+4+4+5+7}{10} = 3.4$.</p>
 <p><strong>Why it matters for problem-solving.</strong> The shape of $P(k)$ distinguishes fundamentally different network types. A random (Erdős–Rényi) graph produces a bell-shaped, Poisson-like distribution centered near $\langle k \rangle$ — most nodes have roughly the same number of connections. Real-world networks like the internet, citation graphs, and follower graphs instead follow a <strong>power law</strong>: $P(k) \propto k^{-\gamma}$, which appears as a straight line on a log-log plot. These are called <strong>scale-free networks</strong>. A handful of nodes (hubs) accumulate enormous degree while the vast majority have very few connections.</p>
 <p>This distinction has practical consequences. In a scale-free network, removing nodes at random rarely disrupts the network because most nodes are low-degree. But targeted removal of the top hubs (highest-degree nodes) can fragment the entire network rapidly — a fact exploited in both cybersecurity (attacking infrastructure) and epidemiology (vaccinating superspreaders). Computing and plotting the degree distribution is therefore the first diagnostic step when analyzing any real network.</p>

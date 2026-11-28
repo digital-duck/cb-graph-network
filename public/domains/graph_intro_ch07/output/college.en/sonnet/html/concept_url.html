@@ -46,7 +46,40 @@ section:first-of-type{border-top:none;padding-top:0}
 <li><strong>fragment</strong> — after <code>#</code>, identifies a section within the page (handled by the browser, never sent to the server)</li>
 <p><strong>Worked example.</strong> Dissect this URL:</p>
 <pre><code>https://api.weather.io:443/v2/forecast?city=Austin&amp;days=5#summary</code></pre>
-<p>| Part | Value | |---|---| | Scheme | <code>https</code> | | Host | <code>api.weather.io</code> | | Port | <code>443</code> (explicit, but default for HTTPS) | | Path | <code>/v2/forecast</code> | | Query | <code>city=Austin&amp;days=5</code> | | Fragment | <code>summary</code> |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Part</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Scheme</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;"><code>https</code></td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Host</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;"><code>api.weather.io</code></td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Port</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;"><code>443</code> (explicit, but default for HTTPS)</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Path</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;"><code>/v2/forecast</code></td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Query</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;"><code>city=Austin&amp;days=5</code></td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Fragment</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;"><code>summary</code></td>
+    </tr>
+  </tbody>
+</table>
 <p>The server receives everything up to but not including <code>#summary</code>; the fragment is purely client-side.</p>
 <p><strong>Problem-solving application.</strong> When building a Python script that calls a REST API, hardcoding query strings is fragile. Use <code>urllib.parse.urlencode</code> to construct the query safely:</p>
 <pre><code>from urllib.parse import urlencode

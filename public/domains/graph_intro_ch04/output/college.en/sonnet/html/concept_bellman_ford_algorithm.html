@@ -38,7 +38,36 @@ section:first-of-type{border-top:none;padding-top:0}
 <p>Finding the shortest path between two points is straightforward when all edges have non-negative weights — Dijkstra's algorithm handles that efficiently. But what happens when some edges carry negative weights? A road network with tolls might use negative weights to represent rebates, or a financial graph might model arbitrage opportunities. Dijkstra's algorithm breaks in these cases. The <strong>Bellman-Ford algorithm</strong> solves the single-source shortest path problem even when edge weights are negative, and it detects negative-weight cycles — loops whose total cost is negative, meaning no finite shortest path exists.</p>
 <p>The core idea is relaxation. For a graph with $V$ vertices and $E$ edges, Bellman-Ford initializes the distance to the source as $0$ and all others as $\infty$. It then repeats the following step exactly $V - 1$ times: for every edge $(u, v)$ with weight $w$, if $d[u] + w < d[v]$, update $d[v] = d[u] + w$. After $V - 1$ passes, if any distance can still be reduced, a negative-weight cycle exists.</p>
 <p><strong>Worked example.</strong> Consider a graph with vertices $\{A, B, C\}$ and edges $A \to B$ (weight $4$), $A \to C$ (weight $2$), $C \to B$ (weight $-3$). Source is $A$.</p>
-<p>| Pass | $d[A]$ | $d[B]$ | $d[C]$ | |------|--------|--------|--------| | Init | $0$ | $\infty$ | $\infty$ | | 1 | $0$ | $4$ | $2$ | | 2 | $0$ | $-1$ | $2$ |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Pass</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$d[A]$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$d[B]$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$d[C]$</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Init</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$0$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$\infty$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$\infty$</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$0$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$4$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$2$</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">2</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$0$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$-1$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$2$</td>
+    </tr>
+  </tbody>
+</table>
 <p>After pass 1, $d[B]$ updates to $4$ via $A \to B$ and $d[C]$ to $2$ via $A \to C$. In pass 2, the path $A \to C \to B$ gives $2 + (-3) = -1 < 4$, so $d[B]$ drops to $-1$. The algorithm terminates with shortest distances $d[B] = -1$, $d[C] = 2$.</p>
 <p><strong>Problem-solving application.</strong> In Python, implement Bellman-Ford by iterating over all edges $V - 1$ times and adding a final check for negative cycles:</p>
 <pre><code>def bellman_ford(graph, source):

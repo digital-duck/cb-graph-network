@@ -40,7 +40,42 @@ section:first-of-type{border-top:none;padding-top:0}
 $$\sum_{v \in V} \deg(v) = 2|E|$$
 <p>This is sometimes called the Handshaking Lemma, and it has an immediate consequence: the number of odd-degree vertices in any graph is always even.</p>
 <p><strong>Worked example.</strong> Consider a graph with five vertices and the edge list $\{(A,B),\,(A,C),\,(B,C),\,(B,D),\,(C,E)\}$. Count the edges touching each vertex:</p>
-<p>| Vertex | Edges | Degree | |--------|-------|--------| | $A$ | $AB, AC$ | 2 | | $B$ | $AB, BC, BD$ | 3 | | $C$ | $AC, BC, CE$ | 3 | | $D$ | $BD$ | 1 | | $E$ | $CE$ | 1 |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Vertex</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Edges</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Degree</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$A$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$AB, AC$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">2</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$B$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$AB, BC, BD$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">3</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$C$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$AC, BC, CE$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">3</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$D$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$BD$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$E$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$CE$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+    </tr>
+  </tbody>
+</table>
 <p>Sum of degrees: $2+3+3+1+1 = 10 = 2 \times 5$ edges. ✓</p>
 <p><strong>Problem-solving application.</strong> Degree is one of the first things practitioners check when exploring a real network. In a social graph where vertices are users and edges are connections, degree measures raw connectivity: a vertex with very high degree (a <strong>hub</strong>) may be an influencer or a single point of failure. In a road network, a low-degree intersection is a potential bottleneck.</p>
 <pre><code>import networkx as nx
