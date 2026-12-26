@@ -1,6 +1,6 @@
 {
-  "name": "ConceptBook Graph Network",
-  "short_name": "Graph Network",
+  "name": "Graph Theory",
+  "short_name": "Graph Theory",
   "description": "Concept books read through their concept graphs.",
   "start_url": "./",
   "scope": "./",

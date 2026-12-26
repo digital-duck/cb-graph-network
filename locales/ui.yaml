@@ -22,8 +22,8 @@ _meta:
 
 app:
   title:
-    en: ConceptBook
-    zh: 概念书
+    en: Graph Theory
+    zh: 图论
   tagline:
     en: Explore knowledge through concept graphs
     zh: 通过概念图探索知识
