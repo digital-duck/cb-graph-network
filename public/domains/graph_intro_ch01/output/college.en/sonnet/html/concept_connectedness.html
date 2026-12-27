@@ -6,11 +6,15 @@
 <title>Connectedness | Graph Intro Ch01</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,26 +45,29 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="connectedness">Connectedness</h2>
-<p>A graph is <strong>connected</strong> if there is a path between every pair of vertices — you can travel from any node to any other node by following edges. If even one pair of vertices has no path between them, the graph is <strong>disconnected</strong>, and it breaks into two or more <strong>connected components</strong>: maximal subgraphs that are themselves connected internally but share no edges with each other.</p>
-<p>Connectedness is one of the first structural questions you ask about any network: can every city be reached from every other city? Can every computer in a network communicate with every other? If the answer is no, the graph's components reveal natural fault lines in the system.</p>
-<p><strong>Worked example.</strong> Consider a graph with six vertices $\{A, B, C, D, E, F\}$ and edges $\{AB, BC, AC, DE\}$. Starting from $A$, you can reach $B$ via edge $AB$, and $C$ via edge $AC$ or the path $A \to B \to C$. But there is no path from $A$ to $D$, $E$, or $F$. Running a depth-first search (DFS) from $A$ visits $\{A, B, C\}$ and then stops — it never reaches the rest. Restarting DFS from $D$ visits $\{D, E\}$, and a final restart from $F$ visits $\{F\}$ alone. The graph has three connected components: $\{A, B, C\}$, $\{D, E\}$, and $\{F\}$.</p>
-<p><strong>Problem-solving application.</strong> To find all connected components in code, run a DFS or BFS from each unvisited vertex and label every vertex you reach with the same component ID. The number of times you restart the search equals the number of components.</p>
-<pre><code>def connected_components(graph):
-    visited = {}
-    component_id = 0
-    for node in graph:
-        if node not in visited:
-            stack = [node]
-            while stack:
-                v = stack.pop()
-                if v not in visited:
-                    visited[v] = component_id
-                    stack.extend(graph[v])
-            component_id += 1
-    return visited</code></pre>
-<p>This runs in $O(V + E)$ time, where $V$ is the number of vertices and $E$ the number of edges — you visit each vertex and edge at most once. A practical check: if the returned dictionary maps every vertex to the same component ID, the graph is connected. Connectedness also determines whether algorithms like Dijkstra's shortest path will reach all nodes from a given source — if the graph is disconnected, you must run the algorithm once per component.</p>
+<p><strong>Definition.</strong> A graph $G = (V, E)$ is <strong>connected</strong> if every pair of distinct vertices $u, v \in V$ is joined by a path, which is a sequence of adjacent vertices with no repeats. Otherwise, $G$ splits into <strong>connected components</strong>: maximal sets of vertices that can all reach one another. "Maximal" means no further vertex can be added. "Reachable from" is an equivalence relation (reflexive, symmetric, transitive), so the components partition $V$. Every vertex lies in exactly one.</p>
+<p><strong>A key theorem.</strong> A graph with $n$ vertices and $m$ edges has at least $n - m$ components. Therefore a connected graph needs $m \ge n - 1$.</p>
+<p><em>Proof.</em> With no edges, there are $n$ components. Add the edges one at a time. Each edge either joins two components, lowering the count by exactly 1, or lies inside one component, leaving the count unchanged. After $m$ edges, at least $n - m$ components remain. $\blacksquare$</p>
+<p><strong>Worked example.</strong> Let $V = \{1,\dots,7\}$ with edges $12, 23, 13, 45, 56$. To find the components, pick an unvisited vertex, explore everything reachable from it, and repeat.</p>
+<li>Start at 1: reach 2 and 3, giving $\{1,2,3\}$.</li>
+<li>Start at 4: reach 5, then 6, giving $\{4,5,6\}$.</li>
+<li>Start at 7: it has no edges, giving $\{7\}$.</li>
+<p>There are three components, so $G$ is disconnected.</p>
+<pre class="mermaid">graph LR
+    1 --- 2
+    2 --- 3
+    1 --- 3
+    4 --- 5
+    5 --- 6
+    7</pre>
+<p><em>The example graph, with three connected components.</em></p>
+<p>Using breadth-first or depth-first search, this procedure takes $O(n + m)$ time with adjacency lists, since each vertex is visited once and each edge is examined twice.</p>
+<p><strong>Problem-solving application.</strong> A company has 7 servers cabled as above. What is the fewest number of new cables that lets every server communicate with every other, possibly through intermediaries?</p>
+<p>Each new cable merges at most two components. Going from 3 components to 1 therefore requires at least $3 - 1 = 2$ cables. Two also suffice: add $34$ and $67$. In general, a graph with $c$ components needs exactly $c - 1$ new edges.</p>
+<p>Notice the trap in edge counting. The new network has $7 \ge n - 1 = 6$ edges, but having enough edges never <em>guarantees</em> connectivity. The original triangle $\{1,2,3\}$ spends one edge on a cycle without reaching anything new. To prove a graph is connected, run a search and confirm that it visits all $n$ vertices.</p>
+<p><strong>Try it.</strong> A graph has 20 vertices and 14 edges. What is the minimum possible number of components? (Answer: $20 - 14 = 6$, achieved when the graph has no cycles.)</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

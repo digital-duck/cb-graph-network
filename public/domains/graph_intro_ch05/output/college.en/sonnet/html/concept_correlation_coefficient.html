@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Correlation Coefficient | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="correlation-coefficient">Correlation Coefficient</h2>
+<p>The <strong>correlation coefficient</strong> $r$ measures the strength and direction of the <em>linear</em> association between two paired variables. For data $(x_1,y_1),\dots,(x_n,y_n)$ with means $\bar{x}$ and $\bar{y}$, the Pearson correlation coefficient is</p>
+$$
+r=\frac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}},\qquad S_{xy}=\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})
+$$
+<p>where $S_{xx}$ and $S_{yy}$ are the corresponding sums of squared deviations. It is defined only when both variables actually vary.</p>
+<p>The numerator is positive when the variables tend to be above or below their means together, and negative when they tend to move oppositely. The denominator removes units and scale.</p>
+<p><strong>Why $-1 \le r \le 1$.</strong> The Cauchy–Schwarz inequality states that $|S_{xy}| \le \sqrt{S_{xx}S_{yy}}$. Equality holds exactly when the deviations are proportional, so $r=\pm1$ means every point lies on one non-horizontal, non-vertical line.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Five students report hours studied, $x = 1,2,3,4,5$, and earn scores $y = 52,60,57,71,75$.</p>
+<li>The means are $\bar{x}=3$ and $\bar{y}=63$.</li>
+<li>The $x$ deviations are $-2,-1,0,1,2$.</li>
+<li>The $y$ deviations are $-11,-3,-6,8,12$.</li>
+<li>Therefore $S_{xy}=57$, $S_{xx}=10$, and $S_{yy}=374$.</li>
+$$
+r=\frac{57}{\sqrt{(10)(374)}}\approx 0.93
+$$
+<p>This is a strong positive linear association. In a least-squares line fit, $r^2\approx0.87$ means the line accounts for about 87% of the variation in scores.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> A sixth student studies 10 hours but scores 50. How does $r$ change?</p>
+<p><strong>Solution.</strong> Recompute both means and all three sums for six points:</p>
+$$
+r=\frac{-18.83}{\sqrt{(50.83)(514.83)}}\approx -0.12
+$$
+<p>One unusual point changes a strong positive correlation into a weak negative one. Plot the data before interpreting $r$, and investigate outliers rather than deleting them automatically.</p>
+<p><strong>Check two other traps:</strong></p>
+<li><strong>Curvature:</strong> For $y=x^2$ at $x=-2,-1,0,1,2$, $r=0$, although $x$ completely determines $y$. Zero correlation does not imply no relationship.</li>
+<li><strong>Causation:</strong> A large $r$ does not show that changing $x$ causes $y$ to change. Prior preparation could influence both study time and scores. A randomized experiment provides much stronger causal evidence.</li>
+<p><strong>Try it:</strong> If scores in the original data are all raised by 5 points, what happens to $r$? It remains about $0.93$, because every deviation from the mean is unchanged.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

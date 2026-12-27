@@ -6,11 +6,15 @@
 <title>Router | Graph Intro Ch07</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,40 +45,29 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="router">Router</h2>
-<p>A <strong>router</strong> is a networking device (or software process) that forwards data packets between different networks, using destination addresses to decide the best path for each packet. Where a switch connects devices within the same network, a router connects <em>different</em> networks — your home Wi-Fi to your ISP, your ISP to the wider internet, or one corporate subnet to another. Every time you load a webpage, your request may hop through a dozen routers before reaching the server.</p>
-<p>Routers maintain a <strong>routing table</strong>: a map from destination IP address ranges to next-hop addresses or outgoing interfaces. When a packet arrives, the router inspects its destination IP, finds the longest matching prefix in the table, and forwards the packet accordingly. If no specific route matches, the packet goes to a <strong>default route</strong> (often written <code>0.0.0.0/0</code>), which points toward the broader internet.</p>
-<p><strong>Worked example.</strong> Suppose a router has this simplified table:</p>
-<table style="border-collapse: collapse; border: 1px solid #333;">
-  <thead>
-    <tr>
-      <th style="border: 1px solid #333; padding: 6px 12px;">Destination</th>
-      <th style="border: 1px solid #333; padding: 6px 12px;">Next Hop</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">10.0.1.0/24</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">eth0 (local)</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">10.0.2.0/24</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">eth1 (local)</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">0.0.0.0/0</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">203.0.113.1 (ISP gateway)</td>
-    </tr>
-  </tbody>
-</table>
-<p>A packet destined for <code>10.0.2.47</code> matches the second row (longest prefix), so the router sends it out <code>eth1</code>. A packet destined for <code>8.8.8.8</code> matches only the default route and is handed off to the ISP gateway.</p>
-<p>You can inspect your own machine's routing table with a single command:</p>
-<pre><code>ip route show        # Linux
-netstat -rn          # macOS / Linux
-route print          # Windows</code></pre>
-<p>The output shows each destination prefix, the gateway (next hop), and the interface.</p>
-<p><strong>Problem-solving application.</strong> Suppose two office subnets — <code>192.168.10.0/24</code> and <code>192.168.20.0/24</code> — cannot reach each other. To diagnose: run <code>ip route show</code> on a machine in each subnet and check whether a route to the other subnet exists. If not, either add a static route (<code>ip route add 192.168.20.0/24 via &lt;router-IP&gt;</code>) or configure a dynamic routing protocol (like OSPF or BGP) so routers exchange table entries automatically. Most connectivity failures reduce to a missing or incorrect route entry — reading the routing table is always the first diagnostic step.</p>
+<p>A <strong>router</strong> is a network node that connects two or more networks and forwards each packet toward its destination. It decides where to send a packet mainly from the <strong>network identifier</strong> (prefix) of the destination IP address, so it can store one entry for a whole block of addresses instead of one per device.</p>
+<p>Each entry in a router's <strong>forwarding table</strong> pairs a prefix $P$ and a prefix length $n$ with a next hop. An IPv4 address has 32 bits, and the notation $/n$ means the first $n$ bits identify the network. The subnet mask $M$ has $n$ ones followed by $32 - n$ zeros. A destination address $D$ matches an entry when</p>
+$$D \mathbin{\&} M = P$$
+<p>where $\&$ is the bitwise AND. Several entries may match, and the router then chooses the one with the largest $n$. This rule is called <strong>longest prefix match</strong>: the most specific route wins.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A router has this forwarding table:</p>
+<p>| Prefix | Next hop | |---|---| | 192.168.0.0/16 | A | | 192.168.10.0/24 | B | | 192.168.10.128/25 | C | | 0.0.0.0/0 | Internet provider |</p>
+<p>Where does a packet for 192.168.10.77 go?</p>
+<li><strong>/16:</strong> The first two octets, 192.168, match.</li>
+<li><strong>/24:</strong> The first three octets, 192.168.10, match.</li>
+<li><strong>/25:</strong> This block covers last octets 128 through 255. Since $77 < 128$, it does not match.</li>
+<li><strong>/0:</strong> The default route matches every address.</li>
+<p>The longest matching prefix is /24, so the packet goes to <strong>B</strong>.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> Using the same table, route packets for 192.168.10.200, 192.168.44.5, and 8.8.8.8.</p>
+<p><strong>Strategy:</strong> Find every matching block, then keep the longest prefix.</p>
+<li><strong>192.168.10.200:</strong> The last octet, 200, falls in the /25 range, so the next hop is <strong>C</strong>.</li>
+<li><strong>192.168.44.5:</strong> The third octet is not 10, so only the /16 and default routes match. The next hop is <strong>A</strong>.</li>
+<li><strong>8.8.8.8:</strong> Only the default route matches, so the packet goes to the <strong>Internet provider</strong>.</li>
+<p><strong>Extension:</strong> Suppose B and C must be replaced by a single new device, D. Because the /25 block lies entirely inside the /24 block, you can delete the /25 entry and change the /24 next hop to D. Every address that previously went to B or C now reaches D, and the table is smaller.</p>
+<p>At each hop, a router also decreases the packet's <strong>time to live</strong> (TTL) by one and discards the packet if it reaches zero. This prevents a routing loop from circulating packets forever. When troubleshooting, check both questions: which entry matches best, and does the chosen path actually make progress toward the destination?</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

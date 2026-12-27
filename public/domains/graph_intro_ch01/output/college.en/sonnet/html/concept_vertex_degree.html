@@ -6,11 +6,15 @@
 <title>Vertex Degree | Graph Intro Ch01</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,14 +45,30 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="vertex-degree">Vertex Degree</h2>
-<p>The <strong>degree</strong> of a vertex in a graph is the number of edges directly connected to it. If vertex $v$ has degree $k$, written $\deg(v) = k$, then exactly $k$ edges touch $v$. A vertex with degree 0 is called <strong>isolated</strong> — it has no neighbors. A vertex with degree 1 is a <strong>leaf</strong>, common in tree structures. In directed graphs the concept splits into <strong>in-degree</strong> (edges arriving) and <strong>out-degree</strong> (edges leaving), but for undirected graphs a single degree value suffices.</p>
-<p>One foundational fact connects vertex degrees to the total number of edges. If a graph $G$ has $n$ vertices and $m$ edges, then</p>
-$$\sum_{v \in G} \deg(v) = 2m$$
-<p>because every edge contributes exactly 1 to the degree of each of its two endpoints, so the sum double-counts every edge. An immediate corollary: the number of vertices with odd degree is always even.</p>
-<p><strong>Worked example.</strong> Consider a social network with five people — Alice, Bob, Carlos, Dana, and Eve — where friendships form the edges: Alice–Bob, Alice–Carlos, Bob–Dana, Carlos–Dana, Dana–Eve. Listing degrees: $\deg(\text{Alice}) = 2$, $\deg(\text{Bob}) = 2$, $\deg(\text{Carlos}) = 2$, $\deg(\text{Dana}) = 3$, $\deg(\text{Eve}) = 1$. The sum is $2+2+2+3+1 = 10 = 2 \times 5$, confirming the handshaking identity with $m = 5$ edges. Dana is the most connected person; Eve is a leaf.</p>
-<p><strong>Problem-solving application.</strong> Degree sequences are a quick sanity check when building or validating graph data. Suppose you're given a claimed degree sequence $[3, 3, 2, 2, 1, 1]$ and asked whether a valid simple graph exists. First, sum the degrees: $3+3+2+2+1+1 = 12$, which is even, so the handshaking identity is not violated — a necessary condition. The Erdős–Gallai theorem gives a complete test, but for small cases you can often construct the graph directly: pair the two degree-3 vertices together and with two degree-2 vertices, then attach the degree-1 vertices. If construction succeeds, the sequence is <strong>graphical</strong>. In code or algorithm design, computing degree for every vertex takes $O(m)$ time (one pass over the edge list), making it one of the cheapest structural features to extract — and often the first one queried when profiling network connectivity or detecting hub nodes in scale-free graphs.</p>
+<h3 id="definition">Definition</h3>
+<p>Let $G = (V, E)$ be a finite undirected graph, possibly with loops and multiple edges. The <strong>degree</strong> of a vertex $v \in V$, written $\delta(v)$, is the number of edges incident with $v$, with each loop counted twice. A loop counts twice because both of its ends attach to $v$. A vertex with $\delta(v) = 0$ is <strong>isolated</strong>, and one with $\delta(v) = 1$ is a <strong>pendant vertex</strong>.</p>
+<h3 id="the-handshaking-theorem">The Handshaking Theorem</h3>
+<p>For any such graph,</p>
+$$
+\sum_{v \in V} \delta(v) = 2|E|
+$$
+<p><strong>Proof.</strong> Count the edge ends in $G$. Grouping them by vertex gives the sum of the degrees. Grouping them by edge gives $2|E|$, since every edge, including a loop, has exactly two ends. Both methods count the same set. $\blacksquare$</p>
+<p><strong>Corollary.</strong> The number of odd-degree vertices is even. Otherwise, the degree sum would be odd, contradicting the theorem.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Let $G$ have vertices $a, b, c, d$ and edges $ab$, $ac$, $bc$, $cd$, plus a loop at $d$.</p>
+<p>| Vertex | Incident edges | Degree | |---|---|---| | $a$ | $ab$, $ac$ | 2 | | $b$ | $ab$, $bc$ | 2 | | $c$ | $ac$, $bc$, $cd$ | 3 | | $d$ | $cd$, loop | $1 + 2 = 3$ |</p>
+<p>The degree sum is $2+2+3+3 = 10 = 2 \cdot 5$, matching the five edges. Exactly two vertices have odd degree, as the corollary allows.</p>
+<h3 id="problem-solving-applications">Problem-Solving Applications</h3>
+<p><strong>1. Ruling out a network.</strong> Can 9 computers each be directly cabled to exactly 5 others? The degree sum would be $9 \cdot 5 = 45$. Since 45 is odd, no such network exists.</p>
+<p><strong>2. Finding an unknown vertex count.</strong> A graph has 12 edges. Two vertices have degree 5, and all others have degree 2. If there are $k$ other vertices, then</p>
+$$
+2(5) + 2k = 2(12)
+$$
+<p>so $k = 7$, giving 9 vertices in total.</p>
+<p><strong>3. Testing a degree list.</strong> A <strong>simple graph</strong> has no loops or multiple edges. Can one have degrees $3, 3, 1, 1$? The sum is 8, which is even, so the theorem does not rule it out. However, with four vertices, each degree-3 vertex must connect to all three others. Each remaining vertex would then have degree at least 2, not 1. No such simple graph exists.</p>
+<p><strong>Strategy:</strong> Check the parity of the degree sum first. An odd sum proves impossibility, but an even sum does not guarantee that a <em>simple</em> graph exists. You must still check the structural constraints.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

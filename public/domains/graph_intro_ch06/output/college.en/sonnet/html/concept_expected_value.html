@@ -6,11 +6,15 @@
 <title>Expected Value | Graph Intro Ch06</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,20 +45,43 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="expected-value">Expected Value</h2>
-<p>The <strong>expected value</strong> of a random variable is the long-run average outcome you would observe if you repeated an experiment many times. It does not predict any single trial — it describes where outcomes cluster on average. Formally, for a discrete random variable $X$ taking values $x_1, x_2, \ldots, x_n$ with probabilities $p_1, p_2, \ldots, p_n$:</p>
-$$E[X] = \sum_{i=1}^{n} x_i \cdot p_i$$
-<p>This is a weighted average: each outcome is weighted by how likely it is to occur.</p>
-<p><strong>Worked example.</strong> Suppose a carnival game costs $\$2$ to play. You roll a standard six-sided die: rolling a 6 pays $\$8$, rolling a 4 or 5 pays $\$3$, and anything else pays nothing. What is your expected net gain per play?</p>
-<p>First, compute expected gross winnings:</p>
-$$E[\text{winnings}] = 8 \cdot \frac{1}{6} + 3 \cdot \frac{2}{6} + 0 \cdot \frac{3}{6} = \frac{8}{6} + \frac{6}{6} = \frac{14}{6} \approx \$2.33$$
-<p>Subtract the $\$2$ entry fee:</p>
-$$E[\text{net}] = 2.33 - 2.00 = +\$0.33$$
-<p>On average, you gain about 33 cents per play — the game favors you slightly. A carnival operator would lose money long-term at these odds, which is why real carnival games are designed so $E[\text{net}] < 0$ for the player.</p>
-<p><strong>Problem-solving application.</strong> Expected value drives decisions wherever outcomes are uncertain. An insurance company pricing a policy calculates the expected payout across thousands of customers and sets premiums above that figure to ensure profit. A software team deciding whether to refactor a legacy module might estimate: a 30% chance the refactor saves 40 hours of future debugging, a 50% chance it saves 10 hours, and a 20% chance it introduces new bugs costing 15 hours. The expected savings are:</p>
-$$E[\text{hours saved}] = 0.30(40) + 0.50(10) + 0.20(-15) = 12 + 5 - 3 = 14 \text{ hours}$$
-<p>If the refactor itself costs 10 hours, the expected net benefit is positive — a rational argument for doing it. The key skill is identifying all outcomes, assigning realistic probabilities, and computing the weighted sum. Expected value does not guarantee a specific result; it tells you which choice is better <em>in expectation</em> across repeated or analogous decisions.</p>
+<p>The <strong>expected value</strong> of a random variable is the average of its possible values, each weighted by its probability. For a discrete random variable $X$,</p>
+$$
+E[X] = \sum_x x \, P(X = x)
+$$
+<p>For a continuous random variable with density $f$,</p>
+$$
+E[X] = \int_{-\infty}^{\infty} x f(x) \, dx
+$$
+<p>In both cases, the sum or integral must converge absolutely for the expected value to be defined as a finite number.</p>
+<p>Expected value describes the long-run average over many independent repetitions. It need not be a value that can actually occur: a fair die has expected value $3.5$.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>You roll a fair die. You win \$10 on a 6, win \$1 on a 4 or 5, and lose \$3 on a 1, 2, or 3. Should you play repeatedly?</p>
+<p>Let $X$ be your net gain on one roll. List each value with its probability, then take the weighted sum:</p>
+$$
+E[X] = 10\left(\frac{1}{6}\right) + 1\left(\frac{2}{6}\right) + (-3)\left(\frac{3}{6}\right) = \frac{1}{2}
+$$
+<p>On average you gain \$0.50 per roll, so the game favors you, even though you lose half the time. Over 200 rolls, you would expect to gain about \$100.</p>
+<h3 id="problem-solving-application-linearity">Problem-Solving Application: Linearity</h3>
+<p>For any random variables $X$ and $Y$ with finite expected values, and any constants $a$ and $b$,</p>
+$$
+E[aX + bY] = aE[X] + bE[Y]
+$$
+<p>This holds <strong>even when $X$ and $Y$ are dependent</strong>, which lets you break a hard problem into easy pieces.</p>
+<p><strong>Problem.</strong> Suppose $n$ people check their hats, and the hats are returned in random order. How many people, on average, get their own hat back?</p>
+<p><strong>Solution.</strong> Finding the full distribution of the number of matches is messy. Instead, define an <em>indicator variable</em> $I_k$ that equals 1 if person $k$ gets their own hat and 0 otherwise. Each person is equally likely to receive any of the $n$ hats, so</p>
+$$
+E[I_k] = 1 \cdot \frac{1}{n} + 0 \cdot \left(1 - \frac{1}{n}\right) = \frac{1}{n}
+$$
+<p>The total number of matches is $M = I_1 + I_2 + \cdots + I_n$. By linearity,</p>
+$$
+E[M] = \sum_{k=1}^{n} E[I_k] = n \cdot \frac{1}{n} = 1
+$$
+<p>On average exactly one person gets the correct hat, whether there are 5 people or 5 million.</p>
+<p><strong>Strategy to remember:</strong> when asked for an expected <em>count</em>, write the count as a sum of indicators, find each probability, and add.</p>
+<p><strong>Caution:</strong> expected value measures the center, not the risk. A guaranteed \$1 and a 1% chance of \$100 have the same expected value but behave very differently. Variance captures that difference.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch6: Random networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

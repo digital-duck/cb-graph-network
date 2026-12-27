@@ -6,11 +6,15 @@
 <title>Internet Service Provider | Graph Intro Ch07</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,12 +45,38 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="internet-service-provider">Internet Service Provider</h2>
-<p>An <strong>Internet Service Provider (ISP)</strong> is a company that sells access to the global internet infrastructure. When your device sends or receives data, it travels through your ISP's network before reaching the wider internet. ISPs manage the physical and logical connections — fiber-optic cables, wireless towers, routing equipment — that make this possible. They assign your device an IP address, route your traffic, and enforce the terms of your service plan, including speed caps and data limits.</p>
-<p>ISPs operate at different scales. A <strong>residential ISP</strong> (Comcast, AT&T, Spectrum) connects homes and small businesses. A <strong>transit ISP</strong> or <strong>Tier-1 provider</strong> (Lumen, Telia) owns intercontinental backbone infrastructure and sells capacity to smaller ISPs. When you stream a video, your data may pass through two or three of these layers before arriving at your router.</p>
-<p><strong>Worked example.</strong> Suppose you type <code>https://example.com</code> into a browser. Your device sends a DNS query asking "what is the IP address of example.com?" That query travels first to your ISP's DNS resolver, which either answers from cache or forwards the query up the hierarchy. Once your browser has the IP address, it opens a TCP connection. Every packet you exchange with the server is routed by your ISP through its own backbone and handed off to upstream providers until it reaches example.com's data center. The reverse path brings the response back. Your ISP is the mandatory on-ramp and off-ramp for every step.</p>
-<p><strong>Problem-solving application.</strong> Network engineers use this model to diagnose connectivity failures systematically. If <code>ping 8.8.8.8</code> (Google's DNS) succeeds but <code>ping example.com</code> fails, the problem is DNS resolution, not the ISP connection itself. If <code>ping 8.8.8.8</code> also fails but your router's admin page loads, the fault lies at or beyond the ISP handoff point — a downed line, misconfigured gateway, or ISP outage. Working outward from the local device toward the backbone isolates the broken layer. Understanding where your ISP fits in the path turns a frustrating "internet is down" complaint into a testable, layer-by-layer diagnosis.</p>
+<p>An <strong>Internet Service Provider (ISP)</strong> is an organization that owns large-area network infrastructure and provides access to, and transit across, the Internet. Each ISP network is an <em>autonomous system</em> that exchanges routes with its neighbors using the Border Gateway Protocol (BGP).</p>
+<p>ISPs are commonly grouped into three tiers:</p>
+<li><strong>Tier-1:</strong> reaches the entire Internet without buying transit, by peering with all other tier-1 networks.</li>
+<li><strong>Tier-2:</strong> peers with some networks but buys transit to reach the rest.</li>
+<li><strong>Tier-3:</strong> mainly sells access to homes and businesses and relies on purchased transit.</li>
+<p>Two business relationships drive routing. In <strong>transit</strong>, a customer pays a provider for reachability. In <strong>peering</strong>, two networks exchange traffic between themselves and their customers, often without payment.</p>
+<pre class="mermaid">graph TD
+    A[Tier-1 ISP A] ---|peering| B[Tier-1 ISP B]
+    A -->|sells transit| C[Tier-2 ISP C]
+    B -->|sells transit| D[Tier-2 ISP D]
+    C ---|peering| D
+    C -->|sells transit| E[Tier-3 ISP E]
+    D -->|sells transit| F[Tier-3 ISP F]</pre>
+<p><em>Arrows point from provider to customer; plain lines are peering links.</em></p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A user on network E requests a page hosted on network F. Which path do the packets take?</p>
+<li>E has no direct link to F, so it sends traffic up to its provider, C.</li>
+<li>C can reach F through its peer D (F is D's customer), or through its provider A.</li>
+<li>C prefers the peer, because sending through A costs money.</li>
+<li>The path is E → C → D → F.</li>
+<p>This is a <strong>valley-free</strong> path: it goes up through providers, crosses at most one peering link, then goes down to customers.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> The link between C and D fails. Find the new path, then estimate C's added monthly cost if 400 Mbps of traffic shifts to transit priced at \$0.50 per Mbps per month.</p>
+<p><strong>Solution:</strong> C must now go through its provider: E → C → A → B → D → F. This still obeys the valley-free rule (up, up, one peering link, down, down).</p>
+<p>The added cost is</p>
+$$
+400 \text{ Mbps} \times \$0.50 \text{ per Mbps per month} = \$200 \text{ per month}
+$$
+<p>This assumes the shifted traffic raises C's billed volume by the full 400 Mbps. Real transit bills often use the 95th percentile of measured usage, so brief bursts may cost nothing extra.</p>
+<p><strong>Check your reasoning:</strong> Could C instead reach F through E, if E also bought service from D? No. E would be carrying traffic between two of its providers, paying both and earning nothing, so E's routing policy would not advertise that route.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

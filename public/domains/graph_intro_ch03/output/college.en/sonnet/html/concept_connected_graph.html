@@ -6,11 +6,15 @@
 <title>Connected Graph | Graph Intro Ch03</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,25 +45,26 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="connected-graph">Connected Graph</h2>
-<p>A <strong>connected graph</strong> is a graph in which every pair of vertices is linked by at least one path. In other words, you can travel from any vertex to any other vertex by following edges — no vertex is stranded in isolation. If even one pair of vertices has no path between them, the graph is <strong>disconnected</strong>, and the isolated pieces are called <strong>connected components</strong>.</p>
-<p>Connectivity is one of the most fundamental properties in graph theory because it determines whether a network can actually function as a single unit. A social network is connected if every person can reach every other person through some chain of mutual friends. A power grid is connected if every substation is reachable from every other. A road network is connected if every city can be reached from every other city.</p>
-<p><strong>Worked Example.</strong> Consider a graph with five vertices: $A, B, C, D, E$ and edges $\{A\text{-}B,\ B\text{-}C,\ C\text{-}D,\ D\text{-}A,\ D\text{-}E\}$. Starting from $A$: you can reach $B$ directly, $C$ via $B$, $D$ directly, and $E$ via $D$. Since every vertex is reachable from $A$ (and by symmetry, from any vertex), this graph is connected. Now remove edge $D\text{-}E$. Vertex $E$ has no remaining edges, so it becomes isolated. The graph splits into two components — $\{A, B, C, D\}$ and $\{E\}$ — and is now disconnected.</p>
-<p><strong>Problem-Solving Application.</strong> To check connectivity in code, use a depth-first search (DFS) or breadth-first search (BFS) starting from any vertex and count how many vertices you visit. If the count equals the total number of vertices, the graph is connected.</p>
-<pre><code>def is_connected(graph: dict[str, list[str]]) -&gt; bool:
-    if not graph:
-        return True
-    start = next(iter(graph))
-    visited = set()
-    stack = [start]
-    while stack:
-        node = stack.pop()
-        if node not in visited:
-            visited.add(node)
-            stack.extend(graph[node])
-    return len(visited) == len(graph)</code></pre>
-<p>Here <code>graph</code> is an adjacency list mapping each vertex to its neighbors. This runs in $O(V + E)$ time — linear in the number of vertices $V$ and edges $E$ — making it practical even for large networks. A natural follow-up question: how many edges must you add to make a disconnected graph connected? The answer is the number of connected components minus one, since each added edge can merge exactly two components into one.</p>
+<p><strong>Definition.</strong> An undirected graph $G = (V, E)$ with at least one vertex is <strong>connected</strong> if for every pair of vertices $u, v \in V$ there is a path from $u$ to $v$. A <strong>connected component</strong> is a maximal connected subgraph, meaning no further vertex can be added while keeping it connected. A graph is connected exactly when it has one component.</p>
+<p><strong>Testing connectivity.</strong> You need not check every pair. Pick any start vertex $s$, run breadth-first search (BFS) or depth-first search, and see whether every vertex gets visited.</p>
+<p><strong>Theorem.</strong> $G$ is connected if and only if a traversal from $s$ reaches all of $V$.</p>
+<p><strong>Proof.</strong> If $G$ is connected, there is a path from $s$ to any vertex $v$. Suppose some vertex on it were unvisited, and let $y$ be the first such vertex, with $x$ just before it. The traversal visited $x$, so it examined the edge to $y$ and would have reached $y$, a contradiction. Conversely, if the traversal reaches everything, then any $u$ and $v$ are joined by going from $u$ back to $s$ and then on to $v$. Repeated vertices can be cut out to leave a path. $\blacksquare$</p>
+<p>With adjacency lists, this test takes $O(|V| + |E|)$ time.</p>
+<p><strong>Worked example.</strong> Let $V = \{A, B, C, D, E, F\}$ with edges $AB, AC, BD, CD, EF$.</p>
+<pre class="mermaid">graph LR
+  A --- B
+  A --- C
+  B --- D
+  C --- D
+  E --- F</pre>
+<p><em>A graph with two connected components.</em></p>
+<p>BFS from $A$ visits $A$, then $B$ and $C$, then $D$. Vertices $E$ and $F$ are never reached, so the graph is <strong>not</strong> connected. Its components are $\{A,B,C,D\}$ and $\{E,F\}$. Adding the single edge $DE$ would connect it.</p>
+<p><strong>Problem-solving application.</strong> <em>A company has 50 offices and 30 direct cable links. What is the minimum number of new links needed so every office can communicate with every other?</em></p>
+<p>Start with 50 isolated vertices, which form 50 components. Each edge reduces the component count by at most 1, so 30 links leave at least $50 - 30 = 20$ components. Joining $k$ components requires $k - 1$ edges. The answer therefore depends on the existing layout: at least $19$ new links are needed, with exactly $19$ when no existing link is redundant (none closes a cycle).</p>
+<p>The same reasoning shows that a connected graph on $n$ vertices has at least $n - 1$ edges. Those with exactly $n - 1$ are <strong>trees</strong>.</p>
+<p><strong>Why the precondition matters.</strong> A single traversal explores only the component containing its start. Theorems promising that it visits every vertex, or builds a spanning tree, require connectivity. For a disconnected graph, restart the traversal from each unvisited vertex, producing a spanning forest.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch3: Network traversal (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

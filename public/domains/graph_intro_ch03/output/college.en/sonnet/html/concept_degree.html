@@ -6,11 +6,15 @@
 <title>Degree | Graph Intro Ch03</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,62 +45,24 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="degree">Degree</h2>
-<p>In a graph, the <strong>degree</strong> of a vertex is the number of edges incident to it — in plain terms, how many neighbors it has. If vertex $v$ has $k$ edges attached to it, we write $\deg(v) = k$. A vertex with degree 0 is called <strong>isolated</strong> (no connections), and a vertex with degree 1 is called a <strong>leaf</strong> (exactly one connection).</p>
-<p>One fundamental bookkeeping fact ties all degrees together: the sum of all vertex degrees equals twice the number of edges, because every edge contributes 1 to each of its two endpoints.</p>
+<p>The <strong>degree</strong> of a vertex $v$ in an undirected graph, written $\deg(v)$, is the number of edge ends that meet at $v$. Usually this is just the number of edges incident to $v$. The exception is a <strong>loop</strong> (an edge joining $v$ to itself), which contributes $2$ because both of its ends touch $v$. A vertex is called <strong>odd</strong> or <strong>even</strong> according to the parity of its degree.</p>
+<p>Since every edge has exactly two ends, adding up all the degrees counts every edge twice.</p>
+<p><strong>Handshaking Lemma.</strong> For a finite graph with vertex set $V$ and edge set $E$,</p>
 $$\sum_{v \in V} \deg(v) = 2|E|$$
-<p>This is sometimes called the Handshaking Lemma, and it has an immediate consequence: the number of odd-degree vertices in any graph is always even.</p>
-<p><strong>Worked example.</strong> Consider a graph with five vertices and the edge list $\{(A,B),\,(A,C),\,(B,C),\,(B,D),\,(C,E)\}$. Count the edges touching each vertex:</p>
-<table style="border-collapse: collapse; border: 1px solid #333;">
-  <thead>
-    <tr>
-      <th style="border: 1px solid #333; padding: 6px 12px;">Vertex</th>
-      <th style="border: 1px solid #333; padding: 6px 12px;">Edges</th>
-      <th style="border: 1px solid #333; padding: 6px 12px;">Degree</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$A$</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$AB, AC$</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">2</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$B$</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$AB, BC, BD$</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">3</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$C$</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$AC, BC, CE$</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">3</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$D$</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$BD$</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$E$</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$CE$</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
-    </tr>
-  </tbody>
-</table>
-<p>Sum of degrees: $2+3+3+1+1 = 10 = 2 \times 5$ edges. ✓</p>
-<p><strong>Problem-solving application.</strong> Degree is one of the first things practitioners check when exploring a real network. In a social graph where vertices are users and edges are connections, degree measures raw connectivity: a vertex with very high degree (a <strong>hub</strong>) may be an influencer or a single point of failure. In a road network, a low-degree intersection is a potential bottleneck.</p>
-<pre><code>import networkx as nx
-
-G = nx.Graph()
-G.add_edges_from([("A","B"),("A","C"),("B","C"),("B","D"),("C","E")])
-
-for node, deg in G.degree():
-    print(f"{node}: degree {deg}")
-
-print("Sum of degrees:", sum(d for _, d in G.degree()))
-print("2 × |E|:", 2 * G.number_of_edges())</code></pre>
-<p>Running this confirms the Handshaking Lemma and lets you immediately spot hubs (here, $B$ and $C$ tie for highest degree). Before running any deeper algorithm — shortest paths, clustering, centrality — always inspect the degree distribution; it tells you what kind of graph you are actually dealing with.</p>
+<p><em>Proof.</em> Each edge contributes exactly $1$ to the degree of each of its two endpoints, or $2$ to a single vertex if it is a loop. Either way, it adds $2$ to the total. $\blacksquare$</p>
+<p><strong>Corollary.</strong> Every finite graph has an even number of odd vertices, because otherwise the degree sum would be odd.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A graph has vertices $A, B, C, D$ and edges $AB$, $AC$, $AD$, $BC$, $CD$.</p>
+<p>Counting the edge ends at each vertex gives $\deg(A)=3$, $\deg(B)=2$, $\deg(C)=3$, and $\deg(D)=2$. As a check, $3+2+3+2 = 10 = 2 \cdot 5$. Exactly two vertices, $A$ and $C$, are odd, which agrees with the corollary.</p>
+<p>Now add a loop at $B$. The degree of $B$ rises from $2$ to $4$, the degree sum becomes $12 = 2 \cdot 6$, and $B$ remains even.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem 1.</strong> A technician wants to connect $7$ routers so that each has exactly $3$ cables to other routers. Is this possible?</p>
+<p><strong>Solution.</strong> Model routers as vertices and cables as edges. The degree sum would be $7 \cdot 3 = 21$. Since this must equal $2|E|$, it cannot be odd, so no such network exists. With $8$ routers, the sum is $24$, so any such network would need exactly $12$ cables.</p>
+<p><strong>Problem 2.</strong> In the historical Königsberg bridge puzzle, seven bridges connect four land masses whose degrees are $5, 3, 3, 3$. What is the fewest number of new bridges that would make every degree even?</p>
+<p><strong>Solution.</strong> First verify the data: $5+3+3+3 = 14 = 2 \cdot 7$. All four vertices are odd. A new bridge between two different land masses changes the parity of exactly those two vertices, while a loop changes no parity. One bridge can therefore fix at most two odd vertices. Two bridges, each joining a different pair, make all four degrees even, so the minimum is <strong>two</strong>.</p>
+<p><strong>Strategy.</strong> Translate the situation into vertices and edges, compute the degrees, and then use the degree sum and parity to test what is possible.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch3: Network traversal (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

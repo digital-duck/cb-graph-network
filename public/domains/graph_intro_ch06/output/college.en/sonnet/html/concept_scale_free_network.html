@@ -6,11 +6,15 @@
 <title>Scale Free Network | Graph Intro Ch06</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,22 +45,34 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="scale-free-network">Scale Free Network</h2>
-<p>A <strong>scale-free network</strong> is a graph whose degree distribution follows a power law: the fraction of nodes with degree $k$ satisfies $P(k) \sim k^{-\gamma}$, where $\gamma$ typically falls between 2 and 3. What this means in practice is that a small number of nodes — called <strong>hubs</strong> — have an enormous number of connections, while the vast majority of nodes have very few. Unlike a random network where degrees cluster around an average, a scale-free network has no characteristic scale; a hub can be orders of magnitude more connected than a typical node.</p>
-<p>The mechanism behind this structure is <strong>preferential attachment</strong>: new nodes joining the network are more likely to connect to nodes that already have many connections. Rich get richer. Barabási and Albert formalized this in 1999, showing that growth plus preferential attachment naturally produces a power-law degree distribution. The internet's router graph, citation networks, and follower counts on social platforms all exhibit this pattern.</p>
-<p><strong>Worked example.</strong> Consider the World Wide Web as a directed graph where pages are nodes and hyperlinks are edges. If you sample a large crawl, you find that a tiny fraction of pages (Google, Wikipedia, YouTube) receive millions of inbound links, while billions of pages receive fewer than ten. Plotting log(number of pages) against log(inbound links) produces a nearly straight line with a negative slope — the signature of $P(k) \sim k^{-\gamma}$.</p>
-<p><strong>Problem-solving application.</strong> Suppose you are designing a vaccination strategy for a disease spreading through a social contact network. In a random network you would vaccinate a random sample. But if the network is scale-free, random vaccination is inefficient — most randomly chosen nodes have low degree and low transmission influence. The high-impact strategy is <strong>targeted hub vaccination</strong>: identify the highest-degree nodes and immunize them first. Removing hubs disrupts the network far more than removing random nodes, because the power-law structure concentrates contagion pathways through a small core.</p>
-<pre><code>import networkx as nx
-
-G = nx.barabasi_albert_graph(n=1000, m=2)   # scale-free generator
-degrees = sorted(G.degree, key=lambda x: x[1], reverse=True)
-top_hubs = [node for node, deg in degrees[:20]]   # top 2% by degree
-
-G.remove_nodes_from(top_hubs)
-components = nx.number_connected_components(G)
-print(f"Components after hub removal: {components}")</code></pre>
-<p>Removing just 2% of nodes — the hubs — fragments a previously well-connected graph into many isolated components, demonstrating why scale-free topology matters for both resilience engineering and epidemic control.</p>
+<p><strong>Definition.</strong> A <strong>scale-free network</strong> is a network whose degree distribution follows a power law, at least for large degrees:</p>
+$$P[k] \approx C k^{-\alpha}, \qquad k \ge k_{\min}$$
+<p>Here $k$ is the number of edges at a vertex, and typically $2<\alpha<3$. "Scale-free" means that the ratio $P[ck]/P[k] = c^{-\alpha}$ does not depend on $k$, so no degree is "typical." Most vertices have few links, while a few <strong>hubs</strong> have enormously many.</p>
+<p>Treating $k$ as continuous and normalizing gives $C=(\alpha-1)k_{\min}^{\alpha-1}$, so</p>
+$$P(K \ge k) = \left(\frac{k}{k_{\min}}\right)^{-(\alpha-1)}$$
+<p>The mean degree is finite when $\alpha>2$, but the second moment $\langle k^2\rangle$ diverges as the network grows when $\alpha\le 3$.</p>
+<pre class="mermaid">graph TD
+  H((Hub)) --- A((A))
+  H --- B((B))
+  H --- C((C))
+  H --- D((D))
+  H --- E((E))
+  H --- M((Minor hub))
+  M --- F((F))
+  M --- G((G))
+  A --- B</pre>
+<p><em>A few highly connected hubs hold together many low-degree vertices.</em></p>
+<p><strong>Worked example.</strong> A network has $n=10{,}000$ vertices, $\alpha=2.5$, and $k_{\min}=2$.</p>
+<li>The fraction with degree at least 50 is $(50/2)^{-1.5}=0.008$, or about <strong>80 vertices</strong>.</li>
+<li>To estimate the largest degree, ask where only one vertex is expected: $n(k_{\max}/2)^{-1.5}=1$. This gives $k_{\max}=2n^{2/3}\approx 928$.</li>
+<p>A random graph with a similar mean degree (about 6) would essentially never contain a vertex with 50 links.</p>
+<p><strong>Problem-solving application.</strong> How many randomly chosen servers must fail before this network fragments? For randomly wired networks with a given degree distribution, a giant connected component survives random removal until the removed fraction reaches</p>
+$$f_c = 1-\frac{1}{\kappa-1}, \qquad \kappa=\frac{\langle k^2\rangle}{\langle k\rangle}$$
+<p>Integrating from $2$ to $928$ gives $\langle k\rangle\approx 5.72$ and $\langle k^2\rangle\approx 246$. Thus $\kappa\approx 43$ and $f_c\approx 0.98$. About <strong>98%</strong> of servers must fail at random to destroy the giant component.</p>
+<p>The same hubs create a weakness. A targeted attack removes the highest-degree vertices first, sharply reducing $\langle k^2\rangle$ and fragmenting the network after far fewer removals. The same reasoning applies to epidemics: vaccinating hubs is much more effective than vaccinating people at random.</p>
+<p><strong>Try it:</strong> Repeat the calculation with $\alpha=3.5$. How do the largest hub and the tolerance to random failure change?</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch6: Random networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

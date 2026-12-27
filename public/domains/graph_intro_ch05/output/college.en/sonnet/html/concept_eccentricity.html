@@ -6,11 +6,15 @@
 <title>Eccentricity | Graph Intro Ch05</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,47 +45,41 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="eccentricity">Eccentricity</h2>
-<p>Every conic section — circle, ellipse, parabola, hyperbola — can be described by a single number that measures how "stretched" or "open" it is. That number is <strong>eccentricity</strong>, denoted $e$, and it is defined as the ratio of two distances built into the curve's geometry:</p>
-$$e = \frac{c}{a}$$
-<p>where $a$ is the length of the semi-major axis and $c$ is the distance from the center to a focus. For a circle, the two foci collapse to the center, so $c = 0$ and $e = 0$. As the shape stretches into an elongated ellipse, $c$ grows toward $a$, and $e$ approaches 1. A parabola sits exactly at $e = 1$, and a hyperbola has $e > 1$ because its foci lie <em>outside</em> the curve entirely.</p>
-<table style="border-collapse: collapse; border: 1px solid #333;">
-  <thead>
-    <tr>
-      <th style="border: 1px solid #333; padding: 6px 12px;">Conic</th>
-      <th style="border: 1px solid #333; padding: 6px 12px;">Eccentricity</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">Circle</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$e = 0$</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">Ellipse</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$0 < e < 1$</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">Parabola</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$e = 1$</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">Hyperbola</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$e > 1$</td>
-    </tr>
-  </tbody>
-</table>
-<p><strong>Worked example.</strong> Earth's orbit is an ellipse with semi-major axis $a = 1.496 \times 10^8\ \text{km}$ and eccentricity $e \approx 0.0167$. Find the distance from Earth's center to the Sun (a focus).</p>
-<p>From $e = c/a$:</p>
-$$c = e \cdot a = 0.0167 \times 1.496 \times 10^8 \approx 2.50 \times 10^6\ \text{km}$$
-<p>So the Sun sits about 2.5 million km off-center — close enough to nearly circular, which is why seasonal temperature differences are driven by axial tilt rather than orbital distance.</p>
-<p><strong>Problem-solving application.</strong> Suppose a satellite is placed in an elliptical orbit with perigee (closest point) $r_p = 7{,}000\ \text{km}$ and apogee (farthest point) $r_a = 42{,}000\ \text{km}$ from Earth's center. Find the eccentricity.</p>
-<p>The semi-major axis and focal offset are:</p>
-$$a = \frac{r_a + r_p}{2} = \frac{42{,}000 + 7{,}000}{2} = 24{,}500\ \text{km}$$
-$$c = \frac{r_a - r_p}{2} = \frac{42{,}000 - 7{,}000}{2} = 17{,}500\ \text{km}$$
-$$e = \frac{c}{a} = \frac{17{,}500}{24{,}500} \approx 0.714$$
-<p>That high eccentricity means the satellite spends most of its time near apogee — a property deliberately exploited in Molniya orbits to provide long dwell time over high-latitude regions. Eccentricity, then, is not just a geometric label; it directly predicts physical behavior.</p>
+<p><strong>Definition.</strong> In a connected, undirected graph $G=(V,E)$, the distance $d(u,v)$ is the number of edges on a shortest path between $u$ and $v$. (In weighted graphs, it is the smallest total weight, assuming nonnegative weights.) The <strong>eccentricity</strong> of a vertex $u$ is the distance to the vertex farthest from it:</p>
+$$\epsilon(u)=\max_{v\in V} d(u,v)$$
+<p>A small eccentricity means $u$ is close to everything. The smallest eccentricity in $G$ is the <strong>radius</strong>, the largest is the <strong>diameter</strong>, and the vertices attaining the radius form the <strong>center</strong>. If $G$ is disconnected, some distances are infinite, so eccentricities are too.</p>
+<p><strong>Worked example.</strong> Consider this graph.</p>
+<pre class="mermaid">graph LR
+  A --- B
+  B --- C
+  C --- D
+  D --- E
+  B --- F</pre>
+<p><em>A tree with six vertices: a path from A to E, with an extra leaf F attached at B.</em></p>
+<p>To find $\epsilon(B)$, list the distances from $B$: to $A$, $C$, and $F$ the distance is 1; to $D$ it is 2; to $E$ it is 3. So $\epsilon(B)=3$. Repeating this for every vertex gives:</p>
+<p>| Vertex | A | B | C | D | E | F | |---|---|---|---|---|---|---| | $\epsilon$ | 4 | 3 | 2 | 3 | 4 | 4 |</p>
+<p>The radius is 2, the diameter is 4, and the center is $\{C\}$.</p>
+<p><strong>A key bound.</strong> For a connected graph with radius $r$ and diameter $D$,</p>
+$$r \le D \le 2r$$
+<p><em>Proof.</em> The left inequality holds because a minimum cannot exceed a maximum. For the right, pick a central vertex $c$ and vertices $x,y$ with $d(x,y)=D$. By the triangle inequality, $D \le d(x,c)+d(c,y) \le 2r$. $\blacksquare$</p>
+<p><strong>Problem-solving application.</strong> A city wants one fire station at an intersection, minimizing the worst-case travel distance. This asks for a vertex of minimum eccentricity.</p>
+<p>For an unweighted graph, run breadth-first search (BFS) from each vertex. The last level reached is that vertex's eccentricity.</p>
+<pre><code>from collections import deque
+
+def eccentricity(graph, u):
+    dist = {u: 0}
+    queue = deque([u])
+    while queue:
+        x = queue.popleft()
+        for y in graph[x]:
+            if y not in dist:
+                dist[y] = dist[x] + 1
+                queue.append(y)
+    return max(dist.values())   # assumes a connected graph</code></pre>
+<p>One BFS costs $O(|V|+|E|)$, so computing all eccentricities costs $O(|V|(|V|+|E|))$. In the example, the station belongs at $C$, within 2 edges of every intersection.</p>
+<p><strong>Try it.</strong> Add an edge between $A$ and $E$, then recompute each eccentricity. Does the center change?</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

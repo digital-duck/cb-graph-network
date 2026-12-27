@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binary Tree | Graph Intro Ch04</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="binary-tree">Binary Tree</h2>
+<p><strong>Definition.</strong> A <strong>binary tree</strong> is a rooted tree in which each node has <em>at most</em> two children, labeled left and right. If every internal (non-leaf) node has <em>exactly</em> two, it is a <strong>full binary tree</strong>.</p>
+<p>A <strong>binary search tree</strong> adds an ordering rule: for every node, all keys in its left subtree are smaller than its key, and all keys in its right subtree are larger. This rule, not the shape alone, makes lookup efficient.</p>
+<p><strong>Theorem.</strong> A full binary tree with $k$ internal nodes has $k+1$ leaves.</p>
+<p><em>Proof.</em> Each internal node contributes two edges to its children, giving $2k$ edges. A tree with $n$ nodes has $n-1$ edges, so $n = 2k+1$. The number of leaves is therefore $n - k = k+1$. $\blacksquare$</p>
+<p><strong>Worked example.</strong> Insert the keys $8, 3, 10, 1, 6$, in that order, into an empty binary search tree. Each new key starts at the root, goes left if smaller and right if larger, and settles in the first empty spot.</p>
+<pre><code>        8
+      /   \
+     3     10
+    / \
+   1   6</code></pre>
+<p>This tree is full. It has 2 internal nodes (8 and 3) and 3 leaves (1, 6, 10), as the theorem predicts. To find 6, compare with 8 (go left), then with 3 (go right), then find 6. That takes three comparisons.</p>
+<p><strong>Problem-solving application.</strong> How fast can a search be among one million keys?</p>
+<p>The <strong>height</strong> $h$ is the number of edges on the longest path from the root to a leaf. Level $d$ holds at most $2^d$ nodes, so</p>
+$$n \le \sum_{d=0}^{h} 2^d = 2^{h+1} - 1$$
+<p>Solving for height gives</p>
+$$h \ge \lceil \log_2(n+1) \rceil - 1$$
+<p>For $n = 1{,}000{,}000$, the smallest possible height is $19$. A well-balanced tree therefore finds any key by visiting at most $20$ nodes.</p>
+<p>Balance is essential. A search costs $O(h)$ time. If you insert $1, 2, 3, \ldots, n$ in sorted order, every key goes right, producing a chain with $h = n-1$. Search then slows to $O(n)$. Self-balancing structures, such as AVL and red-black trees, rearrange nodes during updates to keep $h = O(\log n)$. Note that they are binary trees but not necessarily full ones.</p>
+<p><strong>Try it.</strong> A full binary tree has $101$ nodes. Since $101 = 2k+1$, it has $k = 50$ internal nodes and $51$ leaves. Can a full binary tree have $100$ nodes? No, because $2k+1$ is always odd.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch4: Trees (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

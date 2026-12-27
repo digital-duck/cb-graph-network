@@ -6,11 +6,15 @@
 <title>Connected Graph | Graph Intro Ch04</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,25 +45,39 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="connected-graph">Connected Graph</h2>
-<p>A <strong>connected graph</strong> is a graph in which every pair of vertices is linked by at least one path. In other words, you can travel from any vertex to any other vertex by following edges — no vertex is stranded in isolation. If even one pair of vertices has no path between them, the graph is <strong>disconnected</strong>, and the isolated pieces are called <strong>connected components</strong>.</p>
-<p>Connectivity is one of the most fundamental properties in graph theory because it determines whether a network can actually function as a single unit. A social network is connected if every person can reach every other person through some chain of mutual friends. A power grid is connected if every substation is reachable from every other. A road network is connected if every city can be reached from every other city.</p>
-<p><strong>Worked Example.</strong> Consider a graph with five vertices: $A, B, C, D, E$ and edges $\{A\text{-}B,\ B\text{-}C,\ C\text{-}D,\ D\text{-}A,\ D\text{-}E\}$. Starting from $A$: you can reach $B$ directly, $C$ via $B$, $D$ directly, and $E$ via $D$. Since every vertex is reachable from $A$ (and by symmetry, from any vertex), this graph is connected. Now remove edge $D\text{-}E$. Vertex $E$ has no remaining edges, so it becomes isolated. The graph splits into two components — $\{A, B, C, D\}$ and $\{E\}$ — and is now disconnected.</p>
-<p><strong>Problem-Solving Application.</strong> To check connectivity in code, use a depth-first search (DFS) or breadth-first search (BFS) starting from any vertex and count how many vertices you visit. If the count equals the total number of vertices, the graph is connected.</p>
-<pre><code>def is_connected(graph: dict[str, list[str]]) -&gt; bool:
-    if not graph:
-        return True
-    start = next(iter(graph))
-    visited = set()
-    stack = [start]
-    while stack:
-        node = stack.pop()
-        if node not in visited:
-            visited.add(node)
-            stack.extend(graph[node])
-    return len(visited) == len(graph)</code></pre>
-<p>Here <code>graph</code> is an adjacency list mapping each vertex to its neighbors. This runs in $O(V + E)$ time — linear in the number of vertices $V$ and edges $E$ — making it practical even for large networks. A natural follow-up question: how many edges must you add to make a disconnected graph connected? The answer is the number of connected components minus one, since each added edge can merge exactly two components into one.</p>
+<h3 id="definition">Definition</h3>
+<p>An undirected graph $G = (V, E)$ is <strong>connected</strong> if for every pair of vertices $u, v \in V$ there is a path from $u$ to $v$. A path may pass through many intermediate vertices, so $u$ and $v$ need not be adjacent.</p>
+<p>A graph that is not connected splits into <strong>connected components</strong>, which are maximal connected pieces. A graph with at least one vertex is connected exactly when it has one component.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Let $V = \{A, B, C, D, E, F\}$ and $E = \{AB, AC, BD, CD, EF\}$. Is the graph connected?</p>
+<p>To test this, start at any vertex and repeatedly visit unvisited neighbors (a <strong>breadth-first search</strong>):</p>
+<li>Start at $A$. Visited: $\{A\}$.</li>
+<li>Add the neighbors of $A$: $\{A, B, C\}$.</li>
+<li>Add the new neighbor of $B$ and $C$: $\{A, B, C, D\}$.</li>
+<li>$D$ has no unvisited neighbors, so the search stops.</li>
+<p>Vertices $E$ and $F$ were never reached, so the graph is <strong>not connected</strong>. Its components are $\{A,B,C,D\}$ and $\{E,F\}$. Adding the single edge $DE$ would connect it.</p>
+<pre class="mermaid">graph LR
+    A --- B
+    A --- C
+    B --- D
+    C --- D
+    E --- F
+    D -.- E</pre>
+<p><em>Solid edges form two components; the dotted edge joins them into a connected graph.</em></p>
+<h3 id="a-key-theorem">A Key Theorem</h3>
+<p><strong>A connected graph with $n$ vertices has at least $n-1$ edges.</strong></p>
+<p><em>Proof.</em> Begin with the $n$ vertices and no edges, giving $n$ components. Add the edges one at a time. Each edge merges at most two components, so it lowers the count by at most 1. Reaching one component therefore requires at least $n-1$ edges. $\blacksquare$</p>
+<p>Connected graphs with exactly $n-1$ edges are called <strong>trees</strong>.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> A network has 8 routers, and each cable links a distinct pair. (a) What is the fewest cables that can connect the network? (b) How many cables guarantee connectivity, no matter where they are placed?</p>
+<p><strong>Solution.</strong></p>
+<p>(a) By the theorem, at least $8 - 1 = 7$ cables are needed. A chain of routers achieves this.</p>
+<p>(b) Find the largest <em>disconnected</em> network. Isolate one router and link all the other seven to each other:</p>
+$$\binom{7}{2} = 21$$
+<p>Splitting the routers into groups of other sizes allows fewer cables (for example, groups of 6 and 2 allow only $15 + 1 = 16$). Thus <strong>22 cables</strong> guarantee connectivity.</p>
+<p>Notice the difference: 7 well-placed cables <em>can</em> connect the network, but 22 are needed to <em>force</em> it.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch4: Trees (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

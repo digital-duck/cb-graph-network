@@ -6,11 +6,15 @@
 <title>Triple | Graph Intro Ch05</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,36 +45,39 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="triple">Triple</h2>
-<p>A <strong>triple</strong> is an ordered, fixed-length sequence of exactly three values. In Python, a triple is simply a tuple with three elements: <code>(a, b, c)</code>. Because tuples are immutable, a triple is a natural choice when three related values belong together and should not be altered — a 3-D coordinate, an RGB color, or a database record key. The three positions carry meaning by convention: swapping them produces a different object even if the values are identical.</p>
-<p>Formally, a triple belongs to the Cartesian product $A \times B \times C$, meaning the first element comes from set $A$, the second from $B$, and the third from $C$. When all three sets are the same (say, real numbers), you write $\mathbb{R}^3$.</p>
-<p><strong>Worked example.</strong> Suppose you are building a knowledge graph where every fact is stored as a <em>(subject, predicate, object)</em> triple:</p>
-<pre><code>facts = [
-    ("Alice", "knows", "Bob"),
-    ("Bob",   "works_at", "CERN"),
-    ("Alice", "works_at", "MIT"),
-]
-
-def query(facts, predicate):
-    return [(s, o) for s, p, o in facts if p == predicate]
-
-print(query(facts, "works_at"))
-# [('Bob', 'CERN'), ('Alice', 'MIT')]</code></pre>
-<p>Unpacking <code>s, p, o</code> in the loop is idiomatic Python: it names each position without an index, making the intent self-documenting.</p>
-<p><strong>Problem-solving application.</strong> Many geometric algorithms pass points as triples. Consider computing the centroid of a triangle given its three vertices:</p>
-<pre><code>def centroid(v1, v2, v3):
-    x = (v1[0] + v2[0] + v3[0]) / 3
-    y = (v1[1] + v2[1] + v3[1]) / 3
-    z = (v1[2] + v2[2] + v3[2]) / 3
-    return (x, y, z)
-
-A = (0.0, 0.0, 0.0)
-B = (3.0, 0.0, 0.0)
-C = (0.0, 4.0, 0.0)
-print(centroid(A, B, C))   # (1.0, 1.333..., 0.0)</code></pre>
-<p>The centroid formula is $G = \left(\frac{x_1+x_2+x_3}{3},\; \frac{y_1+y_2+y_3}{3},\; \frac{z_1+z_2+z_3}{3}\right)$, and returning it as a triple keeps the result in the same shape as the inputs — a design discipline that makes function composition easier.</p>
-<p>When choosing between a triple and a small class, prefer a triple for read-only, positional data (coordinates, colors, graph edges); prefer a class when the data needs methods or when positional semantics would confuse future readers.</p>
+<h3 id="definition">Definition</h3>
+<p>In a simple graph $G$, a <strong>triple</strong> centered at a vertex $v$ is a subgraph with exactly three vertices and two edges, where $v$ is incident with both edges. It is a path $u - v - w$ of length two. The order of the endpoints does not matter, so $u - v - w$ and $w - v - u$ are the same triple.</p>
+<p>A triple is <strong>closed</strong> if the edge $uw$ is also in $G$, and <strong>open</strong> otherwise. The edge $uw$ is never part of the triple itself.</p>
+<p><strong>Counting theorem.</strong> The total number of triples in $G$ is</p>
+$$
+T(G) = \sum_{v \in V} \binom{\deg v}{2} = \sum_{v \in V} \frac{\deg v \,(\deg v - 1)}{2}
+$$
+<p><em>Proof.</em> A triple centered at $v$ is determined by choosing $2$ of the $\deg v$ edges at $v$. Each triple has exactly one center, so summing over all vertices counts every triple once. $\blacksquare$</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Let $G$ have edges $ab, ac, bc, cd$. The degrees of $a, b, c, d$ are $2, 2, 3, 1$, so</p>
+$$
+T(G) = 1 + 1 + 3 + 0 = 5
+$$
+<p>The three triples centered at $c$ are $a - c - b$, $a - c - d$, and $b - c - d$. Only $a - c - b$ is closed. The triangle $abc$ contains three closed triples, one centered at each of its vertices.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>Triples measure how strongly a network clusters. If $\Delta$ is the number of triangles, the <strong>transitivity</strong> of $G$ (for $T(G) > 0$) is</p>
+$$
+C = \frac{3\Delta}{T(G)}
+$$
+<p>This is the fraction of triples that are closed.</p>
+<p><strong>Problem.</strong> Six students have these friendships: $AB, AC, AD, AE, BC, DE, BF, CF$. How likely is it that two friends of the same person are friends with each other?</p>
+<li><strong>Degrees:</strong> $A{:}\,4$, $B{:}\,3$, $C{:}\,3$, $D{:}\,2$, $E{:}\,2$, $F{:}\,2$.</li>
+<li><strong>Triples:</strong> $6 + 3 + 3 + 1 + 1 + 1 = 15$.</li>
+<li><strong>Triangles:</strong> $ABC$, $ADE$, $BCF$, so $\Delta = 3$.</li>
+<li><strong>Transitivity:</strong> $C = 9/15 = 0.6$.</li>
+<p>So $60\%$ of triples are closed, and $15 - 9 = 6$ are open.</p>
+<p><strong>Extension.</strong> Suppose $B$ and $D$ become friends. This closes the open triple $B - A - D$, creating one new triangle. It also creates new triples: $3$ more at $B$ and $2$ more at $D$. Now</p>
+$$
+C = \frac{3 \cdot 4}{20} = 0.6
+$$
+<p>The transitivity does not change. When analyzing an added edge, update both the triangles <strong>and</strong> the triples.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

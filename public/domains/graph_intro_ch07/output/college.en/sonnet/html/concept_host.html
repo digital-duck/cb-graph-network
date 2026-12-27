@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Host | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="host">Host</h2>
+<p>A <strong>host</strong> (also called an <strong>end system</strong>) is a networked computer or device that runs applications and is the original source or final destination of packets. Laptops, phones, web servers and smart thermostats are hosts. A switch or router mainly forwards other devices' packets toward their destinations.</p>
+<p>Each network interface on a host usually has an <strong>IP address</strong>. Under IPv4 this is a 32-bit number, split into a network <strong>prefix</strong> and a host portion. In the notation $/p$, the first $p$ bits are the prefix. An ordinary subnet (with $p \le 30$) has</p>
+$$N = 2^{32-p} - 2$$
+<p>usable host addresses, because the all-zeros address names the network and the all-ones address is the broadcast address.</p>
+<pre class="mermaid">flowchart LR
+    A["Host A: laptop"] --> S["Switch"]
+    S --> R1["Router"]
+    R1 --> R2["Router"]
+    R2 --> B["Host B: web server"]</pre>
+<p><em>Packets start at one host, are forwarded by intermediate devices, and end at another host.</em></p>
+<h3 id="worked-example">Worked example</h3>
+<p>A laptop has the address $192.168.10.77/26$. Which subnet is it in, and how many hosts can that subnet hold?</p>
+<li>There are $32 - 26 = 6$ host bits, so each block holds $2^6 = 64$ addresses.</li>
+<li>Blocks in the last octet start at $0, 64, 128, 192$. Since $77$ lies between $64$ and $127$, the network address is $192.168.10.64$.</li>
+<li>The broadcast address is $192.168.10.127$.</li>
+<li>Usable host addresses run from $.65$ to $.126$, giving $N = 64 - 2 = 62$.</li>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem.</strong> A school lab needs one subnet for 50 computers, one printer and one router interface. What is the longest prefix (smallest subnet) that works? Can the laptop above send directly to $192.168.10.130$?</p>
+<p><strong>Solution.</strong> The subnet needs $50 + 1 + 1 = 52$ addresses. The router interface counts because it consumes an address, even though the router's job is forwarding. We require</p>
+$$2^{32-p} - 2 \ge 52.$$
+<p>With $p = 27$ there are only $30$ usable addresses. With $p = 26$ there are $62$, so choose $/26$, leaving $10$ spare.</p>
+<p>For delivery, the laptop compares the destination's prefix with its own. Its block covers $.64$ through $.127$, while $.130$ falls in the block starting at $.128$. The destination is therefore on a different subnet, so the laptop sends the packet to its <strong>default gateway</strong> (a router). The IP destination remains $192.168.10.130$; only the local, link-level delivery is aimed at the router.</p>
+<p><strong>Check your reasoning:</strong> when troubleshooting, confirm each host's address, prefix length and gateway. A wrong prefix can make a host treat a remote device as local, so communication fails even when every cable works.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

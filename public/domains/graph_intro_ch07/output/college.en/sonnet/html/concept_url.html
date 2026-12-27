@@ -6,11 +6,15 @@
 <title>Url | Graph Intro Ch07</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,63 +45,32 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="url">URL</h2>
-<p>A <strong>Uniform Resource Locator (URL)</strong> is a standardized address that identifies a resource on a network and specifies how to retrieve it. Every URL encodes three things at once: the protocol to use, the server to contact, and the path to the resource on that server. Understanding URL structure is essential for web development, API design, and debugging network requests.</p>
-<p>A URL follows this general anatomy:</p>
-<pre><code>scheme://host:port/path?query#fragment</code></pre>
-<li><strong>scheme</strong> — the protocol (<code>https</code>, <code>http</code>, <code>ftp</code>, <code>mailto</code>)</li>
-<li><strong>host</strong> — the domain name or IP address of the server</li>
-<li><strong>port</strong> — optional; defaults to 80 for HTTP and 443 for HTTPS</li>
-<li><strong>path</strong> — the hierarchical location of the resource on the server</li>
-<li><strong>query string</strong> — key-value pairs after <code>?</code>, used to pass parameters</li>
-<li><strong>fragment</strong> — after <code>#</code>, identifies a section within the page (handled by the browser, never sent to the server)</li>
-<p><strong>Worked example.</strong> Dissect this URL:</p>
-<pre><code>https://api.weather.io:443/v2/forecast?city=Austin&amp;days=5#summary</code></pre>
-<table style="border-collapse: collapse; border: 1px solid #333;">
-  <thead>
-    <tr>
-      <th style="border: 1px solid #333; padding: 6px 12px;">Part</th>
-      <th style="border: 1px solid #333; padding: 6px 12px;">Value</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">Scheme</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;"><code>https</code></td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">Host</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;"><code>api.weather.io</code></td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">Port</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;"><code>443</code> (explicit, but default for HTTPS)</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">Path</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;"><code>/v2/forecast</code></td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">Query</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;"><code>city=Austin&amp;days=5</code></td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">Fragment</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;"><code>summary</code></td>
-    </tr>
-  </tbody>
-</table>
-<p>The server receives everything up to but not including <code>#summary</code>; the fragment is purely client-side.</p>
-<p><strong>Problem-solving application.</strong> When building a Python script that calls a REST API, hardcoding query strings is fragile. Use <code>urllib.parse.urlencode</code> to construct the query safely:</p>
-<pre><code>from urllib.parse import urlencode
+<p>A <strong>URL</strong> (Uniform Resource Locator) is a text address that identifies a resource, such as a web page or image, and tells a program how to retrieve it. In a hyperlink, the visible text is what you click, and the URL is where the click takes you.</p>
+<p>For example, consider this address:</p>
+<p><code>https://www.example.edu/courses/physics/lab.html</code></p>
+<p>It gives the method of retrieval (<code>https</code>), the server to contact (<code>www.example.edu</code>), and the location of the resource on that server (<code>/courses/physics/lab.html</code>).</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Suppose you type that address into a browser. The browser reads it from left to right:</p>
+<li>It sees <code>https</code>, so it knows to communicate securely.</li>
+<li>It contacts the server named <code>www.example.edu</code>.</li>
+<li>It asks that server for <code>/courses/physics/lab.html</code>.</li>
+<p>The path reads like a series of folders: <code>courses</code> contains <code>physics</code>, which contains <code>lab.html</code>. The server sends back the matching page, and the browser displays it.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem.</strong> The page above contains three links. Where does each lead?</p>
+<p>A link does not have to spell out a full URL. A partial address, called a <strong>relative URL</strong>, is completed using the current page's URL:</p>
+<li><code>data.csv</code> starts in the current folder, giving <code>https://www.example.edu/courses/physics/data.csv</code></li>
+<li><code>../math/notes.html</code> goes up one folder first, giving <code>https://www.example.edu/courses/math/notes.html</code></li>
+<li><code>/index.html</code> starts at the top level of the server, giving <code>https://www.example.edu/index.html</code></li>
+<p>You can check your reasoning with Python's standard library:</p>
+<pre><code>from urllib.parse import urljoin
 
-base = "https://api.weather.io/v2/forecast"
-params = {"city": "Austin", "days": 5}
-url = base + "?" + urlencode(params)
-print(url)
-# https://api.weather.io/v2/forecast?city=Austin&amp;days=5</code></pre>
-<p>This approach correctly percent-encodes special characters — a space in <code>"New York"</code> becomes <code>New+York</code>, preventing a malformed request. Hardcoding <code>?city=New York&amp;days=5</code> directly into a string would produce an invalid URL that many servers reject. The same principle applies in reverse: when your code receives a URL and needs to read its parameters, resist the temptation to split on <code>?</code> or <code>&amp;</code> manually, since query values can themselves contain encoded characters that make naive splitting unreliable. Treating a URL as a structured object rather than an opaque string is one of the most effective habits for avoiding subtle, hard-to-reproduce bugs in web applications.</p>
+base = "https://www.example.edu/courses/physics/lab.html"
+for link in ["data.csv", "../math/notes.html", "/index.html"]:
+    print(urljoin(base, link))</code></pre>
+<p><strong>Debugging scenario.</strong> A site moves <code>lab.html</code> into a new subfolder called <code>week3</code>, but leaves <code>data.csv</code> where it was. The link <code>data.csv</code> now resolves to <code>https://www.example.edu/courses/physics/week3/data.csv</code>. No file exists there, so the server returns a "404 Not Found" error.</p>
+<p>To fix it, change the link to <code>../data.csv</code>, which goes up from <code>week3</code> to <code>physics</code>. In general, when a link breaks, resolve it by hand and compare the result with the file's actual location.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

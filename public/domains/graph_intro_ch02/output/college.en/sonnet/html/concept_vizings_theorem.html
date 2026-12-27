@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vizings Theorem | Graph Intro Ch02</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="vizings-theorem">Vizings Theorem</h2>
+<p><strong>Definition.</strong> A <em>proper edge coloring</em> assigns colors to the edges of a graph so that edges sharing a vertex get different colors. The <em>edge chromatic number</em> $\chi'(G)$ is the fewest colors that suffice. <strong>Vizing's theorem</strong> states that every finite simple graph $G$ with maximum degree $\Delta(G)$ satisfies</p>
+$$
+\Delta(G) \le \chi'(G) \le \Delta(G)+1
+$$
+<p>Graphs with $\chi'=\Delta$ are called <strong>Class 1</strong>, and those with $\chi'=\Delta+1$ are <strong>Class 2</strong>.</p>
+<p><strong>Why it holds.</strong> The lower bound is immediate: the $\Delta$ edges at a maximum-degree vertex all need different colors. For the upper bound, use induction on the number of edges with a palette of $\Delta+1$ colors. Every vertex then misses at least one color. To color a new edge $uv$, build a "fan" of neighbors of $u$ and swap two colors along an alternating path, which frees a common color.</p>
+<pre class="mermaid">flowchart TD
+    A["Simple graph G"] --> B["Find maximum degree Δ"]
+    B --> C{"Proper coloring with Δ colors?"}
+    C -->|Yes| D["Class 1: χ' = Δ"]
+    C -->|No| E["Class 2: χ' = Δ + 1"]</pre>
+<p><em>Vizing's theorem leaves exactly two possibilities for the edge chromatic number.</em></p>
+<p><strong>Worked example.</strong> Find $\chi'(C_5)$, the 5-cycle. Here $\Delta=2$, so $\chi'$ is 2 or 3. Each color class is a <em>matching</em> (edges with no shared vertex). A matching in $C_5$ has at most $\lfloor 5/2 \rfloor = 2$ edges, so two colors cover at most 4 of the 5 edges. Therefore $\chi'(C_5)=3$, and $C_5$ is Class 2.</p>
+<p><strong>Problem-solving application.</strong> Five teams play a round-robin tournament, and no team can play twice in one round. How many rounds are needed?</p>
+<li><strong>Model.</strong> Teams are vertices and games are edges, giving $K_5$. Rounds are colors.</li>
+<li><strong>Bound.</strong> $\Delta=4$, so Vizing gives 4 or 5 rounds.</li>
+<li><strong>Count.</strong> There are 10 games, and each round holds at most 2. Four rounds cover only 8 games, so at least 5 are needed.</li>
+<li><strong>Construct.</strong> Label the teams 0–4 and put game $\{i,j\}$ in round $(i+j) \bmod 5$. Two games sharing team $i$ have different opponents $j$, so their rounds differ.</li>
+<p>The answer is 5 rounds.</p>
+<p><strong>Strategy.</strong> To determine $\chi'$, first compute $\Delta$. Then check the counting obstruction: if $|E| > \Delta \lfloor |V|/2 \rfloor$, the graph is Class 2. If not, try to construct a $\Delta$-coloring, keeping in mind that passing the counting test does not guarantee one exists. Deciding the class of an arbitrary graph is NP-complete. Bipartite graphs are always Class 1 (Kőnig's theorem).</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch2: Extensions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

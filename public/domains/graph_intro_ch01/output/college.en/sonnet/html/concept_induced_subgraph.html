@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Induced Subgraph | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="induced-subgraph">Induced Subgraph</h2>
+<p>An induced subgraph is what you get when you select part of a graph and keep everything from the original that is consistent with your selection. You do not get to pick and choose further.</p>
+<p><strong>Definition.</strong> Let $G = (V, E)$ be a simple graph.</p>
+<li>For a vertex set $S \subseteq V$, the <strong>vertex-induced subgraph</strong> $G[S]$ has vertex set $S$ and contains <em>every</em> edge of $G$ with both endpoints in $S$:</li>
+$$E(G[S]) = \{\, uv \in E : u \in S \text{ and } v \in S \,\}$$
+<li>For an edge set $F \subseteq E$, the <strong>edge-induced subgraph</strong> $G[F]$ has edge set $F$ and contains exactly the vertices that are endpoints of those edges.</li>
+<p>"Induced subgraph" without qualification usually means vertex-induced.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Let $G$ have vertices $a, b, c, d, e$ and edges $ab, bc, cd, da, de, ea$.</p>
+<li>For $S = \{a, b, d, e\}$, check each edge for two endpoints in $S$. The graph $G[S]$ has edges $ab, da, de, ea$.</li>
+<li>The path with edges $ab, bc, cd$ is a subgraph of $G$, but it is <strong>not</strong> vertex-induced. It uses both $a$ and $d$ while omitting the edge $da$.</li>
+<li>For $F = \{ab, de\}$, the edge-induced subgraph $G[F]$ has vertices $a, b, d, e$ and only those two edges. Compare this with $G[S]$: same vertices, different graph.</li>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> A network has 5 nodes. Removing one node at a time leaves networks with $3, 4, 4, 3, 4$ links. How many links did the original have, and what is each node's degree?</p>
+<p>Removing vertex $v$ leaves the induced subgraph $G[V \setminus \{v\}]$, written $G - v$.</p>
+<p><strong>Key fact.</strong> If $G$ has $n$ vertices and $m$ edges, then</p>
+$$\sum_{v \in V} |E(G - v)| = (n-2)\,m$$
+<p><em>Proof.</em> An edge $xy$ survives in $G - v$ exactly when $v$ is neither $x$ nor $y$. So each edge is counted $n - 2$ times. $\blacksquare$</p>
+<p><strong>Solve.</strong> The sum is $18$, so $3m = 18$ and $m = 6$. Deleting $v$ destroys exactly the edges touching it, so $\deg(v) = m - |E(G-v)|$. The degrees are therefore $3, 2, 2, 3, 2$.</p>
+<p><strong>Check.</strong> The degrees sum to $12 = 2m$, as the handshake lemma requires.</p>
+<p><strong>Strategy to remember:</strong> to test whether $H$ is an induced subgraph, verify both directions. Every edge of $H$ must be in $G$, and every pair of vertices <em>not</em> joined in $H$ must also be unjoined in $G$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

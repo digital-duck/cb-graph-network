@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Server Architecture | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="client-server-architecture">Client Server Architecture</h2>
+<p><strong>Client server architecture</strong> organizes an application around a central <strong>server</strong> that hosts the core logic and shared data. <strong>Clients</strong> send it requests and receive replies. The server decides what is allowed and what the official state is, while each client mainly collects input and displays results.</p>
+<p>As a graph, the server is the center of a <strong>star</strong> and each client is a leaf. With $n$ clients there are exactly $n$ links, and any two clients are two hops apart, through the server. Adding a client adds only one link, and a rule changed on the server takes effect for everyone. The cost is that the center can become a <strong>bottleneck</strong> and a <strong>single point of failure</strong>.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>In an online quiz, a student's browser submits an answer:</p>
+<li><strong>Request:</strong> "Student 17 answers B to question 4."</li>
+<li><strong>Server logic:</strong> check the student's identity and the deadline, compare B with the answer key, and save the score.</li>
+<li><strong>Reply:</strong> "Recorded."</li>
+<p>The answer key and the deadline check stay on the server. If they lived in the browser, a student could read the key or alter the check. A useful design rule follows: <strong>never trust the client with a decision that must be enforced.</strong></p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem.</strong> Each of $n = 200$ clients sends $r = 0.1$ requests per second. A single server, handling one request at a time, needs $S = 0.02$ seconds per request. Can it keep up, and what limits growth?</p>
+<p><strong>Step 1: find the load.</strong> The total arrival rate is $\lambda = nr = 20$ requests per second.</p>
+<p><strong>Step 2: apply the utilization law,</strong> which gives the fraction of time the server is busy:</p>
+$$U = \lambda S = 20 \times 0.02 = 0.4$$
+<p><strong>Step 3: find the limit.</strong> The queue remains stable only if $U < 1$, so $n(0.1)(0.02) < 1$, giving $n < 500$.</p>
+<p><strong>Step 4: check the delay.</strong> For random (Poisson) arrivals, exponentially distributed service times, and first-come, first-served order, the mean response time at the server is</p>
+$$T = \frac{S}{1 - U}$$
+<p>At 200 clients, $T \approx 33$ milliseconds. At 450 clients, $U = 0.9$ and $T = 200$ milliseconds. The server is still keeping up, but delay is six times larger. Plan capacity well below the theoretical limit.</p>
+<p><strong>Your turn.</strong> If $S$ is cut to $0.01$ seconds, what are the client limit and the delay at 450 clients? You should find a limit of 1000 clients and a delay of about 18 milliseconds. Then consider what this speedup does <em>not</em> fix: one server crash still disconnects everyone, which calls for redundant servers.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

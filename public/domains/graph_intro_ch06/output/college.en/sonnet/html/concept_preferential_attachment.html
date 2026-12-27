@@ -6,11 +6,15 @@
 <title>Preferential Attachment | Graph Intro Ch06</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,14 +45,39 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="preferential-attachment">Preferential Attachment</h2>
-<p>In most real-world networks — the web, citation graphs, social platforms — a small number of nodes accumulate an enormous share of the connections while the majority have very few. This pattern is not random noise; it emerges from a simple rule: <strong>new nodes are more likely to connect to nodes that already have many connections</strong>. That rule is called <em>preferential attachment</em>, and it is the engine behind the "rich get richer" structure seen across science, technology, and society.</p>
-<p>The core idea is proportionality. When a new node joins the network and must choose where to attach, it picks an existing node with probability proportional to that node's current degree. If node $A$ has degree $k_A$ and the total degree across all nodes is $\sum_i k_i$, then the probability of attaching to $A$ is:</p>
-$$P(\text{attach to } A) = \frac{k_A}{\sum_i k_i}$$
-<p>This single rule, iterated over many arrivals, produces a <strong>power-law degree distribution</strong>: the fraction of nodes with degree $k$ falls off as $P(k) \propto k^{-\gamma}$ for some exponent $\gamma > 0$. Networks with this property are called <em>scale-free</em>, because the power law looks the same at every scale.</p>
-<p><strong>Worked example.</strong> Suppose a network currently has three nodes with degrees 4, 2, and 2 (total degree = 8). A fourth node joins and must pick one node to connect to. The attachment probabilities are $4/8 = 0.5$, $2/8 = 0.25$, and $2/8 = 0.25$. The node with degree 4 is twice as likely to be chosen as either lower-degree node. After the connection is made, the winner's degree rises to 5, making it even more attractive to the <em>next</em> arrival — compounding its advantage.</p>
-<p><strong>Applying the concept.</strong> Preferential attachment explains why Google PageRank converges quickly (high-in-degree pages accumulate more links), why a handful of airports handle most air traffic, and why early citation advantage in academic publishing is self-reinforcing. When designing a recommendation system, this principle warns that surfacing already-popular items by default will accelerate inequality in exposure — a known feedback loop in streaming platforms. To counteract it, engineers deliberately inject novelty or use diversity-aware ranking, deliberately breaking the preferential attachment dynamic. Recognizing where this mechanism is operating is the first step to deciding whether to amplify it or correct for it.</p>
+<p><strong>Preferential attachment</strong> is a rule for growing a network in which each new vertex is more likely to link to vertices that already have many links. If vertex $i$ has degree $k_i$, the probability that a new edge attaches to it is</p>
+$$
+\Pi(k_i) = \frac{k_i}{\sum_j k_j}
+$$
+<p>In the <strong>Barabási–Albert model</strong>, the network starts with a small connected core, and at each time step one new vertex arrives with $m$ edges. This "rich get richer" feedback produces a few highly connected <strong>hubs</strong> alongside many low-degree vertices.</p>
+<h3 id="why-it-produces-scale-free-structure">Why it produces scale-free structure</h3>
+<p>After many steps $t$, the total degree is approximately $2mt$. Treating degree as a continuous quantity, vertex $i$ gains links at the rate</p>
+$$
+\frac{dk_i}{dt} = m\,\Pi(k_i) = \frac{k_i}{2t}
+$$
+<p>If the vertex arrived at time $t_i$ with $k_i(t_i) = m$, solving gives</p>
+$$
+k_i(t) = m\sqrt{\frac{t}{t_i}}
+$$
+<p>A vertex has degree greater than $k$ only if $t_i < m^2 t / k^2$. Arrival times are spread uniformly, so the fraction of such vertices is $m^2/k^2$. Differentiating the complementary fraction, $1 - m^2/k^2$, gives the degree distribution</p>
+$$
+P(k) \approx \frac{2m^2}{k^3}, \qquad k \ge m
+$$
+<p>This is a <strong>power law</strong> with exponent $3$. It is called scale-free because multiplying $k$ by any constant factor changes $P(k)$ by a fixed factor, regardless of the starting $k$.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>A network has edges A–B, A–C, A–D, and B–C. The degrees are $3, 2, 2, 1$, which sum to $8$. A new vertex E adds one edge, so it chooses A, B, C, or D with probabilities $3/8$, $2/8$, $2/8$, and $1/8$.</p>
+<p>Suppose E picks A. The total degree becomes $10$, and A's chance of receiving the next edge rises from $0.375$ to $4/10 = 0.4$.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem.</strong> A web-like network grows with $m = 2$. A page joins at $t_i = 100$. Estimate its degree at $t = 10{,}000$, and find when that degree will double.</p>
+<p><strong>Solution.</strong></p>
+$$
+k(10{,}000) = 2\sqrt{\frac{10{,}000}{100}} = 20
+$$
+<p>Because degree grows as $\sqrt{t}$, doubling it requires quadrupling the time, so the page reaches degree $40$ at $t = 40{,}000$.</p>
+<p><strong>Check.</strong> At $t = 10{,}000$, the fraction of pages with degree above $20$ is $2^2/20^2 = 1\%$. This matches the roughly $100$ pages, out of about $10{,}000$, that arrived earlier.</p>
+<p><strong>Takeaway.</strong> Early arrival gives a lasting advantage. Both growth <em>and</em> degree-biased linking matter: if new vertices choose targets uniformly, the degree distribution decays exponentially and large hubs become very unlikely.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch6: Random networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

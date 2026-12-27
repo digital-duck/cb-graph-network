@@ -6,11 +6,15 @@
 <title>Connectivity Numbers | Graph Intro Ch01</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,20 +45,26 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="connectivity-numbers">Connectivity Numbers</h2>
-<p>A graph can be disconnected by removing vertices, edges, or both — but some graphs require far more removals than others before they fall apart. <strong>Connectivity numbers</strong> quantify exactly how robust a graph is to this kind of disruption.</p>
-<p>There are two flavors. The <strong>vertex connectivity</strong> $\kappa(G)$ is the minimum number of vertices whose removal either disconnects $G$ or reduces it to a single vertex. The <strong>edge connectivity</strong> $\lambda(G)$ is the minimum number of edges whose removal disconnects $G$. A graph with $\kappa(G) = k$ is called <strong>$k$-connected</strong>: you must delete at least $k$ vertices to break it apart. These two numbers obey a clean inequality involving the minimum degree $\delta(G)$ (the smallest number of edges incident to any vertex):</p>
-$$\kappa(G) \;\leq\; \lambda(G) \;\leq\; \delta(G).$$
-<p>Vertex connectivity is hardest to achieve (you have to knock out nodes and all their edges), so it is always the smallest of the three values.</p>
-<p><strong>Worked example.</strong> Consider a cycle graph $C_5$ (five vertices arranged in a pentagon). Every vertex has degree 2, so $\delta(C_5) = 2$. Removing any single vertex leaves a path, which is still connected — but removing any two adjacent vertices disconnects the remaining three nodes into two components. So $\kappa(C_5) = 2$. Similarly, you need to cut two edges to disconnect a cycle, giving $\lambda(C_5) = 2$. The inequality holds: $2 \leq 2 \leq 2$.</p>
-<p><strong>Problem-solving application.</strong> Connectivity numbers appear directly in network reliability problems. Suppose a city's fiber network is modeled as a graph where vertices are switching stations and edges are cable runs. If the graph has $\kappa(G) = 1$, there exists a single station (called a <strong>cut vertex</strong>) whose failure isolates part of the city — a critical vulnerability. An engineer tasked with hardening the network can compute $\kappa(G)$ using max-flow algorithms (via Menger's theorem, which equates $\kappa$ to the maximum number of internally vertex-disjoint paths) and then add redundant links only where the connectivity is lowest, rather than upgrading the entire network.</p>
-<p>To find $\lambda(G)$ in code, model each undirected edge as two directed edges with unit capacity and run a max-flow from any source to any sink; the minimum cut value equals $\lambda(G)$. Tools like NetworkX expose this directly:</p>
-<pre><code>import networkx as nx
-G = nx.cycle_graph(5)
-print(nx.edge_connectivity(G))   # 2
-print(nx.node_connectivity(G))   # 2</code></pre>
-<p>Interpreting these numbers — not just computing them — is the practical skill: low connectivity flags single points of failure; high connectivity signals a resilient design worth the extra infrastructure cost.</p>
+<p><strong>Definition.</strong> Connectivity numbers measure how much damage a connected graph $G$ can absorb before it falls apart.</p>
+<li>The <strong>vertex connectivity</strong> $\kappa(G)$ is the minimum number of vertices whose removal disconnects $G$. For the complete graph $K_n$, which cannot be disconnected this way, we define $\kappa(K_n) = n-1$.</li>
+<li>The <strong>edge connectivity</strong> $\lambda(G)$ is the minimum number of edges whose removal disconnects $G$ (for graphs with at least two vertices).</li>
+<p><strong>Theorem (Whitney).</strong> If $\delta(G)$ is the minimum vertex degree, then</p>
+$$\kappa(G) \le \lambda(G) \le \delta(G)$$
+<p><strong>Proof.</strong> For $\lambda \le \delta$, delete every edge at a vertex of degree $\delta$. That vertex is now isolated.</p>
+<p>For $\kappa \le \lambda$, take a minimum edge cut separating the vertices into sides $S$ and $T$. If every vertex in $S$ is adjacent to every vertex in $T$, then $\lambda = |S|\,|T| \ge n-1 \ge \kappa$, where $n$ is the number of vertices. Otherwise, pick non-adjacent $x \in S$ and $y \in T$. From each cut edge, select one endpoint: the end in $T$ if the edge touches $x$, and the end in $S$ otherwise. Removing these at most $\lambda$ vertices destroys every cut edge but keeps $x$ and $y$, so they are disconnected. $\blacksquare$</p>
+<p><strong>Worked example.</strong> Take two copies of $K_5$, called $A$ and $B$. Join one vertex $a$ in $A$ to two different vertices in $B$.</p>
+<li>Every vertex has degree at least 4, so $\delta = 4$.</li>
+<li>Removing the two joining edges disconnects the graph, but removing one edge does not, so $\lambda = 2$.</li>
+<li>Removing vertex $a$ alone separates the rest of $A$ from $B$, so $\kappa = 1$.</li>
+<p>Thus $1 < 2 < 4$. A high minimum degree does not guarantee a robust network.</p>
+<p><strong>Problem-solving application.</strong> Connect 8 routers so that any 2 can fail without splitting the survivors, using as few links as possible.</p>
+<p><em>Lower bound.</em> We need $\kappa \ge 3$, so by the theorem $\delta \ge 3$. Since degrees sum to twice the number of edges, we need at least $\frac{3 \cdot 8}{2} = 12$ links.</p>
+<p><em>Construction.</em> Use the cube graph: two 4-cycles with corresponding vertices linked. It has exactly 12 edges. Check any two failures:</p>
+<li><strong>Both in one cycle:</strong> the other cycle is intact, and every survivor links to it.</li>
+<li><strong>One in each cycle:</strong> each cycle remains a connected path, and at least 2 of the 4 cross-links survive.</li>
+<p>The design is therefore optimal. The strategy is reusable: <strong>prove a lower bound, then build a graph that meets it.</strong></p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

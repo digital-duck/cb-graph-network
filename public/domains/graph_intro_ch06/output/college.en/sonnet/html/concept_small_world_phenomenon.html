@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Small World Phenomenon | Graph Intro Ch06</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="small-world-phenomenon">Small World Phenomenon</h2>
+<p><strong>Definition.</strong> The <em>small world phenomenon</em> is the observation that most pairs of nodes in a large network are joined by surprisingly short paths. In Stanley Milgram's 1960s letter-forwarding experiments, the chains that reached their target averaged about six steps, although many chains were never completed.</p>
+<p>Let $d(u,v)$ be the number of edges on a shortest path between nodes $u$ and $v$. For a connected network with $N$ nodes, the <strong>average path length</strong> is</p>
+$$
+L = \frac{2}{N(N-1)} \sum_{u<v} d(u,v)
+$$
+<p>A network is called <em>small-world</em> when $L$ grows only about as fast as $\ln N$ while its <strong>clustering coefficient</strong> $C$ (roughly, the chance that two of your friends know each other) remains high.</p>
+<p><strong>Why paths are short.</strong> If each person has $k$ contacts, and those contacts rarely overlap, then about $k^d$ people lie $d$ steps away. Setting $k^d \approx N$ gives</p>
+$$
+L \approx \frac{\ln N}{\ln k}
+$$
+<p>This estimate applies to sparse random networks with $k > 1$.</p>
+<p><strong>Worked example.</strong> Take $N = 8 \times 10^9$ people with $k = 100$ acquaintances each:</p>
+$$
+L \approx \frac{\ln(8 \times 10^9)}{\ln 100} \approx \frac{22.8}{4.61} \approx 4.95
+$$
+<p>About five steps can span the planet. Real friendships overlap heavily, so this simple model tends to understate distances.</p>
+<p><strong>Problem-solving application.</strong> How can a network have both tight friend groups and short paths? The Watts–Strogatz model starts with a ring of $N$ nodes, each linked to its $k$ nearest neighbors, then randomly rewires each edge with probability $p$.</p>
+<p><em>Problem:</em> For $N = 1000$ and $k = 10$, what happens at $p = 0.01$?</p>
+<li><strong>Before rewiring,</strong> paths are long: $L \approx N/(2k) = 50$. Clustering is high:</li>
+$$
+C_0 = \frac{3(k-2)}{4(k-1)} \approx 0.67
+$$
+<li><strong>Count the shortcuts.</strong> There are $Nk/2 = 5000$ edges, so about $50$ are rewired.</li>
+<li><strong>Estimate clustering.</strong> A triangle survives if all three of its edges do, so $C \approx C_0(1-p)^3 \approx 0.65$.</li>
+<li><strong>Judge path length.</strong> Those $50$ shortcuts connect distant parts of the ring, and each one shortens routes for many pairs at once. $L$ therefore falls sharply toward the random-network scale, $\ln 1000 / \ln 10 = 3$, though it remains above that value.</li>
+<p><strong>Takeaway:</strong> A few long-range links can shrink a network dramatically while barely disturbing its local structure. This matters when predicting how quickly a disease, rumor, or data packet can spread: restricting a few long-distance connections may slow transmission far more than removing the same number of local ones.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch6: Random networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

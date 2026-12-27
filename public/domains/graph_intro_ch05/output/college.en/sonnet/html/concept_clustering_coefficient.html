@@ -6,11 +6,15 @@
 <title>Clustering Coefficient | Graph Intro Ch05</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,25 +45,30 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="clustering-coefficient">Clustering Coefficient</h2>
-<p>In a social network, your friends are often friends with each other — this cliquishness is what the clustering coefficient measures. Formally, the <strong>local clustering coefficient</strong> of a node $v$ is the fraction of possible edges among $v$'s neighbors that actually exist. If $v$ has degree $k$, then there are $\binom{k}{2} = \frac{k(k-1)}{2}$ possible edges among its neighbors. If $e_v$ of those edges are present, the clustering coefficient is:</p>
-$$C(v) = \frac{e_v}{\binom{k}{2}} = \frac{2\,e_v}{k(k-1)}$$
-<p>A value of $C(v) = 1$ means every neighbor of $v$ is connected to every other neighbor — a perfect clique. A value of $0$ means none of $v$'s neighbors are connected to each other. The <strong>global clustering coefficient</strong> of a graph averages $C(v)$ over all nodes with degree $\geq 2$.</p>
-<p><strong>Worked example.</strong> Consider node $A$ connected to $B$, $C$, and $D$. Among those three neighbors, suppose the edges $B$–$C$ and $B$–$D$ exist, but $C$–$D$ does not. Then $k = 3$, $e_A = 2$, and:</p>
-$$C(A) = \frac{2 \times 2}{3 \times 2} = \frac{4}{6} \approx 0.667$$
-<p>Two-thirds of the possible neighbor connections are realized.</p>
-<p><strong>Problem-solving application.</strong> Clustering coefficients are a key diagnostic in network analysis — high values signal tightly-knit communities, while low values suggest a hub-and-spoke structure. Using NetworkX in Python:</p>
-<pre><code>import networkx as nx
-
-G = nx.karate_club_graph()          # classic social network benchmark
-cc = nx.clustering(G)               # local C(v) for every node
-avg_cc = nx.average_clustering(G)   # global average
-
-high_cc = [v for v, c in cc.items() if c &gt; 0.5]
-print(f"Average clustering: {avg_cc:.3f}")
-print(f"Nodes with C &gt; 0.5: {high_cc}")</code></pre>
-<p>Nodes in <code>high_cc</code> sit inside dense subcommunities — strong candidates for community cores. In fraud detection, an unusually low clustering coefficient for a node that has many connections can flag a broker sitting between otherwise-disconnected groups, a structural signature of money-laundering intermediaries. When comparing two networks, a random graph of the same size and density has a clustering coefficient near $p$ (the edge probability), so a real-world coefficient significantly above $p$ is evidence of genuine social structure rather than random wiring.</p>
+<p>The <strong>clustering coefficient</strong> measures how tightly knit a network is: if two vertices share a neighbor, are they likely to be connected to each other?</p>
+<h3 id="definition">Definition</h3>
+<p>Take a vertex $v$ in a simple undirected graph. Let $k_v$ be its degree (number of neighbors) and $e_v$ the number of edges <em>among those neighbors</em>. The neighbors can form at most $\binom{k_v}{2}$ pairs, so the <strong>local clustering coefficient</strong> is</p>
+$$
+C_v = \frac{e_v}{\binom{k_v}{2}} = \frac{2e_v}{k_v(k_v-1)}
+$$
+<p>It ranges from $0$ (no neighbors are linked) to $1$ (all of them are). When $k_v < 2$ the ratio is undefined, and we adopt the convention $C_v = 0$. The <strong>average clustering coefficient</strong> of a graph with $n$ vertices is</p>
+$$
+C = \frac{1}{n}\sum_{v} C_v
+$$
+<h3 id="worked-example">Worked Example</h3>
+<p>A graph has vertices $A, B, C, D, E$ and edges $AB, AC, AD, AE, BC, CD$.</p>
+<p>| Vertex | Neighbors | Edges among neighbors | $C_v$ | |---|---|---|---| | $A$ | $B, C, D, E$ | $BC, CD$ | $2/6 = 1/3$ | | $B$ | $A, C$ | $AC$ | $1$ | | $C$ | $A, B, D$ | $AB, AD$ | $2/3$ | | $D$ | $A, C$ | $AC$ | $1$ | | $E$ | $A$ | none possible | $0$ |</p>
+<p>Therefore $C = \frac{1}{5}\left(\frac{1}{3} + 1 + \frac{2}{3} + 1 + 0\right) = 0.6$.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> These are five people in a social network. You may introduce one pair: $B$ with $D$, or $D$ with $E$. Which choice raises $C$ more?</p>
+<p><strong>Strategy.</strong> A new edge changes the degrees of its two endpoints and may add links among other vertices' neighbors, so recheck every affected vertex.</p>
+<li><strong>Add $BD$:</strong> The values for $A, B, C, D, E$ become $\frac12, 1, 1, 1, 0$, giving $C = 0.70$.</li>
+<li><strong>Add $DE$:</strong> The values become $\frac12, 1, \frac23, \frac23, 1$, giving $C \approx 0.77$.</li>
+<p><strong>Conclusion.</strong> Choose $DE$. It closes a triangle for $E$, lifting its coefficient from $0$ to $1$.</p>
+<p><strong>Computing it efficiently.</strong> Store each vertex's neighbors in a hash set. Checking every neighbor pair then takes expected time $O\left(\sum_v k_v^2\right)$. A few highly connected hubs can dominate this cost.</p>
+<p><strong>Watch the definition.</strong> Averaging local values gives every vertex equal weight. The <em>global</em> clustering coefficient (transitivity) instead divides three times the number of triangles by the number of connected triples. The two can differ substantially, so state which one you are reporting.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

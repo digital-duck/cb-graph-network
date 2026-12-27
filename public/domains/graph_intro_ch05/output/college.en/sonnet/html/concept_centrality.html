@@ -6,11 +6,15 @@
 <title>Centrality | Graph Intro Ch05</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,27 +45,28 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="centrality">Centrality</h2>
-<p>In a network, not all nodes are equal. Some sit at busy intersections, connecting many others; some bridge separate clusters; some sit close to everyone else. <strong>Centrality</strong> is a family of metrics that quantify how "important" or "influential" a node is within a graph, each metric capturing a different dimension of that importance.</p>
-<p>The most common measures are:</p>
-<li><strong>Degree centrality</strong> — the fraction of other nodes a node is directly connected to. High degree means many direct neighbors.</li>
-<li><strong>Betweenness centrality</strong> — the fraction of all shortest paths in the network that pass <em>through</em> a node. High betweenness means the node is a broker or bottleneck.</li>
-<li><strong>Closeness centrality</strong> — the inverse of the average shortest-path distance to all other nodes. High closeness means the node can reach everyone quickly.</li>
-<li><strong>Eigenvector centrality</strong> — a node's score is proportional to the sum of its neighbors' scores. Being connected to influential nodes amplifies your own score. PageRank is a variant of this idea.</li>
-<p><strong>Worked example.</strong> Consider a five-node friendship network: Alice knows Bob and Carol; Bob knows Alice, Carol, and Dave; Carol knows Alice and Bob; Dave knows Bob and Eve; Eve knows Dave.</p>
-<p>Draw the edges: A–B, A–C, B–C, B–D, D–E.</p>
-<li>Degree: Bob has degree 3 (highest) — the social hub.</li>
-<li>Betweenness: Bob lies on every path between {A, C} and {D, E}, so Bob has the highest betweenness — remove Bob and the network splits.</li>
-<li>Closeness: Bob reaches every other node in at most 2 hops, giving him the smallest average distance and highest closeness.</li>
-<li>Eigenvector: Bob is connected to three nodes; Dave is connected only to Bob and Eve, so Bob's neighbors are collectively more central — Bob scores highest here too.</li>
-<p><strong>Applying centrality to a real problem.</strong> Suppose a public-health team wants to slow rumor spread in a social network. Rather than randomly selecting people to receive accurate information, they identify the top-5 nodes by betweenness centrality — the brokers through whom almost all inter-community messages flow. Targeting those five nodes reaches the entire network far faster than targeting five random users.</p>
-<p>In code, this is a one-liner with NetworkX:</p>
-<pre><code>import networkx as nx
-G = nx.karate_club_graph()
-scores = nx.betweenness_centrality(G)
-top5 = sorted(scores, key=scores.get, reverse=True)[:5]</code></pre>
-<p>Choosing <em>which</em> centrality measure to use is itself a design decision: betweenness for bottlenecks, closeness for broadcast speed, eigenvector for prestige, degree for raw connectivity.</p>
+<p><strong>Centrality</strong> assigns each vertex of a network a score measuring its relative importance. "Importance" has several meanings, so choose the measure that matches your question. For a connected, undirected, unweighted graph with $n$ vertices:</p>
+<li><strong>Degree centrality</strong> counts direct neighbors, $\deg(v)$. It asks who has the most contacts.</li>
+<li><strong>Closeness centrality</strong> uses shortest-path distances $d(v,u)$. It asks who can reach everyone quickly:</li>
+$$C_C(v)=\frac{n-1}{\sum_{u\neq v} d(v,u)}$$
+<li><strong>Betweenness centrality</strong> asks who controls the traffic between others:</li>
+$$C_B(v)=\sum_{\{s,t\},\; s,t\neq v}\frac{\sigma_{st}(v)}{\sigma_{st}}$$
+<p>Here $\sigma_{st}$ is the number of shortest paths from $s$ to $t$, and $\sigma_{st}(v)$ is the number of those passing through $v$.</p>
+<li><strong>Eigenvector centrality</strong> rewards having important neighbors. The scores form a vector $\mathbf{x}$ satisfying $A\mathbf{x}=\lambda\mathbf{x}$, where $A$ is the adjacency matrix and $\lambda$ is its largest eigenvalue.</li>
+<h3 id="worked-example">Worked example</h3>
+<p>A delivery network has five hubs with links A–B, A–C, B–C, C–D, and D–E.</p>
+<p>| Vertex | Degree | Closeness | Betweenness | |---|---|---|---| | A | 2 | $4/7$ | 0 | | B | 2 | $4/7$ | 0 | | C | 3 | $4/5$ | 4 | | D | 2 | $2/3$ | 3 | | E | 1 | $4/9$ | 0 |</p>
+<p>For C, the distances to A, B, D, and E are $1,1,1,2$, so $C_C=4/5$. Every route from $\{A,B\}$ to $\{D,E\}$ passes through C, giving a betweenness of $2\times 2=4$.</p>
+<p>Notice that A and D have equal degree but very different betweenness: D is the only gateway to E.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem:</strong> Hub C is a bottleneck. How much relief does a new link B–E provide?</p>
+<p><strong>Strategy:</strong> Recheck only the pairs whose shortest paths have intermediate vertices.</p>
+<p>| Pair | Shortest paths | Credit | |---|---|---| | A, D | A–C–D | C: 1 | | A, E | A–B–E | B: 1 | | B, D | B–C–D, B–E–D | C: ½, E: ½ | | C, E | C–B–E, C–D–E | B: ½, D: ½ |</p>
+<p>The new betweenness scores are B = 1.5, C = 1.5, D = 0.5, E = 0.5, and A = 0.</p>
+<p><strong>Conclusion:</strong> C's load falls from 4 to 1.5 and is now shared equally with B. The network also gains a backup route to E.</p>
+<p><strong>Check your work:</strong> A pair at distance $d$ has $d-1$ intermediate positions, so total betweenness must equal the sum of $d-1$ over all pairs. Four pairs are at distance 2, and $1.5+1.5+0.5+0.5=4$.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

@@ -6,11 +6,15 @@
 <title>Er Random Graph | Graph Intro Ch06</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,22 +45,34 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="er-random-graph">Er Random Graph</h2>
-<p>An <strong>Erdős–Rényi random graph</strong>, denoted $G(n, p)$, is a probability model for networks. Given $n$ labeled vertices, each possible edge between any pair of vertices is included independently with probability $p$. The result is a random graph where structure emerges from chance — no deterministic wiring, no preferential attachment, just coin flips.</p>
-<p>The total number of possible edges in a graph on $n$ vertices is $\binom{n}{2}$, so the expected number of edges in $G(n, p)$ is $p\binom{n}{2}$. Each vertex has expected degree $(n-1)p$, which gives you immediate intuition: a sparse network has small $p$, a dense one has $p$ close to 1.</p>
-<p><strong>Worked example.</strong> Suppose you model a classroom of $n = 30$ students, where any two students independently become study partners with probability $p = 0.1$. The expected number of study-partner pairs is $0.1 \times \binom{30}{2} = 0.1 \times 435 = 43.5$. Each student expects $(29)(0.1) = 2.9$ partners. You can simulate one realization in Python:</p>
-<pre><code>import networkx as nx
-import matplotlib.pyplot as plt
-
-G = nx.erdos_renyi_graph(n=30, p=0.1, seed=42)
-print(f"Edges: {G.number_of_edges()}")
-print(f"Average degree: {sum(d for _, d in G.degree()) / G.number_of_nodes():.2f}")
-nx.draw(G, node_size=200, with_labels=False)
-plt.show()</code></pre>
-<p>Running this typically yields around 40–47 edges and average degree near 2.9, matching the expectation — but the exact graph changes each run.</p>
-<p><strong>Problem-solving application.</strong> One of the most useful properties of $G(n, p)$ is the <strong>phase transition</strong> in connectivity. When $p < \frac{\ln n}{n}$, the graph almost surely has isolated vertices and is disconnected. When $p > \frac{\ln n}{n}$, it is almost surely connected. For $n = 1000$, the threshold is roughly $p^* = \frac{\ln 1000}{1000} \approx 0.0069$. This means that for a network of a thousand nodes, you only need about a 0.7% edge probability to expect full connectivity — a surprisingly small threshold.</p>
-<p>This threshold matters practically: network designers use it to set minimum communication probabilities in distributed systems, and epidemiologists use it to estimate when a disease can spread to the whole population. The $G(n,p)$ model is rarely a perfect fit for real networks (which tend to have hubs and clustering), but it provides an essential baseline — a null model against which real structure stands out.</p>
+<p>An <strong>Erdős–Rényi random graph</strong>, written $\mathrm{ER}(n,p)$, has $n$ labeled vertices, and each of the $N=\binom{n}{2}$ possible edges is included independently with probability $p$. It is a probability distribution over graphs, not one fixed graph. A particular graph with $m$ edges occurs with probability</p>
+$$
+P(G)=p^m(1-p)^{N-m}.
+$$
+<p>Two consequences drive most calculations. The total number of edges is $\mathrm{Binomial}(N,p)$, and the degree of any one vertex is $\mathrm{Binomial}(n-1,p)$. For large $n$ with mean degree $c=(n-1)p$ held fixed, the degree distribution approaches $\mathrm{Poisson}(c)$.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Take $\mathrm{ER}(5,0.4)$, so $N=10$.</p>
+<li><strong>Expected edges:</strong> $Np=4$.</li>
+<li><strong>Probability of exactly 4 edges:</strong> $\binom{10}{4}(0.4)^4(0.6)^6\approx 0.251$.</li>
+<li><strong>Probability a given vertex is isolated:</strong> all 4 of its possible edges must be absent, so $(0.6)^4\approx 0.130$.</li>
+<li><strong>Expected triangles:</strong> there are $\binom{5}{3}=10$ vertex triples, each forming a triangle with probability $p^3$, giving $10(0.4)^3=0.64$.</li>
+<p>The triangle count uses <strong>linearity of expectation</strong>: you may add expectations even though triangles sharing an edge are dependent.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem.</strong> A network has 1000 sensors, and each pair is linked independently with probability $p$. How large must $p$ be so that the chance of <em>any</em> sensor being isolated is at most $0.01$?</p>
+<p><strong>Step 1: Count the bad events.</strong> Let $X$ be the number of isolated vertices. Then</p>
+$$
+E[X]=n(1-p)^{n-1}.
+$$
+<p><strong>Step 2: Bound the probability.</strong> Since $X$ is a nonnegative integer, Markov's inequality gives $P(X\ge 1)\le E[X]$. It is therefore enough to require $E[X]\le 0.01$.</p>
+<p><strong>Step 3: Solve.</strong></p>
+$$
+1000(1-p)^{999}\le 0.01 \quad\Longrightarrow\quad p\ge 1-(10^{-5})^{1/999}\approx 0.0115.
+$$
+<p>Each sensor then averages only about $11.4$ links, roughly 1% of the other sensors.</p>
+<p><strong>The bigger picture.</strong> A classical theorem of Erdős and Rényi says that $p=\frac{\ln n}{n}$ is a <strong>sharp threshold</strong> for connectivity. If $p=c\frac{\ln n}{n}$ for a constant $c$, then as $n\to\infty$ the graph is almost surely disconnected when $c<1$ and almost surely connected when $c>1$. A different transition occurs at mean degree 1: above it, a single "giant component" containing a positive fraction of all vertices appears.</p>
+<p><strong>Check yourself:</strong> For what value of $p$ does $\mathrm{ER}(100,p)$ have 50 expected triangles?</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch6: Random networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

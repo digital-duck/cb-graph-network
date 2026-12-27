@@ -6,11 +6,15 @@
 <title>Hamiltonian Graph | Graph Intro Ch03</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,21 +45,31 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="hamiltonian-graph">Hamiltonian Graph</h2>
-<p>A <strong>Hamiltonian graph</strong> is a graph that contains a <em>Hamiltonian cycle</em> — a closed path that visits every vertex exactly once before returning to the starting vertex. Named after the Irish mathematician William Rowan Hamilton, who popularized the idea through a puzzle played on a dodecahedron in 1857, the concept sits at the heart of combinatorial optimization and has direct applications in routing, scheduling, and circuit design.</p>
-<p>The distinction from an Eulerian circuit is worth locking in: an Eulerian circuit traverses every <strong>edge</strong> exactly once; a Hamiltonian cycle visits every <strong>vertex</strong> exactly once. A graph can have one, both, or neither.</p>
-<p><strong>Worked example.</strong> Consider a graph with five cities — A, B, C, D, E — and edges connecting: A–B, B–C, C–D, D–E, E–A, and A–C. Does a Hamiltonian cycle exist?</p>
-<p>Start at A. Try the path A → B → C → D → E → A. Check the edges:</p>
-<li>A–B ✓, B–C ✓, C–D ✓, D–E ✓, E–A ✓</li>
-<p>Every vertex appears exactly once, and we return to A. This is a Hamiltonian cycle, so the graph is Hamiltonian.</p>
-<p>Now remove the edge E–A. The graph is no longer Hamiltonian, because any cycle must close back to A, and the only path from E leads back through D–C–B, revisiting vertices.</p>
-<p><strong>Problem-solving application.</strong> Hamiltonian cycle detection is famously NP-complete — no known efficient algorithm solves it for arbitrary graphs. In practice, you either exploit structure or use heuristics.</p>
-<p>One useful sufficient condition is <strong>Dirac's Theorem</strong>: if every vertex in a simple graph with $n \geq 3$ vertices has degree at least $n/2$, the graph is guaranteed to be Hamiltonian. This gives you a fast screening check — compute degrees, compare to $n/2$, and if all qualify, you can assert a Hamiltonian cycle exists without searching for it explicitly.</p>
-<pre><code>def dirac_check(adj: dict[str, list[str]]) -&gt; bool:
-    n = len(adj)
-    return all(len(neighbors) &gt;= n / 2 for neighbors in adj.values())</code></pre>
-<p>For small graphs, backtracking search with pruning is practical. For large real-world instances — think the Traveling Salesman Problem, which asks for the <em>shortest</em> Hamiltonian cycle — approximation algorithms and dynamic programming (Held–Karp, $O(2^n n^2)$) are the standard tools. Recognizing the Hamiltonian structure in a problem is often the first and most important step.</p>
+<p>A <strong>Hamilton cycle</strong> is a closed route that visits every vertex of a graph exactly once and returns to its starting point. A <strong>Hamiltonian graph</strong> is a graph that contains at least one Hamilton cycle. Unlike an Euler circuit, which must use every <em>edge</em> once, a Hamilton cycle may leave edges unused.</p>
+<p>No simple test is known that settles every case; deciding whether a graph is Hamiltonian is NP-complete. There are, however, useful one-way tests.</p>
+<p><strong>Sufficient condition (Dirac's theorem).</strong> If a simple graph has $n \ge 3$ vertices and every vertex $v$ satisfies</p>
+$$\deg(v) \ge \frac{n}{2},$$
+<p>then the graph is Hamiltonian.</p>
+<p><strong>Necessary condition.</strong> In a Hamiltonian graph, deleting any nonempty set $S$ of vertices leaves at most $|S|$ connected components:</p>
+$$c(G - S) \le |S|.$$
+<p>This holds because deleting $k$ vertices from a cycle breaks it into at most $k$ pieces, and the graph's extra edges can only join pieces together.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Let $G$ have vertices $A, B, C, D, E$ and edges $AB, BC, CD, DE, EA, AC$. Is $G$ Hamiltonian?</p>
+<p>The route $A \to B \to C \to D \to E \to A$ uses only existing edges and visits each vertex once, so the answer is <strong>yes</strong>.</p>
+<p>Notice that $\deg(B) = 2 < \frac{5}{2}$, so Dirac's condition fails. The theorem guarantees a cycle when its condition holds, but says nothing when it fails.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> A robot starts at one square of a $3 \times 3$ floor grid. Moving only between side-adjacent squares, can it inspect every square exactly once and return to its start?</p>
+<p><strong>Model.</strong> Make each square a vertex and join adjacent squares. The question becomes: is this grid graph Hamiltonian?</p>
+<p><strong>Solve.</strong> Color the squares like a checkerboard, giving 5 black and 4 white. Let $S$ be the set of 4 white squares. Deleting them leaves 5 black squares, none adjacent to another, so</p>
+$$c(G - S) = 5 > 4 = |S|.$$
+<p>The necessary condition is violated, so <strong>no such tour exists</strong>. No trial-and-error search is needed.</p>
+<p><strong>Strategy.</strong> When facing a new graph:</p>
+<li>Try to construct a cycle. Both edges at any degree-2 vertex must be used.</li>
+<li>If every degree is at least $n/2$, apply Dirac's theorem.</li>
+<li>To disprove, look for a vertex set whose removal creates too many components.</li>
+<p><strong>Your turn.</strong> Eight guests each know at least four of the others, and acquaintance is mutual. Can they sit at a round table so that everyone knows both neighbors? (Yes: apply Dirac with $n = 8$.)</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch3: Network traversal (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

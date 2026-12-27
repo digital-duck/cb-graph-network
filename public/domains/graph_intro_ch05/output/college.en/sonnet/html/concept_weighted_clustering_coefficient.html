@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weighted Clustering Coefficient | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="weighted-clustering-coefficient">Weighted Clustering Coefficient</h2>
+<p>The ordinary clustering coefficient asks what fraction of a vertex's neighbor pairs are connected. It treats a close friendship and a passing acquaintance identically. The <strong>weighted clustering coefficient</strong> of Barrat and colleagues also asks whether the closed triangles sit on the vertex's <em>heavy</em> edges.</p>
+<h3 id="definition">Definition</h3>
+<p>Let $a_{ij}=1$ if vertices $i$ and $j$ are joined (otherwise $0$), and let $w_{ij}$ be the positive weight of that edge. Vertex $i$ has degree $k_i$ (number of neighbors) and <strong>strength</strong> $s_i=\sum_j a_{ij}w_{ij}$ (total incident weight). For $k_i \ge 2$,</p>
+$$
+c_i^w=\frac{1}{s_i(k_i-1)}\sum_{j,h}\frac{w_{ij}+w_{ih}}{2}\,a_{ij}a_{ih}a_{jh}
+$$
+<p>The sum runs over <em>ordered</em> pairs $(j,h)$, so each triangle is counted twice. Each triangle contributes the average weight of its two edges touching $i$. The weight of the opposite edge $jh$ does not enter.</p>
+<p><strong>Why it lies between 0 and 1.</strong> Counting each neighbor pair once, the largest possible numerator is the sum of $w_{ij}+w_{ih}$ over all pairs. Each edge weight appears in $k_i-1$ pairs, so this total is $s_i(k_i-1)$, exactly the denominator. Thus $c_i^w=1$ when every neighbor pair is connected. If all weights are equal, $c_i^w$ reduces to the unweighted coefficient.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Vertex $i$ has neighbors $A$, $B$, $C$ with edge weights $5$, $3$, $2$. The only edge among the neighbors is $AB$.</p>
+<p>Here $k_i=3$ and $s_i=10$. The one triangle appears as $(A,B)$ and $(B,A)$, each contributing $(5+3)/2=4$:</p>
+$$
+c_i^w=\frac{4+4}{10\times 2}=0.4
+$$
+<p>The unweighted value is $1/3$. The weighted value is higher because the triangle uses the two strongest edges.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> In a messaging network, the weights above are daily message counts. You may introduce exactly one pair of $i$'s contacts. Which introduction gives the highest $c_i^w$?</p>
+<p><strong>Strategy.</strong> A new triangle on edges $ij$ and $ih$ adds</p>
+$$
+\Delta c_i^w=\frac{w_{ij}+w_{ih}}{s_i(k_i-1)}
+$$
+<p>so choose the unconnected pair with the largest combined weight.</p>
+<li>Connect $A$ and $C$: $\Delta = 7/20 = 0.35$, giving $c_i^w = 0.75$.</li>
+<li>Connect $B$ and $C$: $\Delta = 5/20 = 0.25$, giving $c_i^w = 0.65$.</li>
+<p>Introduce $A$ to $C$. The unweighted coefficient would rise to $2/3$ in either case, so it could not distinguish these choices.</p>
+<p><strong>Interpretation tip.</strong> Compare $c_i^w$ with the unweighted $c_i$. If $c_i^w>c_i$, clustering is concentrated on strong ties. If $c_i^w<c_i$, the triangles mostly involve weak ties.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

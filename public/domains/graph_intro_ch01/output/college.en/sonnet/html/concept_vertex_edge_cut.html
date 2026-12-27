@@ -6,11 +6,15 @@
 <title>Vertex Edge Cut | Graph Intro Ch01</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,14 +45,25 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="vertex-edge-cut">Vertex Edge Cut</h2>
-<p><strong>Definition.</strong> A <em>vertex cut</em> of a connected graph $G$ is a set of vertices $S \subseteq V(G)$ whose removal leaves the remaining graph disconnected (or trivially a single node). The minimum such set has size $\kappa(G)$, called the <em>vertex connectivity</em> of $G$. Analogously, an <em>edge cut</em> is a set of edges $F \subseteq E(G)$ whose removal disconnects $G$; the smallest edge cut has size $\lambda(G)$, the <em>edge connectivity</em>. These two numbers measure how robust a network is against targeted failures: vertex cuts model node failures (a router going offline), while edge cuts model link failures (a cable being severed).</p>
-<p>A classical inequality ties everything together: for any connected graph,</p>
-$$\kappa(G) \leq \lambda(G) \leq \delta(G)$$
-<p>where $\delta(G)$ is the minimum degree. Intuitively, you can always disconnect a graph by cutting all edges incident to the lowest-degree vertex, and you can often do at least as well by removing vertices instead.</p>
-<p><strong>Worked example.</strong> Consider a ring network of six nodes — a cycle $C_6$. Every vertex has degree 2, so $\delta = 2$. To disconnect the ring by removing edges, you need to cut at least 2 edges (snip two links and you isolate a segment), so $\lambda(C_6) = 2$. To disconnect it by removing vertices, removing any single vertex leaves a path, which is still connected; you must remove 2 vertices to break it into two components. Thus $\kappa(C_6) = 2$, and the inequality $2 \leq 2 \leq 2$ holds with equality.</p>
-<p><strong>Problem-solving application.</strong> Suppose you are designing a data-center network and need to guarantee that the network stays connected even if any two switches fail simultaneously. Your target is $\kappa(G) \geq 3$. One practical test: for each vertex $v$, use a max-flow algorithm on an auxiliary graph where each original vertex $u \neq v$ is split into $u_{\text{in}} \to u_{\text{out}}$ with capacity 1, and each edge $(u,w)$ becomes $u_{\text{out}} \to w_{\text{in}}$ with infinite capacity. The max flow from $v_{\text{out}}$ to any other sink equals the number of vertex-disjoint paths, and the minimum over all source–sink pairs gives $\kappa(G)$. If the result is below 3, you identify the bottleneck cut directly from the min-cut side of the flow partition, and add redundant links or switches there — a concrete, algorithmic path from definition to engineering decision.</p>
+<p><strong>Definition.</strong> Let $G = (V, E)$ be a graph. A <strong>vertex cut</strong> is a set of vertices $S \subseteq V$ whose removal (along with all edges touching them) increases the number of connected components. An <strong>edge cut</strong> is a set of edges $F \subseteq E$ whose removal does the same, leaving all vertices in place. A one-element vertex cut is a <strong>cut vertex</strong>, and a one-element edge cut is a <strong>bridge</strong> (or cut edge).</p>
+<p>For a connected graph that is not complete, the <strong>vertex connectivity</strong> $\kappa(G)$ is the size of a smallest vertex cut. For any connected graph with at least two vertices, the <strong>edge connectivity</strong> $\lambda(G)$ is the size of a smallest edge cut.</p>
+<p><strong>Theorem (bridge test).</strong> An edge $uv$ is a bridge if and only if it lies on no cycle.</p>
+<p><em>Proof.</em> If $uv$ lies on a cycle, the rest of the cycle still joins $u$ to $v$, so any path that used $uv$ can detour around it. Conversely, if $uv$ is not a bridge, some path from $u$ to $v$ survives its removal. That path together with $uv$ forms a cycle. $\blacksquare$</p>
+<p><strong>Whitney's inequality</strong> links the two connectivity measures to the minimum degree $\delta(G)$:</p>
+$$\kappa(G) \le \lambda(G) \le \delta(G)$$
+<p><strong>Worked example.</strong> Take vertices $A$ through $F$ with two triangles, $ABC$ and $DEF$, joined by the edge $CD$.</p>
+<li>Edge $CD$ lies on no cycle, so it is a bridge.</li>
+<li>Removing $C$ separates $\{A, B\}$ from $\{D, E, F\}$, so $C$ is a cut vertex. By symmetry, so is $D$.</li>
+<li>The set $\{CA, CB\}$ is also an edge cut, since it separates $\{A, B\}$ from the rest. It is not the smallest one, because $\{CD\}$ is smaller.</li>
+<p>Therefore $\kappa = 1$ and $\lambda = 1$, while $\delta = 2$.</p>
+<p><strong>Problem-solving application.</strong> Suppose the six vertices are servers and the edges are network links. You may add one link. Can you eliminate every single point of failure?</p>
+<li><strong>Locate the weakness.</strong> All traffic between the two triangles passes through $CD$.</li>
+<li><strong>Create an alternate route.</strong> Add link $AF$, which connects the two sides while avoiding both $C$ and $D$.</li>
+<li><strong>Verify.</strong> The new graph contains the cycle $A, B, C, D, E, F, A$, which visits every vertex. Removing any one vertex or edge from this spanning cycle leaves a path through all remaining vertices, so the network stays connected. Hence $\kappa \ge 2$.</li>
+<li><strong>Bound from above.</strong> Server $B$ still has degree 2, so $\delta = 2$. Whitney's inequality then gives $\kappa = \lambda = 2$.</li>
+<p>The network now survives any single failure. To tolerate <em>two</em> arbitrary failures, every server would need at least three links, since $\kappa \le \delta$. That condition is necessary but not sufficient: the links must also provide enough independent routes.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

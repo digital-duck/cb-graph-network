@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eulers Formula | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="eulers-formula">Eulers Formula</h2>
+<p>A <strong>plane graph</strong> is a graph drawn in the plane so that edges meet only at shared vertices. The drawing cuts the plane into <strong>regions</strong> (also called faces), including the unbounded outer one.</p>
+<p><strong>Theorem (Euler's formula).</strong> For a <em>connected</em> plane graph with $n$ vertices, $m$ edges, and $r$ regions,</p>
+$$
+n - m + r = 2.
+$$
+<p><strong>Proof</strong> (induction on $m$). If the connected graph has no cycle, it is a tree, so $m = n-1$ and $r = 1$. Then $n-(n-1)+1 = 2$.</p>
+<p>Otherwise, delete one edge that lies on a cycle. The graph stays connected. The two regions on either side of that edge merge into one, so $m$ and $r$ each drop by 1. The quantity $n - m + r$ is unchanged, and by induction it equals 2. $\blacksquare$</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A connected plane graph has 10 vertices, each of degree 3. How many regions does it have?</p>
+<li>The degrees sum to twice the number of edges: $2m = 10 \cdot 3 = 30$, so $m = 15$.</li>
+<li>Apply Euler's formula: $r = 2 - n + m = 2 - 10 + 15 = 7$.</li>
+<p>Every such drawing has 7 regions, however it is arranged.</p>
+<h3 id="problem-solving-application-proving-a-graph-is-not-planar">Problem-Solving Application: Proving a Graph Is Not Planar</h3>
+<p>A <strong>planar</strong> graph is one that <em>can</em> be drawn as a plane graph. Suppose such a graph is connected and simple (no loops or repeated edges), with $n \ge 3$. Each region's boundary then has length at least 3, and each edge contributes exactly 2 to the total boundary length. Therefore $3r \le 2m$. Substituting $r = 2 - n + m$ gives</p>
+$$
+m \le 3n - 6.
+$$
+<p><strong>Is $K_5$ planar?</strong> The complete graph on 5 vertices has $m = 10$, but $3(5) - 6 = 9$. Since $10 > 9$, $K_5$ is <strong>not planar</strong>.</p>
+<p><strong>Is $K_{3,3}$ planar?</strong> Here $n = 6$ and $m = 9 \le 12$, so the test is inconclusive. Use more structure: $K_{3,3}$ is bipartite, so it has no triangles. Each boundary has length at least 4, giving $4r \le 2m$ and hence $m \le 2n - 4 = 8$. Since $9 > 8$, $K_{3,3}$ is <strong>not planar</strong> either.</p>
+<p><strong>Strategy.</strong> Count $n$ and $m$, find the shortest cycle length, and test the edge bound. Violating it proves non-planarity. Satisfying it does <em>not</em> prove planarity.</p>
+<p><strong>Watch out:</strong> if the graph has $c$ connected components, the formula becomes $n - m + r = 1 + c$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

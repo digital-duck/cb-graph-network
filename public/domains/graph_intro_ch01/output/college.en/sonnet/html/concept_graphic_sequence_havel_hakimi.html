@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graphic Sequence Havel Hakimi | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="graphic-sequence-havel-hakimi">Graphic Sequence Havel Hakimi</h2>
+<p><strong>Definition.</strong> A list of non-negative integers is <strong>graphic</strong> if it is the degree sequence of some simple graph (no loops, no repeated edges). An even sum is necessary, but not sufficient. The Havel–Hakimi criterion gives a complete test.</p>
+<p><strong>Theorem.</strong> Let $d_1 \ge d_2 \ge \dots \ge d_n \ge 0$ with $n \ge 2$ and $d_1 \le n-1$. The sequence is graphic if and only if this shorter sequence is graphic:</p>
+$$
+(d_2-1,\ \dots,\ d_{d_1+1}-1,\ d_{d_1+2},\ \dots,\ d_n)
+$$
+<p><strong>Proof.</strong> <em>(If)</em> Given a graph for the shorter list, add a new vertex and join it to the $d_1$ vertices whose degrees were reduced.</p>
+<p><em>(Only if)</em> Take a realization with vertices $v_1,\dots,v_n$. Suppose $v_1$ misses some $v_i$ among $v_2,\dots,v_{d_1+1}$. Then $v_1$ has a neighbor $v_j$ outside that set, with $d_i \ge d_j$. Since $v_1$ is adjacent to $v_j$ but not $v_i$, some vertex $w \ne v_j$ is adjacent to $v_i$ but not $v_j$. Replace edges $v_1v_j$ and $v_iw$ with $v_1v_i$ and $v_jw$. All degrees are unchanged, and $v_1$ now has one more desired neighbor. Repeat until it has all of them, then delete $v_1$. $\blacksquare$</p>
+<p><strong>Algorithm.</strong> Sort, remove the largest value $d$, subtract 1 from the next $d$ values, and repeat. All zeros means graphic. A negative entry, or too few values to subtract from, means not graphic.</p>
+<p><strong>Worked example.</strong> Test $(4,3,3,2,2,2)$ on vertices $A$ through $F$.</p>
+<p>| Step | Edges added | Remaining degrees (sorted) | |---|---|---| | Start | none | $(4,3,3,2,2,2)$ | | 1 | $AB, AC, AD, AE$ | $(2,2,2,1,1)$ | | 2 | $BC, BF$ | $(1,1,1,1)$ | | 3 | $CF$ | $(1,1,0)$ | | 4 | $DE$ | $(0,0)$ |</p>
+<p>The sequence is graphic, and the recorded edges <em>construct</em> a graph. There are 8 edges, matching the degree sum of 16.</p>
+<p><strong>Problem-solving application.</strong> Six routers are to have $5,5,4,3,2,1$ direct links, with at most one link per pair. Is this possible?</p>
+<p>The sum is 20, which is even, and no router needs more than 5 links. Now reduce:</p>
+$$
+(5,5,4,3,2,1) \to (4,3,2,1,0) \to (2,1,0,-1)
+$$
+<p>The negative entry proves the design is impossible. The reason is visible: two routers with 5 links each connect to everyone, so every other router needs at least 2 links, yet one is allowed only 1.</p>
+<p><strong>Try it.</strong> Decide whether $(3,3,3,3,3,3)$ is graphic. If it is, use your steps to draw the network.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

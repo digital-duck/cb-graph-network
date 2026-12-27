@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adjacency Matrix | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="adjacency-matrix">Adjacency Matrix</h2>
+<p><strong>Definition.</strong> For a simple undirected graph (no self-loops or repeated edges) with vertices $v_1,\dots,v_n$, the <strong>adjacency matrix</strong> is the $n \times n$ matrix $A$ with</p>
+$$
+A_{ij}=\begin{cases}1 & \text{if an edge joins } v_i \text{ and } v_j\\ 0 & \text{otherwise.}\end{cases}
+$$
+<p>Such a matrix is symmetric and has zeros on its diagonal. It turns questions about a network into arithmetic.</p>
+<p><strong>Worked example.</strong> Take four people, with friendships $v_1v_2$, $v_1v_3$, $v_2v_3$ and $v_3v_4$. Then</p>
+$$
+A=\begin{pmatrix}0&1&1&0\\1&0&1&0\\1&1&0&1\\0&0&1&0\end{pmatrix}.
+$$
+<p>The <strong>degree</strong> of a vertex (its number of neighbors) is its row sum: $2, 2, 3, 1$. Each edge appears twice in $A$, so the number of edges is half the sum of all entries: $8/2=4$.</p>
+<p><strong>Theorem (counting walks).</strong> For $k \ge 1$, $(A^k)_{ij}$ is the number of walks of length $k$ from $v_i$ to $v_j$. A walk may revisit vertices and edges.</p>
+<p><em>Proof.</em> Use induction on $k$. The case $k=1$ is the definition. For the next step,</p>
+$$
+(A^{k+1})_{ij}=\sum_{m=1}^{n}(A^k)_{im}A_{mj}.
+$$
+<p>Each term counts the walks of length $k$ from $v_i$ to $v_m$ that can be extended by an edge to $v_j$. Summing over $m$ counts every walk of length $k+1$ exactly once. $\blacksquare$</p>
+<p><strong>Problem-solving application.</strong> <em>How many triangles (mutual friend trios) does the network contain?</em></p>
+<p>A walk of length 3 that returns to its start must go around a triangle. Each triangle is counted 6 times (3 starting points, 2 directions), so</p>
+$$
+\text{triangles}=\frac{\operatorname{tr}(A^3)}{6},
+$$
+<p>where the trace $\operatorname{tr}$ is the sum of the diagonal entries. First compute</p>
+$$
+A^2=\begin{pmatrix}2&1&1&1\\1&2&1&1\\1&1&3&0\\1&1&0&1\end{pmatrix}.
+$$
+<p>Notice that its diagonal reproduces the degrees. Next, $(A^3)_{ii}$ is row $i$ of $A^2$ dotted with column $i$ of $A$, giving $2, 2, 2, 0$. The trace is 6, so there is exactly <strong>one</strong> triangle: $v_1v_2v_3$.</p>
+<p><strong>Design consideration.</strong> An adjacency matrix checks whether two vertices are joined in $O(1)$ time, but needs $\Theta(n^2)$ storage. For large networks with few edges, an <strong>adjacency list</strong>, using $\Theta(n+|E|)$ storage for edge set $E$, is usually the better choice.</p>
+<p><strong>Try it.</strong> Add the edge $v_2v_4$. Predict the new number of triangles, then verify it with the trace formula.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

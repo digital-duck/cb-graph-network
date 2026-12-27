@@ -6,11 +6,15 @@
 <title>Computer Network | Graph Intro Ch07</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,18 +45,32 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="computer-network">Computer Network</h2>
-<p>A <strong>computer network</strong> is a collection of devices — computers, phones, servers, routers — connected by communication links so they can share data and resources. The defining idea is <strong>packet switching</strong>: instead of reserving a dedicated wire between sender and receiver (the way old telephone calls worked), data is broken into small, labeled chunks called packets. Each packet carries a destination address and travels independently through shared links, where routers forward it hop-by-hop until it arrives. The packets are reassembled in order at the destination. This design lets thousands of conversations share the same physical infrastructure simultaneously, which is why the internet scales to billions of devices.</p>
-<p>Every device on a network is assigned an <strong>IP address</strong> — a numeric label such as <code>192.168.1.5</code> — that routers use to make forwarding decisions. Routers consult a routing table at each hop, choosing the next best path toward the destination. This is the primitive that makes global connectivity possible: you don't need a direct wire to every machine you talk to, only a path through intermediaries that each know a little about the topology.</p>
-<p><strong>Worked example — sending a message across a LAN.</strong> Two laptops on the same Wi-Fi network share an access point. Laptop A wants to send a file to Laptop B at <code>192.168.1.7</code>. A breaks the file into packets, each stamped with B's IP address. The access point reads each destination address and forwards packets directly to B. B's operating system buffers arriving packets and reassembles the original file once all have arrived. No packet reserves the channel; other devices on the same network transmit their own packets between A's.</p>
-<p><strong>Problem-solving application.</strong> Laptop A cannot reach Laptop B on the same network. Start with the simplest possible check and move up:</p>
-<pre><code>1. Are both machines connected to the same access point?
-2. Does `ping 192.168.1.7` return a reply?
-3. Do both machines have IP addresses in the same subnet
-   (e.g., both 192.168.1.x with mask 255.255.255.0)?
-4. Is a firewall on B blocking incoming traffic?</code></pre>
-<p>Working through these checks in order prevents the common mistake of blaming software when the problem is a misconfigured address — packet switching only works when every device knows where it lives on the network.</p>
+<p>A <strong>computer network</strong> is a collection of computers connected by communication links, directly or through intermediate devices, so that they can exchange data.</p>
+<p>Connecting $n$ computers directly to one another requires</p>
+$$
+\frac{n(n-1)}{2}
+$$
+<p>links, or 4,950 links for only 100 computers. Wiring each computer to one central device that passes data along needs just 100. Practical networks therefore <em>share</em> links and relay data through intermediate devices.</p>
+<p>Two times matter when data crosses a link. For a block of $L$ bits on a link with rate $R$ bits per second, length $d$, and signal speed $s$:</p>
+<li>$L/R$ is the time needed to push all the bits onto the link.</li>
+<li>$d/s$ is the time a bit takes to travel across it.</li>
+<h3 id="worked-example">Worked Example</h3>
+<p>A computer sends a 1500-byte block through one intermediate device to another computer. Each of the two links is 1000 km long, with $R = 10^7$ bits per second and $s = 2 \times 10^8$ m/s. The device must receive the whole block before sending it onward.</p>
+<li>Block size: $L = 1500 \times 8 = 12{,}000$ bits</li>
+<li>Time to push the block onto each link: $12{,}000 / 10^7 = 1.2$ ms</li>
+<li>Travel time across each link: $10^6 / (2 \times 10^8) = 5$ ms</li>
+<p>Ignoring any processing or waiting time at the device, the total is $2(1.2 + 5) = 12.4$ ms.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> On the same path, is it faster to send a 1,500,000-byte file as one giant block or as 1000 blocks of 1500 bytes? Ignore any extra bits added to each block.</p>
+<p><strong>One block:</strong> Pushing the file onto each link takes 1.2 s, so the total is $2(1.2) + 2(0.005) = 2.41$ s.</p>
+<p><strong>Many blocks:</strong> The links work simultaneously, like an assembly line. While the device forwards one block, it receives the next. For $N$ equal blocks of $L$ bits each, crossing $h$ identical links,</p>
+$$
+T = (N + h - 1)\frac{L}{R} + h\,\frac{d}{s}
+$$
+<p>Substituting gives $T = (1001)(0.0012) + 2(0.005) \approx 1.21$ s.</p>
+<p>Splitting the file nearly halves the delivery time. In real networks, each block also carries extra bits, such as its destination address, so making blocks extremely small eventually wastes capacity. When solving such problems, first count the links, then determine which times occur one after another and which overlap.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eccentricity Centrality | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="eccentricity-centrality">Eccentricity Centrality</h2>
+<p><strong>Definition.</strong> Let $G=(V,E)$ be a connected, undirected graph, and let $d(u,v)$ be the number of edges on a shortest path between $u$ and $v$. The <strong>eccentricity</strong> of $u$ is the distance to the vertex farthest from it:</p>
+$$\epsilon(u)=\max_{v\in V} d(u,v)$$
+<p>The <strong>eccentricity centrality</strong> of $u$, for a graph with at least two vertices, is its reciprocal:</p>
+$$C_E(u)=\frac{1}{\epsilon(u)}$$
+<p>A smaller worst-case distance gives a higher centrality. The vertices with maximum $C_E$ (minimum $\epsilon$) form the <strong>center</strong> of the graph. The minimum eccentricity is the <strong>radius</strong> and the maximum is the <strong>diameter</strong>. Connectivity matters because an unreachable vertex is at infinite distance.</p>
+<pre class="mermaid">graph LR
+  A --- B
+  B --- C
+  C --- D
+  D --- E
+  C --- F</pre>
+<p><em>A six-vertex network with a main path from A to E and a branch at C.</em></p>
+<p><strong>Worked example.</strong> To find $\epsilon(u)$, run a breadth-first search (BFS) from $u$ and record the deepest level reached. From A, the distances to B, C, D, E and F are $1,2,3,4,3$, so $\epsilon(A)=4$. Repeating this for every vertex gives:</p>
+<p>| Vertex | A | B | C | D | E | F | |---|---|---|---|---|---|---| | $\epsilon(u)$ | 4 | 3 | 2 | 3 | 4 | 3 | | $C_E(u)$ | 1/4 | 1/3 | 1/2 | 1/3 | 1/4 | 1/3 |</p>
+<p>Vertex C is the center, the radius is 2, and the diameter is 4.</p>
+<p><strong>Problem-solving application.</strong> A town wants one fire station at an intersection of this network, minimizing the longest response distance. This is precisely the problem of maximizing $C_E$, so choose C: every location is within 2 road segments.</p>
+<p>Now suppose a new road joins A and E, creating a cycle A–B–C–D–E–A with F still attached to C. Recomputing with BFS:</p>
+<li>A, B, D and E each have eccentricity 3. For example, F is 3 steps from A.</li>
+<li>C has eccentricity 2.</li>
+<li>F has eccentricity 3.</li>
+<p>C remains the best site. The new road improves A and E from $1/4$ to $1/3$, but does not reduce the town's best worst-case distance.</p>
+<p><strong>Cost and caution.</strong> One BFS takes $O(|V|+|E|)$ time, so scoring all vertices of a connected graph takes $O(|V|\,|E|)$. Because this measure depends only on the farthest vertex, a single remote outlier can change the rankings. If average access matters more than the worst case, use closeness centrality, which accounts for distances to all vertices.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

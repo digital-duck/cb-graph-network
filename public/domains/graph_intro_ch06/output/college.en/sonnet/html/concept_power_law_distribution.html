@@ -6,11 +6,15 @@
 <title>Power Law Distribution | Graph Intro Ch06</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,17 +45,44 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="power-law-distribution">Power Law Distribution</h2>
-<p>A <strong>power law distribution</strong> describes a relationship where one quantity varies as a power of another. In probability, a random variable $X$ follows a power law if its probability of exceeding a value $x$ drops off as:</p>
-$$P(X > x) = \left(\frac{x_{\min}}{x}\right)^{\alpha - 1}, \quad x \geq x_{\min}$$
-<p>where $\alpha > 1$ is the <strong>scaling exponent</strong> and $x_{\min}$ is the smallest value in the distribution's range. The defining signature is a straight line when you plot $\log P$ against $\log x$ — a <strong>log-log plot</strong>. This is what separates power laws from exponential distributions, which curve downward on such a plot.</p>
-<p>Power laws appear wherever a small number of events dominate: city populations (a few megacities, countless small towns), word frequencies in text (a handful of words account for most usage), earthquake magnitudes, and social-network follower counts. The Pareto principle — "80% of outcomes come from 20% of causes" — is an informal statement of a power law with $\alpha \approx 1.16$.</p>
-<p><strong>Worked example.</strong> Suppose you collect the daily active user counts for 10,000 websites and find that the top 100 sites account for 80% of total traffic. Plot the rank $r$ against traffic $T(r)$ on log-log axes. If the points fall on a straight line with slope $-\beta$, the data obeys <strong>Zipf's law</strong>: $T(r) \propto r^{-\beta}$, a power law in disguise. Fitting that slope gives you $\beta$, which tells you how concentrated traffic is — a steeper slope means even more dominance by the top sites.</p>
-<p><strong>Applying this to a real problem.</strong> You want to allocate server capacity across websites in a hosting platform. Assuming a power law with $\alpha = 2$, the top 10% of sites generate roughly $1 - (0.1)^{\alpha - 1} = 90\%$ of requests. So rather than provisioning uniformly, you tier your infrastructure: heavy resources for the top decile, shared pools for the long tail. Estimating $\alpha$ from log-log regression on historical traffic data directly drives this engineering decision.</p>
-<p>To fit $\alpha$ from data, avoid eyeballing the log-log plot. Use maximum likelihood estimation:</p>
-$$\hat{\alpha} = 1 + n \left[\sum_{i=1}^{n} \ln \frac{x_i}{x_{\min}}\right]^{-1}$$
-<p>where $n$ is the sample size. This estimator is unbiased and straightforward to compute, making power law modeling accessible with just a few lines of code in Python or R.</p>
+<p>A continuous random variable $X$ follows a <strong>power law distribution</strong> if its probability density is proportional to a negative power of its value:</p>
+$$
+p(x) = \frac{\alpha-1}{x_{\min}}\left(\frac{x}{x_{\min}}\right)^{-\alpha}, \qquad x \ge x_{\min} > 0,\ \alpha > 1
+$$
+<p>The lower cutoff $x_{\min}$ is necessary because the function cannot be normalized all the way down to zero. Integrating the density gives the <strong>tail probability</strong>:</p>
+$$
+P(X > x) = \left(\frac{x}{x_{\min}}\right)^{-(\alpha-1)}
+$$
+<p>Two properties matter most:</p>
+<li><strong>Scale invariance:</strong> $p(cx) = c^{-\alpha}p(x)$. Rescaling $x$ changes only the overall factor, not the shape, so there is no "typical" size.</li>
+<li><strong>Heavy tail:</strong> extreme values are far more likely than under a normal or exponential distribution. The mean is finite only if $\alpha > 2$, and the variance only if $\alpha > 3$.</li>
+<p>On a log-log plot, the density is a straight line with slope $-\alpha$.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Suppose city populations above $x_{\min} = 10{,}000$ follow a power law with $\alpha = 2.5$.</p>
+<p><strong>What fraction of these cities exceed 100,000 people?</strong></p>
+$$
+P(X > 100{,}000) = 10^{-1.5} \approx 0.032
+$$
+<p><strong>What are the median and mean?</strong> Setting the tail probability to $\tfrac{1}{2}$ gives a median of $10{,}000 \cdot 2^{1/1.5} \approx 15{,}900$. The mean is</p>
+$$
+E[X] = \frac{\alpha-1}{\alpha-2}\,x_{\min} = 30{,}000
+$$
+<p>The mean is nearly twice the median because a few very large cities pull it upward.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> File sizes (in MB) are measured as $1, 1.5, 2, 4, 8$. Assume a power law with $x_{\min} = 1$. Estimate $\alpha$, then predict how often a file exceeds 100 MB.</p>
+<p><strong>Step 1.</strong> Use the maximum likelihood estimator:</p>
+$$
+\hat{\alpha} = 1 + n\left[\sum_{i=1}^{n}\ln\frac{x_i}{x_{\min}}\right]^{-1} = 1 + \frac{5}{\ln 96} \approx 2.10
+$$
+<p><strong>Step 2.</strong> Apply the tail formula:</p>
+$$
+P(X > 100) \approx 100^{-1.10} \approx 0.0064
+$$
+<p>About 6 files in 1,000 should exceed 100 MB, although none in the sample came close.</p>
+<p><strong>Step 3.</strong> Interpret the result. Since $2 < \hat{\alpha} < 3$, the fitted model has a finite mean but infinite variance. Sample averages will settle slowly and jump when a huge file appears, so storage planning should not rely on the average alone.</p>
+<p><strong>Caution:</strong> Five points are far too few for a reliable fit. With real data, also compare against alternatives such as the lognormal, which can look nearly straight on a log-log plot.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch6: Random networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

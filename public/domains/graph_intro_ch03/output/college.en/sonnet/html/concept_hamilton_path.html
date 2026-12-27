@@ -6,11 +6,15 @@
 <title>Hamilton Path | Graph Intro Ch03</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,31 +45,26 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="hamilton-path">Hamilton Path</h2>
-<p>A <strong>Hamiltonian path</strong> in a graph is a path that visits every vertex exactly once. Unlike an Eulerian path — which requires traversing every <em>edge</em> once — a Hamiltonian path is concerned with covering every <em>node</em>. If the path starts and ends at the same vertex, it becomes a <strong>Hamiltonian cycle</strong>. The concept is named after William Rowan Hamilton, who sold a puzzle in 1857 asking players to find such a route along the edges of a dodecahedron.</p>
-<p>Formally, given a graph $G = (V, E)$, a Hamiltonian path is a sequence of vertices $v_1, v_2, \ldots, v_n$ such that every vertex in $V$ appears exactly once and each consecutive pair $(v_i, v_{i+1})$ is connected by an edge in $E$.</p>
-<p><strong>Worked Example.</strong> Consider this undirected graph with five vertices:</p>
-<pre><code>A — B — C
-|       |
-D — — — E</code></pre>
-<p>Edges: $\{A$-$B,\ B$-$C,\ C$-$E,\ E$-$D,\ D$-$A,\ B$-$E\}$</p>
-<p>Is there a Hamiltonian path from $A$ to $C$? Try: $A \to B \to E \to D$ — that misses $C$. Try: $A \to D \to E \to B \to C$ — all five vertices, each once, connected by valid edges. Yes, this is a Hamiltonian path. Notice there is no guaranteed algorithm to find one quickly; you reason by systematic trial and backtracking.</p>
-<p><strong>Problem-Solving Application.</strong> Hamiltonian path problems appear constantly in scheduling and logistics. Suppose a delivery driver must visit six warehouses, each connected by specific road links, without revisiting any location. Modeling warehouses as vertices and roads as edges, finding a Hamiltonian path gives a valid route.</p>
-<p>In code, a standard backtracking approach works for small graphs:</p>
-<pre><code>def hamiltonian_path(graph, path, visited):
-    if len(path) == len(graph):
-        return path
-    current = path[-1]
-    for neighbor in graph[current]:
-        if neighbor not in visited:
-            visited.add(neighbor)
-            result = hamiltonian_path(graph, path + [neighbor], visited)
-            if result:
-                return result
-            visited.remove(neighbor)
-    return None</code></pre>
-<p>This runs in $O(n!)$ in the worst case — Hamiltonian path is NP-complete, meaning no known polynomial-time algorithm exists for arbitrary graphs. For large instances, heuristics or approximation algorithms replace exact search.</p>
+<p>A <strong>Hamilton path</strong> in a graph $G=(V,E)$ is a path that visits every vertex exactly once. If $n = |V|$, it uses exactly $n-1$ edges. It need not use every edge, and it need not return to its start. A Hamilton path that can be closed by an edge back to its start (with $n \ge 3$) forms a <strong>Hamilton cycle</strong>.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Let $G$ have vertices $A, B, C, D, E$ and edges $AB, BC, CD, DA, AC, CE$.</p>
+<p>Vertex $E$ has degree 1, so it cannot be in the middle of a path, which would require two edges. Therefore $E$ must be an endpoint. Starting there forces the move to $C$, and we can continue:</p>
+$$E \to C \to B \to A \to D$$
+<p>All five vertices appear once, so this is a Hamilton path. No Hamilton cycle exists, because a cycle needs every vertex to have degree at least 2.</p>
+<h3 id="a-guarantee-of-existence">A Guarantee of Existence</h3>
+<p><strong>Theorem (Ore's condition for paths).</strong> If $\deg(u)+\deg(v) \ge n-1$ for every pair of distinct, nonadjacent vertices $u, v$, then $G$ has a Hamilton path.</p>
+<p><strong>Proof.</strong> Add a new vertex $w$ adjacent to all others. In the new graph, which has $n+1$ vertices, each nonadjacent pair now has degree sum at least $n+1$. By Ore's theorem for cycles, it has a Hamilton cycle. Deleting $w$ from that cycle leaves a Hamilton path in $G$. $\blacksquare$</p>
+<p>The condition is sufficient but not necessary: a long path graph fails it yet is itself a Hamilton path.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> A robot must visit every square of a $3 \times 3$ floor exactly once, moving up, down, left, or right. Can it start at the middle square of the top edge?</p>
+<p><strong>Solution.</strong> Color the squares like a checkerboard, with black corners. There are 5 black and 4 white squares, and every move switches color. A path through all 9 squares must therefore alternate as black, white, ..., black. It must start on black. The top-middle square is white, so <strong>no such path exists</strong>.</p>
+<p>This parity test works on any bipartite graph: if the two vertex classes differ in size by more than 1, there is no Hamilton path.</p>
+<h3 id="computational-difficulty">Computational Difficulty</h3>
+<p>Deciding whether a general graph has a Hamilton path is NP-complete; no polynomial-time algorithm is known. Dynamic programming improves on checking all $n!$ vertex orders. Let $P(S,v)$ be true if some path visits exactly the set $S$ and ends at $v$. Then $P(\{v\},v)$ is true, and for larger $S$:</p>
+$$P(S,v) = \bigvee_{u \in S\setminus\{v\},\; uv \in E} P(S\setminus\{v\},\,u)$$
+<p>A Hamilton path exists exactly when $P(V,v)$ is true for some $v$. This takes $O(2^n n^2)$ time and $O(2^n n)$ space.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch3: Network traversal (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

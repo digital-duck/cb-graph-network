@@ -6,11 +6,15 @@
 <title>Radius | Graph Intro Ch05</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,30 +45,42 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="radius">Radius</h2>
-<p>The <strong>radius</strong> of a circle is the distance from the center of the circle to any point on its boundary. Because all points on a circle are equidistant from the center by definition, the radius is both a unique measurement and the defining parameter of a circle. If a circle has center $(h, k)$ and radius $r$, every point $(x, y)$ on the circle satisfies:</p>
+<h3 id="definition">Definition</h3>
+<p>Let $G=(V,E)$ be a connected, finite graph, and let $d(u,v)$ be the number of edges in a shortest path between $u$ and $v$. The <strong>eccentricity</strong> of a vertex is the distance to the vertex farthest from it:</p>
 $$
-(x - h)^2 + (y - k)^2 = r^2
+\varepsilon(v) = \max_{u \in V} d(v,u)
 $$
-<p>This equation follows directly from the Pythagorean theorem applied to the horizontal and vertical distances between the center and a boundary point.</p>
-<p>The radius controls the fundamental measurements of a circle. The circumference is $C = 2\pi r$, the area is $A = \pi r^2$, and the diameter is $d = 2r$. Knowing any one of these lets you recover the rest.</p>
-<p><strong>Worked example.</strong> A circular irrigation field has an area of $5024 \text{ m}^2$. What is its radius?</p>
-<p>Start from $A = \pi r^2$ and solve for $r$:</p>
+<p>The <strong>radius</strong> is the smallest eccentricity in the graph:</p>
 $$
-r = \sqrt{\frac{A}{\pi}} = \sqrt{\frac{5024}{\pi}} \approx \sqrt{1599} \approx 40 \text{ m}
+\operatorname{rad}(G) = \min_{v \in V} \varepsilon(v)
 $$
-<p>So the radius is approximately $40$ meters, meaning the sprinkler at the center reaches $40$ meters in every direction.</p>
-<p><strong>Problem-solving application.</strong> Suppose you need to place a cell tower so that it covers a circular region containing two hospitals located at coordinates $(0, 0)$ and $(6, 0)$ (in kilometers), and a school at $(3, 4)$. You want the smallest circle that passes through all three points — this is the <strong>circumscribed circle</strong>, and its radius is called the <strong>circumradius</strong>.</p>
-<p>Using the circumradius formula for a triangle with side lengths $a$, $b$, $c$ and area $K$:</p>
+<p>A vertex with $\varepsilon(v)=\operatorname{rad}(G)$ is a <strong>central vertex</strong>, and the set of all such vertices is the <strong>center</strong>. The largest eccentricity is the <strong>diameter</strong>. A small radius means that some vertex can reach every other vertex in only a few steps. In a disconnected graph, some distances are infinite, so the radius is usually taken to be infinite.</p>
+<h3 id="a-key-bound">A Key Bound</h3>
+<p><strong>Theorem.</strong> For every connected graph,</p>
 $$
-R = \frac{abc}{4K}
+\operatorname{rad}(G) \le \operatorname{diam}(G) \le 2\,\operatorname{rad}(G)
 $$
-<p>The triangle has sides $a = 6$, $b = \sqrt{(3-6)^2 + 4^2} = 5$, $c = \sqrt{9 + 16} = 5$, and area $K = \frac{1}{2} \cdot 6 \cdot 4 = 12$. Therefore:</p>
-$$
-R = \frac{6 \cdot 5 \cdot 5}{4 \cdot 12} = \frac{150}{48} = 3.125 \text{ km}
-$$
-<p>The tower must be placed at the circumcenter with a broadcast radius of $3.125$ km to reach all three sites efficiently.</p>
+<p><strong>Proof.</strong> The first inequality holds because a minimum cannot exceed a maximum. For the second, choose $a,b$ with $d(a,b)=\operatorname{diam}(G)$, and let $c$ be a central vertex. By the triangle inequality, $d(a,b) \le d(a,c)+d(c,b) \le 2\,\operatorname{rad}(G)$. $\blacksquare$</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Consider this graph:</p>
+<pre class="mermaid">graph LR
+    A --- B
+    B --- C
+    C --- D
+    D --- E
+    C --- F</pre>
+<p><em>A five-vertex path from A to E with an extra vertex F attached to C.</em></p>
+<p>Find each vertex's distance to its farthest vertex:</p>
+<p>| Vertex | A | B | C | D | E | F | |---|---|---|---|---|---|---| | Eccentricity | 4 | 3 | 2 | 3 | 4 | 3 |</p>
+<p>The radius is $2$, the center is $\{C\}$, and the diameter is $4$.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> Towns lie along the graph above, and one fire station must minimize the worst-case number of road segments to any town. Where should it go?</p>
+<p><strong>Solution.</strong> This asks for a central vertex, so build the station at $C$. Every town is then within $2$ segments.</p>
+<p><strong>Algorithm.</strong> For an unweighted graph, run breadth-first search from each vertex, record the largest distance found, and take the minimum. This costs $O(|V|(|V|+|E|))$ time.</p>
+<p><strong>Shortcut for trees.</strong> Repeatedly delete all current leaves until one or two vertices remain; these form the center. Here, deleting $A, E, F$ and then $B, D$ leaves $C$. This takes only $O(|V|)$ time.</p>
+<p><strong>Caution.</strong> Minimizing the worst case differs from minimizing the total or average distance. Those goals can select different locations.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

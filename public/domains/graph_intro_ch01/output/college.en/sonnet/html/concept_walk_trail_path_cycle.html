@@ -6,11 +6,15 @@
 <title>Walk Trail Path Cycle | Graph Intro Ch01</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,23 +45,26 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="walk-trail-path-cycle">Walk Trail Path Cycle</h2>
-<p>A <strong>graph traversal</strong> is any sequence of vertices connected by edges. Graph theory gives precise names to four increasingly restrictive kinds of traversals, and knowing the distinctions unlocks a wide range of routing and network problems.</p>
-<p>A <strong>walk</strong> is the most general: a sequence of vertices $v_0, v_1, \ldots, v_k$ where each consecutive pair $(v_i, v_{i+1})$ is an edge. Vertices and edges may repeat freely. A <strong>trail</strong> tightens this by forbidding repeated <em>edges</em> — every edge appears at most once, but you may revisit a vertex. A <strong>path</strong> is stricter still: no repeated vertices (which automatically forbids repeated edges). A <strong>cycle</strong> is a closed path — a path that starts and ends at the same vertex, with no other repeated vertices.</p>
-<p>Think of navigating a city. Walking the same street twice is allowed on a walk. An Euler trail (a famous special case) crosses every bridge exactly once — that is a trail. A path through a city visits each intersection at most once. A cycle brings you home without retracing your steps.</p>
-<p><strong>Worked example.</strong> Consider the graph with vertices $\{A, B, C, D\}$ and edges $\{AB, BC, CD, DA, AC\}$.</p>
-<li>Walk: $A \to B \to C \to A \to D$ — valid; edge $AC$ is unused but $A$ repeats, which is fine.</li>
-<li>Trail: $A \to B \to C \to D \to A \to C$ — each edge used at most once, but vertex $A$ repeats; still a trail.</li>
-<li>Path: $A \to B \to C \to D$ — no repeated vertices or edges.</li>
-<li>Cycle: $A \to B \to C \to D \to A$ — starts and ends at $A$, no interior vertex repeats.</li>
-<p><strong>Problem-solving application.</strong> Delivery routing problems often reduce to finding a trail or path. Suppose a postal worker must traverse every street (edge) in a neighborhood without retracing. That requires an <strong>Eulerian trail</strong> — a trail covering every edge exactly once. An Eulerian trail exists if and only if the graph has exactly zero or two vertices of odd degree (a result known as Euler's theorem). If two such vertices exist, start at one and end at the other. If zero exist, the trail is actually a closed <strong>Eulerian circuit</strong> (a special cycle).</p>
-<p>To check in code:</p>
-<pre><code>import networkx as nx
-G = nx.Graph([(0,1),(1,2),(2,3),(3,0),(0,2)])
-odd_degree = [v for v, d in G.degree() if d % 2 == 1]
-print(len(odd_degree))  # 0 → Eulerian circuit; 2 → Eulerian trail</code></pre>
-<p>Distinguishing walk, trail, path, and cycle is the first step in any graph routing problem — the correct abstraction determines which algorithms apply.</p>
+<h3 id="definition">Definition</h3>
+<p>A <strong>walk</strong> in a graph is an alternating sequence of vertices and edges</p>
+$$v_0, e_1, v_1, e_2, \dots, e_k, v_k$$
+<p>where each edge $e_i$ joins $v_{i-1}$ and $v_i$. Its <strong>length</strong> is $k$, the number of edges used, counting repeats. A walk is <strong>closed</strong> if $v_0 = v_k$. In a simple graph (no loops or multiple edges), listing the vertices is enough.</p>
+<p>Adding restrictions gives three special cases:</p>
+<li><strong>Trail:</strong> no edge repeats.</li>
+<li><strong>Path:</strong> no vertex repeats, so no edge can repeat either. Every path is a trail.</li>
+<li><strong>Cycle:</strong> a closed trail of positive length in which no vertex repeats, except that the start equals the end.</li>
+<h3 id="worked-example">Worked Example</h3>
+<p>Take two triangles sharing vertex $C$, with edges $AB, BC, CA, CD, DE, EC$.</p>
+<p>| Vertex sequence | Length | Classification | Reason | |---|---|---|---| | $A,B,C,A,B$ | 4 | walk only | edge $AB$ repeats | | $A,B,C,D,E,C,A$ | 6 | closed trail, not a cycle | vertex $C$ repeats internally | | $A,B,C,D$ | 3 | path | all vertices distinct | | $A,B,C,A$ | 3 | cycle | only the endpoint repeats |</p>
+<p>To classify any sequence, check edges first (trail?), then vertices (path or cycle?).</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Theorem.</strong> If a graph has a walk from $u$ to $v$ (with $u \neq v$), then it has a path from $u$ to $v$.</p>
+<p><strong>Proof.</strong> Choose a $u$–$v$ walk of minimum length. Suppose some vertex appears twice, say $v_i = v_j$ with $i < j$. Deleting the portion after $v_i$ up to and including $v_j$ leaves a shorter $u$–$v$ walk, a contradiction. So the minimal walk is a path. $\blacksquare$</p>
+<p>The proof is also an algorithm. Suppose a delivery robot logs the route $A,B,C,A,C,D$. Vertex $A$ repeats, so cut out the loop $B,C,A$, leaving $A,C,D$. No vertex repeats now, so this is a path of length 2 instead of 5.</p>
+<p><strong>Watch the trap:</strong> the same shortcut idea does <em>not</em> mean every closed walk contains a cycle. The walk $A,B,A$ goes out and back along one edge. It is closed, but it is not a trail and contains no cycle.</p>
+<p><strong>Try it:</strong> In the example graph, find the longest path and the longest trail. A path can visit at most all 5 vertices, so its length is at most 4; $A,B,C,D,E$ achieves this. A trail can do better: $C,A,B,C,D,E,C$ uses all 6 edges.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Euler Trail | Graph Intro Ch03</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="euler-trail">Euler Trail</h2>
+<p><strong>Definition.</strong> Recall that a <em>trail</em> is a walk that never repeats an edge, although it may revisit vertices. An <strong>Euler trail</strong> is a trail that traverses <em>every</em> edge of a graph exactly once and starts and ends at different vertices. Informally, you draw the whole graph without lifting your pen or retracing a line, and finish somewhere other than where you started.</p>
+<p><strong>Theorem.</strong> A connected graph has an Euler trail from $u$ to $v$, where $u \neq v$, if and only if $u$ and $v$ are its only vertices of odd degree.</p>
+<p><strong>Proof.</strong> <em>Necessity:</em> each time the trail passes through a vertex, it uses two edges, one to enter and one to leave. Every vertex other than $u$ and $v$ therefore has even degree. The first edge at $u$ and the last edge at $v$ are unpaired, so those two degrees are odd.</p>
+<p><em>Sufficiency:</em> add a new edge $uv$, even if one already exists. Every degree is now even and the graph is still connected, so by the previously established Euler circuit theorem it has a closed trail using every edge once. Delete the new edge from that circuit. What remains is an Euler trail between $u$ and $v$. $\blacksquare$</p>
+<p><strong>Worked example.</strong> A "house" graph has a square $ABCD$ and a roof vertex $E$, with edges $AB, BC, CD, DA, CE, DE$.</p>
+<li>Compute the degrees: $\deg A = \deg B = \deg E = 2$ and $\deg C = \deg D = 3$.</li>
+<li>The graph is connected with exactly two odd vertices, so an Euler trail exists and must run between $C$ and $D$.</li>
+<li>One such trail is $C \to B \to A \to D \to E \to C \to D$.</li>
+<p>It uses all six edges exactly once.</p>
+<p><strong>Problem-solving application.</strong> In the historical Königsberg bridge problem, four land masses are joined by seven bridges, giving vertex degrees $5, 3, 3, 3$. <em>Can a walker cross every bridge exactly once and finish on a different land mass? If not, what is the fewest number of new bridges that would make it possible?</em></p>
+<p>All four vertices are odd, so no Euler trail exists. A new bridge changes the degree of each of its two ends by one. Joining two of the degree-3 land masses makes both degrees even (4), leaving exactly two odd vertices. Thus <strong>one bridge is enough</strong>, and the walk must start at one remaining odd vertex and end at the other.</p>
+<p><strong>Strategy.</strong> For any "traverse every connection once" problem (street sweeping, circuit-board tracing, inspection routes):</p>
+<li>Model locations as vertices and connections as edges.</li>
+<li>Check that all edges lie in one connected piece.</li>
+<li>Count the odd-degree vertices. With two, start at one and end at the other. With zero, use an Euler circuit instead. With more than two, some edges must be repeated or the job split into several trails.</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch3: Network traversal (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

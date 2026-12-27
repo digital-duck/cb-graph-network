@@ -6,11 +6,15 @@
 <title>Triangle | Graph Intro Ch05</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,22 +45,33 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="triangle">Triangle</h2>
-<p>A <strong>triangle</strong> is a polygon with exactly three vertices, three edges, and three interior angles. The angles of any triangle always sum to $180°$, a fact that follows from the parallel postulate of Euclidean geometry and underpins nearly every calculation involving triangles.</p>
-<p>Triangles are classified by their sides — equilateral (all sides equal), isosceles (two sides equal), or scalene (no sides equal) — and by their angles — acute (all angles less than $90°$), right (one angle exactly $90°$), or obtuse (one angle greater than $90°$). The right triangle is especially important because it connects the three sides through the <strong>Pythagorean theorem</strong>: if $a$ and $b$ are the legs and $c$ is the hypotenuse, then</p>
-$$a^2 + b^2 = c^2.$$
-<p><strong>Worked example.</strong> A ramp rises $1.2\ \text{m}$ vertically over a horizontal run of $3.5\ \text{m}$. What is the length of the ramp surface?</p>
-<p>Model the situation as a right triangle: the vertical rise $a = 1.2$, the horizontal run $b = 3.5$, and the ramp itself is the hypotenuse $c$.</p>
-$$c = \sqrt{a^2 + b^2} = \sqrt{(1.2)^2 + (3.5)^2} = \sqrt{1.44 + 12.25} = \sqrt{13.69} \approx 3.70\ \text{m}.$$
-<p>The ramp surface is about $3.70\ \text{m}$ long.</p>
-<p><strong>Problem-solving application.</strong> Triangles arise whenever you need to decompose a geometric situation into measurable relationships. For non-right triangles, two additional tools extend coverage to any triangle: the <strong>Law of Sines</strong>,</p>
-$$\frac{a}{\sin A} = \frac{b}{\sin B} = \frac{c}{\sin C},$$
-<p>and the <strong>Law of Cosines</strong>,</p>
-$$c^2 = a^2 + b^2 - 2ab\cos C.$$
-<p>Use the Law of Sines when you know two angles and one side (AAS or ASA). Use the Law of Cosines when you know two sides and the included angle (SAS) or all three sides (SSS). For example, if a surveyor measures two sides of a triangular plot as $80\ \text{m}$ and $60\ \text{m}$ with an included angle of $110°$, the third side is</p>
-$$c = \sqrt{80^2 + 60^2 - 2(80)(60)\cos 110°} \approx \sqrt{6400 + 3600 + 3284} \approx 116\ \text{m}.$$
-<p>Triangles are the atomic unit of 2-D geometry: any polygon can be triangulated, making these three tools the foundation for area calculation, structural analysis, navigation, and computer graphics.</p>
+<p><strong>Definition.</strong> In a simple undirected graph (no self-loops or repeated edges), a <strong>triangle</strong> is a complete subgraph on exactly three vertices: every pair among them is joined by an edge. A triangle containing a given vertex $v$ has the form $\{v, x, y\}$, with edges $vx$, $vy$, and $xy$.</p>
+<p>The first two edges say that $x$ and $y$ are neighbors of $v$. The third says those neighbors are adjacent to each other. So <strong>the triangles through $v$ correspond exactly to the edges among the neighbors of $v$.</strong> If $v$ has degree $d$ and lies in $t(v)$ triangles, then</p>
+$$
+0 \le t(v) \le \binom{d}{2} = \frac{d(d-1)}{2}
+$$
+<p><strong>Worked example.</strong> Suppose $v$ has neighbors $a, b, c, d$, and the edges among these neighbors are $ab$, $bc$, and $cd$. Each such edge closes one triangle:</p>
+$$
+\{v,a,b\},\quad \{v,b,c\},\quad \{v,c,d\}
+$$
+<p>Thus $t(v) = 3$ out of a possible $\binom{4}{2} = 6$. Note that $\{v,a,c\}$ is not a triangle, because the edge $ac$ is missing.</p>
+<p><strong>Counting with matrices.</strong> Let $A$ be the adjacency matrix, where $A_{ij} = 1$ if vertices $i$ and $j$ are adjacent and $0$ otherwise. Then</p>
+$$
+t(v) = \frac{1}{2}\left(A^3\right)_{vv}
+$$
+<p><em>Proof.</em> The entry $(A^3)_{vv}$ counts walks of length 3 that start and end at $v$. With no self-loops, such a walk $v \to x \to y \to v$ must use three distinct vertices, so it traces a triangle. Each triangle is traced twice, once in each direction. $\blacksquare$</p>
+<p><strong>Problem-solving application.</strong> In a friendship network, a person $v$ has 5 friends, and $(A^3)_{vv} = 8$. How tightly knit is this friend circle?</p>
+<li>Count triangles: $t(v) = 8/2 = 4$.</li>
+<li>Count possible friend pairs: $\binom{5}{2} = 10$.</li>
+<li>Take the ratio, called the <strong>local clustering coefficient</strong>:</li>
+$$
+C(v) = \frac{t(v)}{\binom{d}{2}} = \frac{4}{10} = 0.4
+$$
+<p>So 40% of the pairs of $v$'s friends are themselves friends.</p>
+<p><strong>Algorithm choice.</strong> To find $t(v)$ for one vertex, you don't need to compute $A^3$. Check every pair of neighbors and test whether they are adjacent. With constant-time edge lookup, this takes $O(d^2)$ time, which is fast when $v$ has few neighbors, even in a huge graph.</p>
+<p>To count all triangles in a graph, add $t(v)$ over every vertex and divide by 3, since each triangle is counted once at each of its corners.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

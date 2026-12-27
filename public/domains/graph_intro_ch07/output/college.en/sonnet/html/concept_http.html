@@ -6,11 +6,15 @@
 <title>Http | Graph Intro Ch07</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,60 +45,31 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="http">Http</h2>
-<p><strong>HyperText Transfer Protocol (HTTP)</strong> is the request-response protocol that powers communication on the web. When your browser loads a page, it sends an HTTP request to a server; the server processes it and returns an HTTP response. Every interaction — fetching HTML, submitting a form, calling an API — follows this same pattern.</p>
-<p>An HTTP message has two parts: <strong>headers</strong> (metadata about the message) and an optional <strong>body</strong> (the actual content). Requests include a method that signals intent:</p>
-<table style="border-collapse: collapse; border: 1px solid #333;">
-  <thead>
-    <tr>
-      <th style="border: 1px solid #333; padding: 6px 12px;">Method</th>
-      <th style="border: 1px solid #333; padding: 6px 12px;">Purpose</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;"><code>GET</code></td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">Retrieve a resource</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;"><code>POST</code></td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">Send data to create or process</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;"><code>PUT</code> / <code>PATCH</code></td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">Update a resource</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;"><code>DELETE</code></td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">Remove a resource</td>
-    </tr>
-  </tbody>
-</table>
-<p>Responses carry a <strong>status code</strong> that tells you what happened: <code>200 OK</code> (success), <code>404 Not Found</code> (resource missing), <code>500 Internal Server Error</code> (server crashed), and so on.</p>
-<p><strong>Worked example.</strong> Suppose you want to fetch JSON data from a public API using Python:</p>
-<pre><code>import requests
+<p><strong>HTTP</strong> (Hypertext Transfer Protocol) is the set of rules that Web clients, such as browsers, use to request and retrieve resources from Web servers. It follows a <strong>request-response</strong> pattern: the client sends a request, and the server returns a response. HTTP is <strong>stateless</strong>, meaning the protocol itself does not require the server to remember earlier requests. Sites that need memory, such as for logins or shopping carts, commonly add it with cookies.</p>
+<p>A request names a <strong>method</strong> (such as GET to retrieve or POST to submit data) and a <strong>target</strong>. A response carries a <strong>status code</strong>. Both include <strong>headers</strong> describing the message and may include a <strong>body</strong>. HTTP traditionally runs over TCP, while HTTP/3 runs over QUIC, which is built on UDP. HTTPS is HTTP protected by encryption.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>You visit <code>http://example.com/index.html</code>. After finding the server's address and opening a connection, the browser sends:</p>
+<pre><code>GET /index.html HTTP/1.1
+Host: example.com</code></pre>
+<p>The server might reply:</p>
+<pre><code>HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 48
 
-response = requests.get(
-    "https://jsonplaceholder.typicode.com/posts/1",
-    headers={"Accept": "application/json"}
-)
-
-print(response.status_code)   # 200
-print(response.json())        # {'userId': 1, 'id': 1, 'title': '...', ...}</code></pre>
-<p>The <code>requests.get</code> call assembles a GET request with an <code>Accept</code> header telling the server you want JSON back. The server's response object exposes the status code and parsed body separately, which mirrors the two-part structure of HTTP itself.</p>
-<p><strong>Problem-solving application.</strong> Most real bugs in web work come from ignoring what the response actually says. A disciplined pattern: always check the status code before touching the body, and read headers when something unexpected happens.</p>
-<pre><code>def fetch_post(post_id: int) -&gt; dict:
-    url = f"https://jsonplaceholder.typicode.com/posts/{post_id}"
-    response = requests.get(url, timeout=5)
-    response.raise_for_status()   # raises HTTPError for 4xx/5xx
-    return response.json()
-
-try:
-    data = fetch_post(9999)       # non-existent post → 404
-except requests.HTTPError as e:
-    print(f"Request failed: {e}")</code></pre>
-<p><code>raise_for_status()</code> turns a silent bad response into a loud exception, which is almost always what you want: fail fast, with a message, rather than quietly processing an empty or error body as if it were valid data. Understanding HTTP's request-response contract — method, headers, status code, body — gives you a mental model that applies equally to browser debugging, API design, and backend service integration.</p>
+&lt;html&gt;&lt;body&gt;&lt;h1&gt;Hello, Web!&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;</code></pre>
+<p>The first digit of the status code gives its class: 2 means success, 3 redirection, 4 client error (404: not found), and 5 server error.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem.</strong> A page consists of one HTML file and five images on the same server. The round-trip time (RTT) is $50$ ms. Ignore address lookup, encryption, and transmission time. How long does loading take under each strategy?</p>
+<p><strong>Strategy 1: a new connection for every object, one at a time.</strong> Each object costs one RTT to open the TCP connection and one RTT for the request and response:</p>
+$$6 \times 2 \times 50 \text{ ms} = 600 \text{ ms}$$
+<p><strong>Strategy 2: one persistent connection, requests sent one at a time.</strong> You pay for the connection only once:</p>
+$$(1 + 6) \times 50 \text{ ms} = 350 \text{ ms}$$
+<p><strong>Strategy 3: one connection with multiplexing (as in HTTP/2).</strong> Use one RTT to connect and one to fetch the HTML. The browser then learns which images it needs and requests all five together:</p>
+$$(1 + 1 + 1) \times 50 \text{ ms} = 150 \text{ ms}$$
+<p><strong>Takeaway.</strong> When files are small, delay is dominated by the number of sequential round trips. To analyze a slow page, ask which requests must wait for others and which can overlap.</p>
+<p><strong>Try it.</strong> Repeat the calculation for $20$ images. Which strategy's loading time stays unchanged, and why is that idealized?</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

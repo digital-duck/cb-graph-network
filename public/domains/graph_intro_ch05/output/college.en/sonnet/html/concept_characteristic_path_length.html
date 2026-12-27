@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Characteristic Path Length | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="characteristic-path-length">Characteristic Path Length</h2>
+<p><strong>Definition.</strong> Let $G$ be a connected, unweighted, undirected graph with $n \ge 2$ vertices, and let $\text{dist}(u,v)$ be the number of edges on a shortest path from $u$ to $v$. The average distance from vertex $u$ is</p>
+$$
+d(u) = \frac{1}{n-1}\sum_{v \neq u} \text{dist}(u,v)
+$$
+<p>The <strong>characteristic path length</strong> is the median of these values:</p>
+$$
+L = \operatorname{median}_{u}\, d(u)
+$$
+<p>It measures how far a typical vertex is from the rest of the network. The average path length is instead the <em>mean</em> of all $d(u)$. The two are often close, but can differ when the distribution of $d(u)$ is skewed. Some authors use "characteristic path length" for the mean, so check which definition is in use.</p>
+<p><strong>Worked example.</strong> Take the path graph $A - B - C - D - E$.</p>
+<p>| Vertex | Distances to others | $d(u)$ | |---|---|---| | $A$ | 1, 2, 3, 4 | 2.50 | | $B$ | 1, 1, 2, 3 | 1.75 | | $C$ | 1, 1, 2, 2 | 1.50 | | $D$ | 1, 1, 2, 3 | 1.75 | | $E$ | 1, 2, 3, 4 | 2.50 |</p>
+<p>Sorted, the values are $1.50, 1.75, 1.75, 2.50, 2.50$, so $L = 1.75$. The average path length is $10/5 = 2.00$, pulled upward by the two endpoints.</p>
+<p><strong>Problem-solving application.</strong> A social network has $n = 10^6$ vertices and $m = 10^7$ edges. One breadth-first search (BFS) gives $d(u)$ in $O(n+m)$ time, so computing it for every vertex costs $O(n(n+m))$, about $10^{13}$ basic operations.</p>
+<p>The median can instead be estimated from a random sample of $s$ vertices: run BFS from each and take the median of the $s$ results. Sample uniformly with replacement. By Hoeffding's inequality, the estimate lies between the $(\tfrac12 - \epsilon)$ and $(\tfrac12 + \epsilon)$ quantiles of all $d(u)$ with probability at least $1-\delta$ if</p>
+$$
+s \ge \frac{\ln(2/\delta)}{2\epsilon^2}
+$$
+<p>For $\epsilon = 0.05$ and $\delta = 0.05$:</p>
+$$
+s \ge \frac{\ln 40}{2(0.05)^2} \approx 737.8
+$$
+<p>So $s = 738$ searches suffice, about $8 \times 10^9$ operations, over 1,000 times less work. The required $s$ does not depend on $n$, although each search still does.</p>
+<p>Note what is guaranteed: the estimate is close in <strong>rank</strong> (between the 45th and 55th percentiles), not necessarily within 5% in value.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

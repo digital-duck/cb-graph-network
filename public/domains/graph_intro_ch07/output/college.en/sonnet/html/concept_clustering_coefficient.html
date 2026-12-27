@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clustering Coefficient | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="clustering-coefficient">Clustering Coefficient</h2>
+<p><strong>Definition.</strong> Let $G$ be a simple undirected graph, and let vertex $v$ have degree $k_v$ (its number of neighbors). The <strong>local clustering coefficient</strong> of $v$ is the fraction of pairs of its neighbors that are joined by an edge:</p>
+$$
+C_v = \frac{e_v}{\binom{k_v}{2}} = \frac{2e_v}{k_v(k_v-1)}
+$$
+<p>Here $e_v$ is the number of edges among the neighbors of $v$. Each such edge closes a triangle through $v$. The value satisfies $0 \le C_v \le 1$: it is $0$ when no two neighbors are connected, and $1$ when the neighbors are all connected to one another. For $k_v < 2$ the fraction is undefined, and a common convention sets $C_v = 0$.</p>
+<p>The <strong>average clustering coefficient</strong> of a graph with $n$ vertices is</p>
+$$
+\bar{C} = \frac{1}{n}\sum_{v} C_v
+$$
+<pre class="mermaid">graph TD
+    A((A)) --- B((B))
+    A --- C((C))
+    A --- D((D))
+    A --- E((E))
+    B --- C
+    C --- D</pre>
+<p><em>A friendship network in which vertex A has four neighbors, with two edges among them.</em></p>
+<p><strong>Worked example.</strong> Find $C_A$ in the network above.</p>
+<li>The neighbors of A are B, C, D and E, so $k_A = 4$.</li>
+<li>The number of possible neighbor pairs is $\binom{4}{2} = 6$.</li>
+<li>The edges actually present among these neighbors are B–C and C–D, so $e_A = 2$.</li>
+<li>Therefore $C_A = 2/6 = 1/3$.</li>
+<p>Only one third of the possible friendships among A's friends exist.</p>
+<p><strong>Problem-solving application.</strong> How many new edges must be added among A's neighbors to raise $C_A$ to at least $0.8$, and what else changes?</p>
+<p>We need $e_A / 6 \ge 0.8$, so $e_A \ge 4.8$. Because edges are whole objects, $e_A \ge 5$, which means adding <strong>3 edges</strong>. This gives $C_A = 5/6 \approx 0.83$.</p>
+<p>Changes elsewhere need checking. Suppose the three new edges are B–D, B–E and D–E. Vertex E then has neighbors A, B and D, and all three pairs among them are connected, so $C_E$ rises from $0$ (by convention) to $1$. One edge can therefore affect the coefficients of several vertices.</p>
+<p><strong>Computing it.</strong> For each vertex, test every pair of neighbors for adjacency. With constant-time edge lookup, the total work is $O\left(\sum_v k_v^2\right)$, so high-degree hubs dominate the running time.</p>
+<p><strong>Try it.</strong> In the original network, compute all five coefficients and verify that $\bar{C} = 7/15$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -6,11 +6,15 @@
 <title>Chromatic Number | Graph Intro Ch02</title>
 <script>
 MathJax = {
-  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
   options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +30,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,17 +45,27 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="chromatic-number">Chromatic Number</h2>
-<p>The <strong>chromatic number</strong> of a graph $G$, written $\chi(G)$, is the minimum number of colors needed to color every vertex so that no two adjacent vertices share the same color. "Adjacent" means connected by an edge — the rule is purely local, but satisfying it across the whole graph can be surprisingly demanding.</p>
-<p>This is not just a puzzle. Scheduling problems, register allocation in compilers, and frequency assignment in wireless networks all reduce to graph coloring: two things that conflict get different colors, and $\chi(G)$ tells you the fewest resources you need.</p>
-<p><strong>Worked example.</strong> Consider a cycle on five vertices — a pentagon $C_5$. Label the vertices $1, 2, 3, 4, 5$ around the ring. Try two colors: assign color A to vertex 1, then B to 2, A to 3, B to 4 — but vertex 5 is adjacent to both 4 (color B) and 1 (color A), so it needs a third color. Three colors work: A, B, A, B, C in order. Therefore $\chi(C_5) = 3$.</p>
-<p>A key observation: any odd cycle requires 3 colors; any even cycle requires only 2 (it is <strong>bipartite</strong>). More generally, $\chi(G) = 2$ if and only if $G$ is bipartite and has at least one edge.</p>
-<p><strong>Problem-solving application.</strong> Suppose a university must schedule seven exams, and two exams conflict if any student is enrolled in both. Build a conflict graph: vertices are exams, edges connect conflicting pairs. Finding $\chi(G)$ gives the minimum number of time slots needed.</p>
-<p>In practice, computing $\chi(G)$ exactly is NP-hard for general graphs, so you reach for bounds and heuristics. Two useful bounds:</p>
-<li><strong>Lower bound:</strong> if the graph contains a clique of size $k$ (every pair connected), then $\chi(G) \geq k$.</li>
-<li><strong>Upper bound (greedy):</strong> process vertices in some order; assign each vertex the smallest color not used by its already-colored neighbors. This greedy algorithm uses at most $\Delta(G) + 1$ colors, where $\Delta(G)$ is the maximum degree.</li>
-<p>For the exam-scheduling graph, compute the maximum clique size to get a floor on slots, then run greedy coloring to get a concrete schedule — the gap between the two bounds tells you how much room for improvement remains.</p>
+<p>A <strong>proper $k$-coloring</strong> of a graph $G$ assigns one of $k$ colors to each vertex so that adjacent vertices always receive different colors. The <strong>chromatic number</strong> $\chi(G)$ is the smallest $k$ for which such a coloring exists.</p>
+<p>To prove that $\chi(G) = k$, you must show two things:</p>
+<li><strong>Upper bound:</strong> exhibit a proper coloring with $k$ colors, so $\chi(G) \le k$.</li>
+<li><strong>Lower bound:</strong> argue that $k-1$ colors can never work, so $\chi(G) \ge k$.</li>
+<p>Useful bounds narrow the search. A <strong>clique</strong> is a set of vertices that are all adjacent to one another, and the size of the largest one is written $\omega(G)$. If $\Delta(G)$ is the largest vertex degree, then</p>
+$$\omega(G) \le \chi(G) \le \Delta(G) + 1$$
+<p>The left inequality holds because every clique vertex needs its own color. The right holds because coloring vertices one at a time, each vertex has at most $\Delta(G)$ forbidden colors.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Let $G$ be a five-vertex cycle plus a central hub adjacent to all five (a <em>wheel</em>). Find $\chi(G)$.</p>
+<p><strong>Lower bound.</strong> The largest clique is a triangle, so $\chi(G) \ge 3$. We can do better. The hub needs a color that no rim vertex can use. The rim is an odd cycle: alternating two colors around it forces the first and last vertices, which are adjacent, to match. So the rim needs 3 colors, and $\chi(G) \ge 4$.</p>
+<p><strong>Upper bound.</strong> Color the rim $1, 2, 1, 2, 3$ and the hub $4$. This coloring is proper.</p>
+<p>Therefore $\chi(G) = 4$, even though $\omega(G) = 3$. A clique gives a lower bound, not necessarily the answer.</p>
+<h3 id="problem-solving-application-exam-scheduling">Problem-Solving Application: Exam Scheduling</h3>
+<p>Five courses need exam slots. These pairs share students: AB, AC, BC, BD, CD, DE. What is the minimum number of slots?</p>
+<p><strong>Model:</strong> courses are vertices, conflicts are edges, and slots are colors. The answer is $\chi(G)$.</p>
+<p><strong>Bound below:</strong> A, B, and C form a triangle, so at least 3 slots are required.</p>
+<p><strong>Construct:</strong> assign A = 1, B = 2, C = 3, D = 1, E = 2. Every conflicting pair differs.</p>
+<p>The minimum is <strong>3 slots</strong>: {A, D}, {B, E}, and {C}.</p>
+<p>For large graphs, computing $\chi(G)$ is NP-hard: no polynomial-time algorithm is known. Practical schedulers therefore use greedy heuristics, such as coloring high-degree vertices first. These always produce a valid schedule, but not always an optimal one.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch2: Extensions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

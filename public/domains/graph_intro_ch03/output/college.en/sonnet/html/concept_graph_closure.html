@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph Closure | Graph Intro Ch03</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="graph-closure">Graph Closure</h2>
+<p><strong>Definition.</strong> Let $G$ be a simple graph on $n$ vertices. The <strong>closure</strong> $\mathrm{cl}(G)$ is obtained by repeatedly choosing nonadjacent vertices $u, v$ with</p>
+$$
+\deg(u) + \deg(v) \ge n
+$$
+<p>and adding the edge $uv$, using <em>updated</em> degrees, until no such pair remains. The order of additions does not matter: degrees never decrease, so a pair that qualifies stays qualified until it is joined.</p>
+<p><strong>Bondy–Chvátal theorem.</strong> For $n \ge 3$, $G$ is Hamiltonian (has a cycle visiting every vertex exactly once) if and only if $\mathrm{cl}(G)$ is Hamiltonian.</p>
+<p><strong>Proof.</strong> It is enough to show that one addition cannot <em>create</em> Hamiltonicity. Suppose $G+uv$ has a Hamiltonian cycle using $uv$. Then $G$ has a Hamiltonian path $u = x_1, x_2, \dots, x_n = v$. Define index sets</p>
+$$
+S = \{i : u x_{i+1} \in E(G)\}, \qquad T = \{i : v x_i \in E(G)\}.
+$$
+<p>Both lie in $\{1, \dots, n-1\}$, and $|S| + |T| = \deg(u) + \deg(v) \ge n$. By the pigeonhole principle, some $i$ belongs to both. Then $x_1 \dots x_i \, x_n x_{n-1} \dots x_{i+1} \, x_1$ is a Hamiltonian cycle in $G$. $\blacksquare$</p>
+<p><strong>Worked example.</strong> Take the 5-cycle $1,2,3,4,5$ and add the chord $13$. The degrees of vertices $1$ through $5$ are $3,2,3,2,2$.</p>
+<li>Join $14$, since $3+2 \ge 5$.</li>
+<li>Join $35$, since $3+2 \ge 5$.</li>
+<li>Now $\deg(4)=3$, so join $24$, since $2+3 \ge 5$.</li>
+<li>Finally, join $25$, since $3+3 \ge 5$.</li>
+<p>The closure is the complete graph $K_5$. Notice the cascade: pair $24$ did not qualify at the start.</p>
+<p><strong>Problem-solving application.</strong> Vertices $a,b,c,d$ are all joined to one another. Vertex $e$ is joined to $a, b, f$, and vertex $f$ is joined to $c, d, e$. Is this graph Hamiltonian?</p>
+<p>Here $n=6$, the degrees of $a,b,c,d$ are $4$, and those of $e,f$ are $3$. Each missing edge ($ec, ed, fa, fb$) has degree sum $7 \ge 6$. Hence $\mathrm{cl}(G) = K_6$, which is Hamiltonian, so $G$ is too. One such cycle is $a, e, f, c, d, b, a$.</p>
+<p><strong>Strategy and pitfall.</strong> Compute degrees, add qualifying edges, update, and repeat. If you reach $K_n$ (with $n \ge 3$), you are done. If the process stalls earlier, the test alone may be inconclusive. For example, the 6-cycle is its own closure, since $2+2<6$, yet it is clearly Hamiltonian.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch3: Network traversal (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>
