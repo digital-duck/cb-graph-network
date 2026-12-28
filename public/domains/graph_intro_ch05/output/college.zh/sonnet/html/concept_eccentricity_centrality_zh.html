@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eccentricity Centrality | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="eccentricity-centrality-离心率中心性">Eccentricity Centrality（离心率中心性）</h2>
+<p><strong>定义</strong>　设 $G=(V,E)$ 是至少含两个顶点的连通无向图，$d(u,v)$ 为最短路径距离。顶点 $u$ 的离心率是它到最远顶点的距离，离心率中心性是其倒数：</p>
+$$\epsilon(u)=\max_{v\in V}d(u,v),\qquad C(u)=\frac{1}{\epsilon(u)}$$
+<p>$C(u)$ 越大，说明 $u$ 在<strong>最坏情况</strong>下离其他顶点越近。离心率的最小值称为半径 $r$，最大值称为直径 $D$；达到半径的顶点构成图的中心，其中心性最高。若图不连通，通常约定 $d=\infty$，此时所有顶点的 $C(u)$ 都为 $0$，因此一般需按连通分量分别计算。</p>
+<p><strong>例题</strong>　某图的边为 A–B、B–C、C–D、D–E、C–F。对每个顶点做一次广度优先搜索（BFS），取最大距离：</p>
+<p>| 顶点 | A | B | C | D | E | F | |---|---|---|---|---|---|---| | $\epsilon$ | 4 | 3 | 2 | 3 | 4 | 3 | | $C$ | 1/4 | 1/3 | 1/2 | 1/3 | 1/4 | 1/3 |</p>
+<p>所以 C 是中心，$r=2$，$D=4$。若要在这六个地点中建一个急救站，并使最远的响应距离最短，应选 C。</p>
+<p><strong>解题应用</strong>　对有 $n$ 个顶点、$m$ 条边的无权图，逐点做 BFS 需要 $O(n(n+m))$ 时间。如果图是<strong>树</strong>，可以快得多。</p>
+<p><strong>定理</strong>：设 $a,b$ 是树中一条最长路径（直径）的两端，则任意顶点 $v$ 满足</p>
+$$\epsilon(v)=\max\{d(v,a),\,d(v,b)\}$$
+<p><strong>证明要点</strong>：设 $P$ 是 $a$ 到 $b$ 的路径，$v$ 到 $P$ 的最近点为 $p$。任取顶点 $w$，若 $w$ 能经某条离开 $P$ 的分支到达比两端更远处，把该分支与 $P$ 的较长一段拼接，就会得到比 $P$ 更长的路径，矛盾。$v$ 与 $w$ 位于同一分支时，同理可证。</p>
+<p>因此只需三步：</p>
+<li>从任一顶点做 BFS，最远点记为 $a$。</li>
+<li>从 $a$ 做 BFS，最远点记为 $b$。</li>
+<li>再从 $b$ 做 BFS，对每个顶点取两个距离的较大值。</li>
+<p>总时间仅为 $O(n)$。在例题中取 $a=\text{A}$、$b=\text{E}$，则 $\epsilon(\text{F})=\max\{3,3\}=3$，与表中一致。</p>
+<p><strong>练习思路</strong>　若一棵树的直径为 $7$，最高中心性是多少？树的半径满足 $r=\lceil D/2\rceil=4$，所以答案是 $1/4$，且恰有两个相邻的中心顶点。注意此公式只对树普遍成立；一般连通图只能保证 $r\le D\le 2r$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

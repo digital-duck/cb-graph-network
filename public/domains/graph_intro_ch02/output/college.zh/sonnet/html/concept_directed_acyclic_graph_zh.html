@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Directed Acyclic Graph | Graph Intro Ch02</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="directed-acyclic-graph">Directed Acyclic Graph</h2>
+<p><strong>有向无环图</strong>（DAG）是不含有向环的弱连通有向图。“有向无环”指沿箭头方向走，永远回不到出发点；“弱连通”指忽略箭头方向后，整个图连成一片。许多教材的定义不要求弱连通，做题时应先确认约定。</p>
+<p><strong>拓扑排序</strong>是把全部顶点排成一列，使每条边 $u\to v$ 中的 $u$ 都排在 $v$ 之前。</p>
+<p><strong>定理</strong>：有限有向图无有向环，当且仅当它存在拓扑排序。</p>
+<p><strong>证明</strong>：若存在拓扑排序，每条边都从前指向后，因此无法绕回起点。反之，若图无环，则必有入度为 $0$ 的顶点；否则可以从任一顶点不断逆着边后退，由于顶点有限，必然重复到达某点，从而形成环。取出这个入度为 $0$ 的顶点排在首位，剩余图仍无环（未必弱连通）。对顶点数作归纳即得结论。$\blacksquare$</p>
+<h3 id="例题">例题</h3>
+<p>某项目有五个任务，括号内为所需天数：A(3)、B(2)、C(4)、D(3)、E(1)。依赖边为</p>
+$$A\to B,\ A\to C,\ B\to D,\ C\to D,\ C\to E,\ D\to E$$
+<p><strong>求一个可行顺序</strong>：反复取出入度为 $0$ 的顶点，并删除它的出边（Kahn 算法）。依次可取 A、B、C、D、E。A、C、B、D、E 同样可行，可见拓扑排序未必唯一。用邻接表实现时，时间复杂度为 $O(|V|+|E|)$。</p>
+<h3 id="解题应用-关键路径">解题应用：关键路径</h3>
+<p><strong>问题</strong>：若人手充足、无依赖的任务可以并行，项目最短几天完成？</p>
+<p>设 $t_v$ 为任务 $v$ 的工期，$F(v)$ 为其最早完成时间。任务须等所有前置任务完成才能开始，故</p>
+$$F(v)=t_v+\max_{u\to v}F(u)$$
+<p>没有前置任务时，最大值取 $0$。按拓扑顺序计算：</p>
+<li>$F(A)=3$</li>
+<li>$F(B)=2+3=5$</li>
+<li>$F(C)=4+3=7$</li>
+<li>$F(D)=3+\max(5,7)=10$</li>
+<li>$F(E)=1+\max(7,10)=11$</li>
+<p>所以最短工期为 $11$ 天。从终点回溯每次取到最大值的前置任务，得到<strong>关键路径</strong> $A\to C\to D\to E$。其上任一任务延误，总工期都会随之延长。</p>
+<p><strong>追问一</strong>：B 最多可延误几天？D 要到第 $7$ 天末才能因 C 完成而开工，B 原定第 $5$ 天末完成，因此有 $2$ 天余量。</p>
+<p><strong>追问二</strong>：若再要求“E 完成后才能做 B”，会怎样？新边 $E\to B$ 形成环 $B\to D\to E\to B$，三个任务互相等待，项目无法排程。</p>
+<p><strong>解题要点</strong>：遇到依赖问题，先建图、查环，再按拓扑顺序递推。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch2: Extensions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

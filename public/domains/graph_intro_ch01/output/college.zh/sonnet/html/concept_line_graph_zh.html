@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Line Graph | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="line-graph">Line Graph</h2>
+<h3 id="定义">定义</h3>
+<p>设 $G=(V,E)$ 是一个简单无向图。它的<strong>线图</strong> $L(G)$ 这样构造：$G$ 的每条边对应 $L(G)$ 的一个顶点；当且仅当 $G$ 中两条不同的边有公共端点时，对应的两个顶点相连。简言之，线图把“边与边的相邻关系”变成了“点与点的相邻关系”。</p>
+<p><strong>定理</strong>：设 $G$ 有 $m$ 条边，$d(v)$ 表示顶点 $v$ 的度数。则边 $uv$ 在 $L(G)$ 中的度数为 $d(u)+d(v)-2$，且</p>
+$$|E(L(G))|=\sum_{v\in V}\binom{d(v)}{2}=\frac{1}{2}\sum_{v\in V}d(v)^2-m$$
+<p><strong>证明</strong>：边 $uv$ 在端点 $u$ 处与另外 $d(u)-1$ 条边相邻，在 $v$ 处与另外 $d(v)-1$ 条边相邻，两者相加即得度数公式。简单图中两条不同的边至多共享一个端点，所以对每个顶点处的边两两配对，不会重复计数。再利用握手定理 $\sum_{v} d(v)=2m$，即得第二个等号。$\blacksquare$</p>
+<h3 id="例题">例题</h3>
+<p>设 $G$ 是三角形 $abc$ 外加一条悬挂边 $cd$。各顶点度数为 $d(a)=2$，$d(b)=2$，$d(c)=3$，$d(d)=1$。</p>
+<p>$L(G)$ 有 4 个顶点 $ab, bc, ca, cd$，边数为</p>
+$$\binom{2}{2}+\binom{2}{2}+\binom{3}{2}+\binom{1}{2}=1+1+3+0=5$$
+<p>只有 $ab$ 与 $cd$ 没有公共端点，因此二者在 $L(G)$ 中不相连。</p>
+<pre class="mermaid">graph LR
+    subgraph 原图
+        a((a)) --- b((b))
+        b --- c((c))
+        c --- a
+        c --- d((d))
+    end
+    subgraph 线图
+        p((ab)) --- q((bc))
+        p --- r((ca))
+        q --- r
+        q --- s((cd))
+        r --- s
+    end</pre>
+<p><em>左侧为原图，右侧为其线图：原图的 4 条边变成线图的 4 个顶点。</em></p>
+<h3 id="解题应用-比赛排期">解题应用：比赛排期</h3>
+<p><strong>问题</strong>：$a,b,c,d$ 四支队伍要进行 $ab, bc, ca, cd$ 四场比赛，同一队伍每轮至多赛一场。最少需要几轮？</p>
+<p><strong>建模</strong>：把队伍看作顶点、比赛看作边。冲突的比赛恰好是 $L(G)$ 中相邻的顶点，所以“给 $G$ 的边着色”等价于“给 $L(G)$ 的顶点着色”。</p>
+<p><strong>求解</strong>：$bc, ca, cd$ 在 $L(G)$ 中构成三角形，至少需要 3 种颜色。又因 $ab$ 与 $cd$ 可以同色，3 种颜色也足够。故最少需要 <strong>3 轮</strong>：$\{ab,cd\}$、$\{bc\}$、$\{ca\}$。</p>
+<p><strong>方法迁移</strong>：$G$ 中的匹配对应 $L(G)$ 中的独立集，因此“一轮最多安排几场比赛”就是求 $L(G)$ 的最大独立集。本例答案为 2。</p>
+<p><strong>注意</strong>：并非每个图都是某个图的线图。例如星形图 $K_{1,3}$ 就不是：它要求一条边与三条两两不相邻的边都相交，但一条边只有两个端点，其中必有两条边交于同一端点。因此，线图不能含有作为导出子图的 $K_{1,3}$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

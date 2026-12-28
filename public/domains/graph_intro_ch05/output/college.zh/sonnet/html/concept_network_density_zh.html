@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Network Density | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="network-density">Network Density</h2>
+<p><strong>定义。</strong> 设 $G$ 是一个简单无向图（无自环、无重边），有 $n\ge 2$ 个顶点和 $m$ 条边。<strong>网络密度</strong>是实际边数与最大可能边数之比：</p>
+$$\rho(G)=\frac{m}{\binom{n}{2}}=\frac{2m}{n(n-1)}$$
+<p>由于 $0\le m\le\binom{n}{2}$，所以 $0\le\rho\le 1$：$\rho=0$ 表示没有任何边，$\rho=1$ 表示完全图。也可以把 $\rho$ 理解为：随机均匀抽取一对顶点，它们之间恰好有边相连的概率。</p>
+<p>由握手定理，所有顶点的度数之和等于 $2m$，故平均度为 $\bar d=2m/n$。代入定义得</p>
+$$\rho=\frac{\bar d}{n-1}$$
+<p>即密度表示一个顶点平均连接了“其他所有顶点”中的多大比例。注意：有向图（无自环）最多有 $n(n-1)$ 条边，因此 $\rho=m/\bigl(n(n-1)\bigr)$。解题时应先判断边是否有方向。</p>
+<p><strong>例题。</strong> 一个学习小组有 6 名学生，其中有 9 对朋友。求友谊网络的密度；若要使密度至少达到 $0.8$，还需新增几对朋友？</p>
+<p><em>解：</em> 最大边数为 $\binom{6}{2}=15$，故 $\rho=9/15=0.6$。平均度为 $2\times 9/6=3$，即每人平均与其余 5 人中的 3 人是朋友，同样得到 $3/5=0.6$。</p>
+<p>要使 $\rho\ge 0.8$，需 $m\ge 0.8\times 15=12$，因此至少还需新增 <strong>3 对</strong>朋友。</p>
+<p><strong>解题应用：选择图的存储结构。</strong> 某社交平台中，每位用户平均有 10 个好友。比较用户数为 $10^3$ 和 $10^6$ 时的情况。</p>
+<li>当 $n=10^3$ 时，$\rho=10/999\approx 0.01$。</li>
+<li>当 $n=10^6$ 时，$\rho=10/999999\approx 10^{-5}$。</li>
+<p>平均好友数没有变，密度却缩小到约千分之一。因此，比较不同规模的网络时，不能只看密度，还应同时考察平均度。</p>
+<p>当 $n=10^6$ 时，邻接矩阵需要 $n^2=10^{12}$ 个元素；邻接表的邻居记录总数只有 $2m=n\bar d=10^7$ 个，另加 $10^6$ 个表头。显然应选邻接表。</p>
+<p>一般地，对一族规模不断增大的图，若平均度有常数上界，则 $m=O(n)$，$\rho=O(1/n)$，这类图称为<strong>稀疏图</strong>；若 $m=\Theta(n^2)$，则密度始终有正的下界，称为<strong>稠密图</strong>。邻接表占用 $\Theta(n+m)$ 空间，邻接矩阵占用 $\Theta(n^2)$ 空间。</p>
+<p><strong>自测。</strong> 某网络中有一个 5 人子群，内部有 8 条边；整个网络有 20 人、38 条边。子群内部密度为 $8/10=0.8$，整体密度为 $38/190=0.2$。子群密度是整体的 4 倍，提示它可能是一个联系紧密的“社区”；但要确认这一点，还应检查它与外部成员之间的连接是否明显较少。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

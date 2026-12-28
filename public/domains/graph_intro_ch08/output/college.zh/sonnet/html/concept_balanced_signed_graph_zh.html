@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balanced Signed Graph | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="balanced-signed-graph">Balanced Signed Graph</h2>
+<p><strong>定义。</strong> 符号图 $G=(V,E,\sigma)$ 是给每条边赋予一个符号的无向图，其中 $\sigma:E\to\{+1,-1\}$。一个环 $C$ 的符号是环上各边符号之积：</p>
+$$
+\sigma(C)=\prod_{e\in C}\sigma(e)
+$$
+<p>若所有环都是正的（即每个环含偶数条负边），则称 $G$ 是<strong>平衡符号图</strong>。</p>
+<p><strong>Harary 平衡定理。</strong> $G$ 平衡，当且仅当 $V$ 可分成两个子集（允许其中一个为空），使组内的边全为正，组间的边全为负。</p>
+<p><strong>证明。</strong> （充分性）沿任一环走一圈并回到起点，跨组次数必为偶数，所以负边有偶数条。</p>
+<p>（必要性）对每个连通分量取一棵生成树和根 $r$，令 $\theta(v)$ 为树上从 $r$ 到 $v$ 的路径的符号积。树边 $uv$ 显然满足 $\sigma(uv)=\theta(u)\theta(v)$。非树边 $uv$ 与树路径构成一个环，该环为正，即 $\theta(u)\theta(v)\sigma(uv)=+1$，故同一等式仍成立。按 $\theta=+1$ 与 $\theta=-1$ 分组即得所求划分。∎</p>
+<p><strong>例题。</strong> 四人关系网中，“+”表示友好，“−”表示敌对：$AB(+)$、$BC(-)$、$CD(+)$、$DA(-)$、$AC(-)$。它是否平衡？</p>
+<p>取生成树 $A\!-\!B\!-\!C\!-\!D$，令 $\theta(A)=+1$，依次得 $\theta(B)=+1$，$\theta(C)=-1$，$\theta(D)=-1$。再检查非树边：</p>
+<li>$DA$：$\theta(D)\theta(A)=-1$，与 $\sigma(DA)$ 一致。</li>
+<li>$AC$：$\theta(A)\theta(C)=-1$，与 $\sigma(AC)$ 一致。</li>
+<p>因此该图平衡，两个阵营为 $\{A,B\}$ 和 $\{C,D\}$。注意无需逐一枚举所有环。</p>
+<p><strong>解题应用。</strong> 上述方法可用广度优先搜索实现：沿边传播 $\theta$，一旦发现矛盾即判定不平衡，时间复杂度为 $O(|V|+|E|)$。</p>
+<p><strong>问题：</strong> 若 $B$ 与 $D$ 结为朋友，即加入 $BD(+)$，结果如何？最少改变几条边的符号才能恢复平衡？</p>
+<p><strong>解：</strong> 由于 $\theta(B)\theta(D)=-1\neq\sigma(BD)$，图不再平衡。环 $B\!-\!C\!-\!D\!-\!B$ 的符号为 $(-1)(+1)(+1)=-1$，这就是一个不平衡的证据。因为当前图含负环，至少要改一条边；把 $BD$ 改为负号即可恢复平衡，所以最小值为 $1$。</p>
+<p>一般地，使图平衡所需改变符号的最少边数称为<strong>挫折指数</strong>（frustration index）。判断是否平衡很容易，但对一般符号图计算挫折指数是 NP 难问题。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vizings Theorem | Graph Intro Ch02</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="vizings-theorem">Vizings Theorem</h2>
+<p><strong>定义。</strong> 图 $G$ 的一个<strong>正常边着色</strong>要求有公共端点的边颜色不同；所需的最少颜色数称为边色数 $\chi'(G)$。设 $\Delta(G)$ 为最大顶点度数。</p>
+<p><strong>Vizing 定理。</strong> 对任意简单图 $G$：</p>
+$$\Delta(G)\le \chi'(G)\le \Delta(G)+1$$
+<p>满足 $\chi'=\Delta$ 的图称为第一类图，否则称为第二类图。</p>
+<p><strong>证明。</strong> 下界显然：度数最大的顶点处，各边颜色互异。上界对边数归纳：删去边 $uv_0$，用 $\Delta+1$ 种颜色给其余边着色。此时每个顶点都至少“缺”一种颜色。</p>
+<p>构造以 $u$ 为中心的极大<strong>扇</strong> $v_0,\dots,v_k$：这些是 $u$ 的不同邻点，且 $uv_i$ 的颜色在 $v_{i-1}$ 处缺失。“旋转”扇是指依次把 $uv_i$ 的颜色移给 $uv_{i-1}$。</p>
+<p>设 $u$ 缺颜色 $c$，$v_k$ 缺颜色 $d$。若 $u$ 也缺 $d$，旋转后将 $uv_k$ 染为 $d$ 即可。否则由极大性，$u$ 处颜色为 $d$ 的边是某条 $uv_j$（$j\ge1$），故 $v_{j-1}$ 缺 $d$。</p>
+<p>考察颜色 $c,d$ 构成的子图，其分支为交替路或环。$u,v_{j-1},v_k$ 在其中的度数至多为 1，而一条路只有两个端点，故三者不全在同一分支。</p>
+<li>若 $v_{j-1}$ 与 $u$ 不在同一分支：交换 $v_{j-1}$ 所在路上的两色，再旋转扇至 $v_{j-1}$，将 $uv_{j-1}$ 染为 $c$。</li>
+<li>否则 $v_k$ 与 $u$ 不在同一分支：交换 $v_k$ 所在路上的两色，再旋转整个扇，将 $uv_k$ 染为 $c$。$\qquad\blacksquare$</li>
+<p><strong>例题。</strong> 三角形 $K_3$ 中 $\Delta=2$，但三条边两两相邻，故 $\chi'=3$（第二类）。四边形 $C_4$ 的边可两色交替，故 $\chi'=2$（第一类）。</p>
+<p><strong>解题应用。</strong> 5 支队伍进行单循环赛，每队每轮至多赛一场，最少需要几轮？</p>
+<li><strong>建模：</strong> 队伍为顶点，比赛为边，轮次为颜色，即求 $\chi'(K_5)$。</li>
+<li><strong>定理定范围：</strong> $\Delta=4$，所以答案只能是 4 或 5。</li>
+<li><strong>计数排除：</strong> 每轮最多 $\lfloor 5/2\rfloor=2$ 场，4 轮至多 8 场，少于总场数 10。</li>
+<li><strong>结论：</strong> 需要 5 轮。一种赛程为 {25, 34}、{13, 45}、{24, 15}、{35, 12}、{14, 23}。</li>
+<p><strong>解题要点：</strong> 先用定理把答案锁定为两个值，再尝试构造 $\Delta$ 色方案，或用计数证明它不存在。注意，一般情形下判定图属于哪一类是 NP 完全问题；定理中“简单图”的条件也不可省略，含重边的图可能需要多于 $\Delta+1$ 种颜色。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch2: Extensions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

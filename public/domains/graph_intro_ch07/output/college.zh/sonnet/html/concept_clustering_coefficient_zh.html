@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clustering Coefficient | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="clustering-coefficient">Clustering Coefficient</h2>
+<p><strong>聚类系数</strong>衡量一个顶点的邻居之间彼此相连的程度，通俗地说就是“你的朋友们是否也互相认识”。以下讨论无自环、无重边的无向图。</p>
+<p>设顶点 $v$ 的度为 $k_v \ge 2$，其邻居之间实际存在 $e_v$ 条边。这些邻居最多能连 $\binom{k_v}{2}$ 条边，因此<strong>局部聚类系数</strong>为</p>
+$$C_v=\frac{e_v}{\binom{k_v}{2}}=\frac{2e_v}{k_v(k_v-1)}$$
+<p>其取值在 $0$ 到 $1$ 之间。当 $k_v<2$ 时该式无定义，常见约定是记为 $0$，也有做法是将这类顶点排除。</p>
+<p>衡量整张图有两种常用指标：</p>
+<li><strong>平均聚类系数</strong>：$\bar C=\frac{1}{n}\sum_v C_v$，其中 $n$ 为顶点数。每个顶点权重相同。</li>
+<li><strong>全局聚类系数</strong>（传递性）：$T=\dfrac{3\times\text{三角形数}}{\text{连通三元组数}}$。连通三元组指一条长度为 2 的路径，按中间顶点计数，总数为 $\sum_v\binom{k_v}{2}$。分子乘 3，是因为每个三角形包含 3 个这样的三元组。</li>
+<h3 id="例题">例题</h3>
+<p>顶点 $A$ 的邻居为 $B,C,D,E$，邻居之间只有边 $BC$ 和 $CD$。求 $C_A$。</p>
+<p><strong>解：</strong> $k_A=4$，邻居间最多有 $\binom{4}{2}=6$ 条边，实际有 $e_A=2$ 条，所以</p>
+$$C_A=\frac{2}{6}=\frac{1}{3}$$
+<p>即 $A$ 的邻居两两组合中，只有三分之一直接相连。</p>
+<h3 id="解题应用-两种指标一定接近吗">解题应用：两种指标一定接近吗？</h3>
+<p><strong>问题：</strong> $m$ 个三角形共用一个中心顶点，除此之外互不相交（称为“友谊图”）。求 $\bar C$ 和 $T$，并分析 $m\to\infty$ 时的变化。</p>
+<p><strong>第一步，分类计算局部系数。</strong> 图中有 $2m$ 个外围顶点，每个的两个邻居都相连，故 $C_v=1$。中心顶点的度为 $2m$，邻居间有 $m$ 条边：</p>
+$$C_{\text{中心}}=\frac{m}{\binom{2m}{2}}=\frac{1}{2m-1}$$
+<p><strong>第二步，求平均值。</strong></p>
+$$\bar C=\frac{2m+\frac{1}{2m-1}}{2m+1}\to 1$$
+<p><strong>第三步，求传递性。</strong> 图中有 $m$ 个三角形。三元组数为中心的 $\binom{2m}{2}=m(2m-1)$ 个，加上外围的 $2m$ 个，共 $m(2m+1)$ 个。因此</p>
+$$T=\frac{3m}{m(2m+1)}=\frac{3}{2m+1}\to 0$$
+<p><strong>结论：</strong> 同一张图，$\bar C$ 趋近于 1，$T$ 却趋近于 0。原因是平均值由数量众多的外围顶点主导，而传递性按三元组计数，高度数的中心占了绝大部分权重。因此分析实际网络时，应先明确问题：关心“典型顶点的邻里有多紧密”用 $\bar C$，关心“全网的三元组有多大比例闭合”用 $T$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sociogram | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="sociogram">Sociogram</h2>
+<p><strong>社会关系图</strong>（sociogram）由雅各布·莫雷诺（Jacob Moreno）于20世纪30年代提出：用点代表个体，用连线代表个体之间的关系，从而把群体结构画出来。</p>
+<p>用图论语言表述，它是一个图 $G=(V,E)$，其中 $V$ 是成员集合，$E$ 是关系集合。“选择谁做搭档”这类关系有方向，应画成带箭头的有向图；A选B并不意味着B选A。</p>
+<p>设群体有 $n$ 人。成员 $v$ 收到的选择数称为<strong>入度</strong> $d_{\text{in}}(v)$。有向图的<strong>密度</strong>是实际连线数占最大可能连线数的比例：</p>
+$$D=\frac{|E|}{n(n-1)}$$
+<h3 id="例题">例题</h3>
+<p>五名学生回答“你想和谁一起做课题？”，结果为：A选B，B选A，C选A，D选A和C，E选D。</p>
+<pre class="mermaid">flowchart LR
+    B((B)) <--> A((A))
+    C((C)) --> A
+    D((D)) --> A
+    D --> C
+    E((E)) --> D</pre>
+<p><em>五名学生的有向社会关系图，双向箭头表示互选。</em></p>
+<li><strong>入度</strong>：A为3，B、C、D各为1，E为0。总和为6，恰好等于 $|E|$，可用来检查是否漏画。</li>
+<li><strong>密度</strong>：$D=\frac{6}{5\times 4}=0.3$。</li>
+<li><strong>结构角色</strong>：A是最受欢迎的“明星”；A与B是唯一的互选对；E无人选择，但并非完全孤立，因为E选了D。</li>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题1：谁缺席会使小组分裂？</strong></p>
+<p>暂时忽略箭头方向，逐一删去节点，检查其余各点是否仍然连通。删去A，B就与其他人断开；删去D，E就与其他人断开。因此A和D都是<strong>割点</strong>。可见，人气不高的D同样是关键的联络者。</p>
+<p><strong>问题2：如何让E更好地融入？</strong></p>
+<p>若只想提高E的入度，可安排D与E合作，形成互选。若还想降低对D的依赖，应帮助E与A、B或C建立联系。这样即使D缺席，E仍与群体相连。</p>
+<p><strong>练习：</strong> 8人各选2人，求密度和平均入度。 <strong>解：</strong> $|E|=16$，故 $D=\frac{16}{8\times 7}=\frac{2}{7}$，平均入度为 $\frac{16}{8}=2$。注意，平均值相同的群体，选择可能分布均匀，也可能高度集中于少数人，所以还须查看每个人的入度。</p>
+<p>最后要注意：连线只反映特定问题、特定时刻下的回答。没有连线不等于彼此敌对，结论不能超出所收集的数据。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

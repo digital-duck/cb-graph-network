@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weak Ties | Graph Intro Ch06</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="weak-ties">Weak Ties</h2>
+<h3 id="定义">定义</h3>
+<p><strong>弱连接</strong>（weak tie）原本指社会网络中互动少、情感投入低的关系。与它密切相关的结构概念是<strong>局部桥</strong>：若边 $A-B$ 的两个端点没有共同邻居，它就是局部桥。删去该边后两端点的最短距离称为它的<strong>跨度</strong>。</p>
+<p>在 Watts–Strogatz 小世界模型中，随机重连产生的长程边通常跨度较大，连接原本相距很远的群落。注意，“弱”描述关系强度，“长程”描述网络结构，二者由下面的定理联系起来。</p>
+<p><strong>强三元闭包</strong>：若 $A$ 与 $B$、$C$ 都是强连接，则 $B$ 与 $C$ 之间至少有一条边。</p>
+<p><strong>定理</strong>：若 $A$ 满足强三元闭包且至少有两条强连接，则与 $A$ 相连的局部桥必为弱连接。</p>
+<p><strong>证明</strong>：假设局部桥 $A-B$ 是强连接。$A$ 还有另一条强连接 $A-C$，由强三元闭包知 $B-C$ 存在，于是 $C$ 是 $A$、$B$ 的共同邻居，与局部桥的定义矛盾。$\blacksquare$</p>
+<h3 id="例题">例题</h3>
+<p>20 个节点排成环（编号 0–19），每个节点连接左右各两个邻居。现添加一条捷径 $0-10$（为便于计算，用“加边”代替“重连”）。</p>
+<p><strong>路径长度</strong>：原网络中，节点 0 到其余 19 个节点的距离总和为 55，平均 $55/19\approx 2.89$。加边后总和降为 39，平均 $39/19\approx 2.05$。节点 0 到节点 10 的距离从 5 变为 1。</p>
+<p><strong>聚类系数</strong>：节点 $i$ 的聚类系数为</p>
+$$C_i=\frac{2e_i}{k_i(k_i-1)}$$
+<p>其中 $k_i$ 是度数，$e_i$ 是邻居之间的边数。原来每个节点的 $C_i=0.5$；加边后节点 0 和 10 降为 $0.3$，全网平均仅降为 $0.48$。</p>
+<p><strong>结论</strong>：一条长程边明显缩短了距离，却几乎不破坏局部抱团。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：某网络有 $n=1000$ 个节点，平均度 $k=10$，重连概率 $p=0.01$。估计长程边数量和聚类系数的保留比例。</p>
+<p><strong>解</strong>：总边数为 $nk/2=5000$，期望重连边数为</p>
+$$p\cdot\frac{nk}{2}=50$$
+<p>Watts–Strogatz 模型的聚类系数有近似公式 $C(p)\approx C(0)(1-p)^3$，故</p>
+$$\frac{C(p)}{C(0)}\approx 0.99^3\approx 0.970$$
+<p>仅重连 1% 的边，聚类系数仍保留约 97%，而这些捷径足以使平均路径长度大幅下降。</p>
+<p><strong>解题要领</strong>：判断一条边的结构重要性时，先检查两端有无共同邻居，再计算删去它后的距离。在信息传播问题中，跨度大的局部桥往往是新消息进入群落的关键通道；但若传播需要多个邻居同时强化（如高风险行为的扩散），单条弱连接常常不够。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch6: Random networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

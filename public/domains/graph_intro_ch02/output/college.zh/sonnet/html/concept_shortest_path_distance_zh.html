@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shortest Path Distance | Graph Intro Ch02</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="shortest-path-distance">Shortest Path Distance</h2>
+<p><strong>定义。</strong> 设 $G=(V,E)$ 为赋权图，每条边 $e$ 的权为 $w(e)>0$。路径 $P$ 的长度是其各边权重之和 $w(P)=\sum_{e\in P}w(e)$。顶点 $u$ 到 $v$ 的最短路径距离为</p>
+$$
+d(u,v)=\min\{\,w(P) : P \text{ 是一条 } (u,v)\text{-路径}\,\}
+$$
+<p>达到该最小值的路径称为最短路径或测地线。约定 $d(u,u)=0$；若 $u$ 无法到达 $v$，则 $d(u,v)=\infty$。</p>
+<p><strong>基本性质。</strong> 对任意顶点 $u,v,x$，有三角不等式</p>
+$$
+d(u,v)\le d(u,x)+d(x,v)
+$$
+<p>证明：若右端有限，把两段最短路径首尾相接，得到一条从 $u$ 到 $v$ 的途径；删去其中的回路后得到路径，长度不会增加。</p>
+<p>由此还可推出<strong>最优子结构</strong>：最短路径上的任意一段，本身也是最短路径。否则换上更短的一段，整条路径就会变短，产生矛盾。</p>
+<p><strong>例题。</strong> 无向图的边权为：$AB=4$，$AC=1$，$CB=2$，$BD=5$，$CD=8$，$DE=3$，$CE=10$。求 $d(A,E)$。</p>
+<p>用 Dijkstra 算法（要求边权非负），每次确定当前临时距离最小的顶点，再更新其邻居：</p>
+<p>| 确定的顶点 | $B$ | $C$ | $D$ | $E$ | |---|---|---|---|---| | $A$（0） | 4 | <strong>1</strong> | ∞ | ∞ | | $C$（1） | <strong>3</strong> | — | 9 | 11 | | $B$（3） | — | — | <strong>8</strong> | 11 | | $D$（8） | — | — | — | <strong>11</strong> |</p>
+<p>故 $d(A,E)=11$。注意测地线不唯一：$A\to C\to E$ 与 $A\to C\to B\to D\to E$ 的长度都是 11。可见边数最少的路径与权重最小的路径是两个不同的概念。</p>
+<p><strong>解题应用：哪些边在最短路径上？</strong> 在正权无向图中，边 $xy$ 按 $x\to y$ 方向位于某条 $(u,v)$ 最短路径上，当且仅当</p>
+$$
+d(u,x)+w(xy)+d(y,v)=d(u,v)
+$$
+<p>检验 $BD$：$3+5+3=11$，所以它在某条最短路径上。检验 $AB$：$0+4+8=12>11$，所以不在。</p>
+<p><strong>进一步追问：</strong> 若道路 $AC$ 的权由 1 增至 3，$d(A,E)$ 变为多少？原有两条测地线都经过 $AC$，长度都变为 13。但不能就此断定答案是 13，还须检查绕开 $AC$ 的路径：$A\to B\to D\to E$ 的长度为 $4+5+3=12$。因此新距离是 12。解这类题时，边权一变，原来的“次优路径”就可能成为最优路径。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch2: Extensions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

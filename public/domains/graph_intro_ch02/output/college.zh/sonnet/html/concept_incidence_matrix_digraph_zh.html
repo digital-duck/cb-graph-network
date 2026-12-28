@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Incidence Matrix Digraph | Graph Intro Ch02</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="incidence-matrix-digraph">Incidence Matrix Digraph</h2>
+<p><strong>定义</strong> 设有向图 $D$ 有 $n$ 个顶点、$m$ 条弧，且不含自环。它的<strong>关联矩阵</strong> $M$ 是一个 $n\times m$ 矩阵：</p>
+$$
+M_{ij}=\begin{cases}1, & \text{顶点 } i \text{ 是弧 } j \text{ 的尾（起点）}\\ -1, & \text{顶点 } i \text{ 是弧 } j \text{ 的头（终点）}\\ 0, & \text{其他情况}\end{cases}
+$$
+<p>每一列恰有一个 $1$ 和一个 $-1$，因此各列之和为零。每一行中 $1$ 的个数是该顶点的出度，$-1$ 的个数是入度。</p>
+<p><strong>例题</strong> 顶点为 $v_1,\dots,v_4$，弧为 $a_1:v_1\to v_2$，$a_2:v_2\to v_3$，$a_3:v_3\to v_1$，$a_4:v_3\to v_4$。按“行对应顶点、列对应弧”写出：</p>
+$$
+M=\begin{pmatrix}1&0&-1&0\\-1&1&0&0\\0&-1&1&1\\0&0&0&-1\end{pmatrix}
+$$
+<p>第三行有两个 $1$ 和一个 $-1$，说明 $v_3$ 的出度为 2，入度为 1。</p>
+<p><strong>定理</strong> 若 $D$ 有 $c$ 个弱连通分支（忽略方向后的连通分支），则 $\operatorname{rank}M=n-c$。</p>
+<p><strong>证明</strong> 考虑满足 $y^{T}M=0$ 的向量 $y$。对每条从 $u$ 到 $w$ 的弧，对应列给出 $y_u-y_w=0$。因此 $y$ 在每个弱连通分支上取常数，且各分支的常数可独立选取。所以左零空间的维数为 $c$，秩为 $n-c$。$\blacksquare$</p>
+<p><strong>解题应用：网络流</strong> 令 $f_j$ 为弧 $a_j$ 上的流量，$b_i$ 为顶点 $v_i$ 的净流出量，则流量守恒可写成 $Mf=b$。</p>
+<p><strong>问题</strong>：在上图中从 $v_1$ 向 $v_4$ 运送 5 个单位，流量非负，求使总流量最小的方案。</p>
+<p><strong>解</strong>：取 $b=(5,0,0,-5)^{T}$，逐行列方程：</p>
+$$
+f_1-f_3=5,\quad f_2-f_1=0,\quad f_3+f_4-f_2=0,\quad -f_4=-5
+$$
+<p>令 $f_1=t$，解得 $f=(t,\;t,\;t-5,\;5)^{T}$。非负性要求 $t\ge 5$。总流量为 $3t$，故取 $t=5$，即 $f=(5,5,0,5)^{T}$。</p>
+<p><strong>结构解读</strong>：由定理，$Mf=0$ 的解空间维数为 $m-n+c=4-4+1=1$。它由有向圈 $(1,1,1,0)^{T}$ 张成，这正是通解中参数 $t$ 的来源：沿圈增加流量不会改变任何顶点的净流出量。</p>
+<p><strong>解题提示</strong>：求解前先检查每个弱连通分支内的 $b_i$ 之和是否为零。若不为零，方程 $Mf=b$ 无解。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch2: Extensions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

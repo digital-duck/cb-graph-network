@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mengers Theorem | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="mengers-theorem">Mengers Theorem</h2>
+<p><strong>定义。</strong> 设 $G$ 为无向图，$s,t$ 是两个不同顶点。若一组 $s$–$t$ 路径除端点外没有公共顶点，称它们<strong>内部点不交</strong>；若没有公共边，称它们<strong>边不交</strong>。删去后能使 $s,t$ 不连通的顶点集（不含 $s,t$）或边集，分别称为点割和边割。</p>
+<p><strong>门格尔定理。</strong> 若 $s,t$ 不相邻，则最小点割的大小等于内部点不交 $s$–$t$ 路径的最大条数。边版本把"点"换成"边"，且不要求 $s,t$ 不相邻。</p>
+<p><strong>证明（点版本）。</strong> 先证"路径数 ≤ 割大小"：每条路径都必须经过割中某个顶点，且不同路径不能共用该顶点。</p>
+<p>再证两者可以相等。把每个内部顶点 $v$ 拆成有向弧 $v_{\text{入}}\to v_{\text{出}}$，容量为 1；把每条边 $uv$ 换成 $u_{\text{出}}\to v_{\text{入}}$ 和 $v_{\text{出}}\to u_{\text{入}}$，容量为 $\infty$（端点 $s,t$ 不拆）。由最大流最小割定理，最大流值等于最小割容量。因 $s,t$ 不相邻，该值有限，故最小割只含内部弧，对应一个点割；而整数最大流可分解为同样数目的内部点不交路径。$\qquad\blacksquare$</p>
+<p>边版本只需把每条边换成两条方向相反、容量为 1 的弧，无需拆点。</p>
+<p><strong>例题。</strong> 图的边为 $sa, sb, av, bv, vc, vd, ct, dt$。求两种最小割。</p>
+<li><strong>点版本：</strong> 删去 $v$ 即断开 $s,t$，且路径 $s\,a\,v\,c\,t$ 存在，故答案为 1。</li>
+<li><strong>边版本：</strong> $s\,a\,v\,c\,t$ 与 $s\,b\,v\,d\,t$ 边不交；删去 $sa,sb$ 可断开两点，故答案为 2。</li>
+<p>两条路径可以共用顶点 $v$ 而不共用边，所以两个答案不同。</p>
+<p><strong>解题应用。</strong> 三维立方体网络的顶点是 3 位二进制串，仅一位不同的两点相连。问：最多任意损坏几个中间节点，仍能保证 000 与 111 连通？</p>
+<li><strong>找路径（下界）：</strong> 000–100–110–111、000–010–011–111、000–001–101–111，三条内部点不交。</li>
+<li><strong>找割（上界）：</strong> $\{100,010,001\}$ 是 000 的全部邻居，删去即断开。</li>
+<li><strong>结论：</strong> 路径数与割大小均为 3，两者互为最优性证明，故最多可容忍任意 2 个节点损坏。</li>
+<p><strong>易错点：</strong> 贪心选路不一定最优。若先选 000–100–101–001–011–111，就只能再找到一条不交路径。正确做法是在上述流网络中寻找增广路，利用反向弧撤销先前的选择。设图有 $V$ 个顶点、$E$ 条边，答案为 $k$，用广度优先搜索逐次增广，时间复杂度为 $O((k+1)(V+E))$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

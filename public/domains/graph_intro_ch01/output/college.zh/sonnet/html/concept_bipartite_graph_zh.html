@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bipartite Graph | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bipartite-graph">Bipartite Graph</h2>
+<p><strong>定义</strong>　设图 $G=(V,E)$。若顶点集可以分成两个不相交的集合 $U$ 和 $W$（$V=U\cup W$，$U\cap W=\varnothing$），使得每条边都连接 $U$ 中一点与 $W$ 中一点，则称 $G$ 为<strong>二分图</strong>。等价的说法是：可以用两种颜色给顶点染色，使相邻顶点颜色不同。</p>
+<p><strong>定理</strong>　图 $G$ 是二分图，当且仅当它不含长度为奇数的环。</p>
+<p><strong>证明</strong>　必要性：沿任一环行走，顶点交替属于 $U$ 和 $W$，要回到起点必须走偶数步。充分性：对每个连通分量任选根点 $r$，按到 $r$ 的最短距离的奇偶性染色。若某条边 $uv$ 的两端同色，则"$r$ 到 $u$ 的最短路、边 $uv$、$v$ 到 $r$ 的最短路"构成长度为奇数的闭合途径，其中必含奇环，与假设矛盾。$\blacksquare$</p>
+<p><strong>例题</strong>　某图有顶点 $1$ 至 $6$，边为 $12, 14, 23, 34, 36, 45$。它是二分图吗？</p>
+<p>从顶点 $1$ 开始做广度优先搜索，逐层交替染色：</p>
+<p>| 层数 | 顶点 | 颜色 | |---|---|---| | 0 | 1 | 红 | | 1 | 2, 4 | 蓝 | | 2 | 3, 5 | 红 | | 3 | 6 | 蓝 |</p>
+<p>逐一检查六条边，两端均异色，所以它是二分图，其中 $U=\{1,3,5\}$，$W=\{2,4,6\}$。若再添加边 $13$，则出现奇环 $1\to2\to3\to1$，不再是二分图。</p>
+<p>这一算法对每个顶点和每条边只做常数次处理，用邻接表实现时，时间复杂度为 $O(|V|+|E|)$。</p>
+<p><strong>解题应用</strong>　将 $8\times8$ 棋盘的两个对角格挖去，能否用 $31$ 张 $1\times2$ 骨牌恰好铺满剩下的 $62$ 格？</p>
+<p><strong>建模</strong>：每个格子作为一个顶点，相邻格子之间连边。按棋盘黑白染色可知这是二分图，每张骨牌对应一条边，必定盖住一黑一白。</p>
+<p><strong>推理</strong>：对角两格颜色相同，挖去后两色格子数为 $32$ 和 $30$。而 $31$ 张骨牌必须盖住黑、白各 $31$ 格，因此<strong>无法铺满</strong>。无需尝试任何摆法。</p>
+<p><strong>解题要点</strong>：遇到"分成两组，组内不得冲突"的问题，应检查是否存在奇环；遇到"两类对象一一配对"的问题，应先比较两部分的大小。两部分大小相等只是完美配对的必要条件，并不充分。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

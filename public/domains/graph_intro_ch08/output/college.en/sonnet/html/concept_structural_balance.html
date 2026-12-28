@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Structural Balance | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="structural-balance">Structural Balance</h2>
+<p><strong>Structural balance</strong> describes whether a network of positive (friendly) and negative (hostile) relationships is free of a particular kind of built-in tension. The idea began with Fritz Heider's psychology of attitudes and was formalized with graph theory by Dorwin Cartwright and Frank Harary.</p>
+<p>Model the group as a <strong>signed graph</strong>: people are vertices, and each relationship is an edge with sign $\sigma(uv) = +1$ or $-1$. The sign of a cycle is the product of its edge signs. A graph is <strong>balanced</strong> if every cycle is positive, meaning it contains an even number of negative edges. In a triangle, "the enemy of my enemy is my friend" is balanced, while three mutual enemies are not.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Four people have these ties: $AB, BD, CD$ are positive, and $AC, AD, BC$ are negative. Triangle $ABD$ has sign $(+1)(-1)(+1) = -1$, so the network is unbalanced. If $B$ and $D$ become enemies, the group splits into camps $\{A,B\}$ and $\{C,D\}$, with friendship inside each camp and hostility between them.</p>
+<h3 id="the-balance-theorem">The Balance Theorem</h3>
+<p><strong>Theorem (Cartwright–Harary).</strong> A signed graph is balanced if and only if its vertices can be divided into two camps (one may be empty) such that every positive edge lies within a camp and every negative edge joins the two.</p>
+<p><strong>Proof.</strong> Suppose such camps exist. A cycle must return to its starting camp, so it crosses between camps an even number of times. It therefore has an even number of negative edges.</p>
+<p>Conversely, suppose the graph is balanced. In each connected component, choose a spanning tree and a root. Let $x_v = \pm 1$ be the product of the signs on the tree path from the root to $v$. Any edge $uv$ outside the tree closes a cycle whose sign is $x_u x_v \sigma(uv)$, because shared path edges cancel. Balance makes this $+1$, so $\sigma(uv) = x_u x_v$. Tree edges satisfy this by construction. The values of $x_v$ define the camps. $\blacksquare$</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>The proof gives an algorithm: label one person $+1$, spread labels by breadth-first search using $x_v = x_u\,\sigma(uv)$, and report imbalance if any edge contradicts them. It runs in $O(V+E)$ time.</p>
+<p><strong>Problem.</strong> Five people form a ring $P\text{–}Q\text{–}R\text{–}S\text{–}T\text{–}P$ with signs $+, -, +, -, -$. Can it be balanced by changing one relationship?</p>
+<p><strong>Solution.</strong> Propagating from $x_P = +1$ gives $x_Q = +1$, $x_R = -1$, $x_S = -1$, and $x_T = +1$. Edge $TP$ is negative, but $x_T x_P = +1$, a contradiction. Since the ring is a single cycle with three negative edges, flipping any one sign makes the count even. One change is therefore sufficient, and necessary.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

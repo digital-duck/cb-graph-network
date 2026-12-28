@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K Distance Clique | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="k-distance-clique">K Distance Clique</h2>
+<p><strong>定义。</strong> 设 $G=(V,E)$ 是无向图，$d_G(u,v)$ 表示两顶点在 $G$ 中的最短路径长度，$k$ 为正整数。若顶点集 $S\subseteq V$ 满足以下两个条件，则称 $S$ 导出的子图为一个 <strong>k 距离团</strong>（社会网络分析中常称 k-clique）：</p>
+<li><strong>距离条件</strong>：对任意 $u,v\in S$，有 $d_G(u,v)\le k$。</li>
+<li><strong>极大性</strong>：任何 $S$ 之外的顶点加入后，都会破坏距离条件。</li>
+<p>当 $k=1$ 时，它就是通常的极大团。关键在于距离是在<strong>原图</strong> $G$ 中测量的，最短路径允许经过 $S$ 以外的顶点。</p>
+<p><strong>核心定理。</strong> 构造 $k$ 次幂图 $G^k$：顶点仍为 $V$，当 $1\le d_G(u,v)\le k$ 时连边。则 $S$ 是 $G$ 的 k 距离团，当且仅当 $S$ 是 $G^k$ 的极大团。</p>
+<p><strong>证明。</strong> 由 $G^k$ 的定义，$S$ 中任意两点在原图中距离不超过 $k$，等价于它们在 $G^k$ 中两两相邻，即 $S$ 是 $G^k$ 的团。两种“极大”都指不能再加入顶点而保持该性质，因此二者等价。$\blacksquare$</p>
+<p><strong>例题。</strong> 图有顶点 1 至 6，边为 12、13、23、24、35、46、56。求所有 2 距离团。</p>
+<p>逐点做广度优先搜索可知，只有顶点 1 与 6 的距离为 3，其余各对距离均不超过 2。因此 $G^2$ 是完全图删去边 16，它的极大团为：</p>
+$$S_1=\{1,2,3,4,5\},\qquad S_2=\{2,3,4,5,6\}$$
+<p><strong>解题应用。</strong> 假设顶点代表人，边代表直接联系。能否断定 $S_1$ 中的人只靠组内成员，就能在两步内互相传话？</p>
+<p>检查顶点 4 与 5：原图中有路径 4–6–5，长度为 2；但 6 不在 $S_1$ 中。在导出子图内，最短路径是 4–2–3–5，长度为 3。所以答案是<strong>不能</strong>：k 距离团的导出子图直径可能大于 $k$。如果题目要求“组内传递”，应改用 <strong>k 社团</strong>（k-club），即导出子图直径不超过 $k$ 的极大子图。</p>
+<p><strong>一般解法与复杂度。</strong> 设 $n=|V|$，$m=|E|$：</p>
+<li>从每个顶点做广度优先搜索，构造 $G^k$，时间为 $O(n(n+m))$。</li>
+<li>在 $G^k$ 上用 Bron–Kerbosch 算法枚举极大团。</li>
+<p>第二步通常是瓶颈：极大团的数量可随 $n$ 指数增长，最坏情况达到 $3^{n/3}$ 量级。因此处理大型网络时，应先考虑图的规模与稠密程度；增大 $k$ 往往使 $G^k$ 明显变密，团的范围扩大，群体的实际凝聚意义也随之减弱。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

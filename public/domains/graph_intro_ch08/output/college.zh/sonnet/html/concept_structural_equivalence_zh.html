@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Structural Equivalence | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="structural-equivalence">Structural Equivalence</h2>
+<p><strong>结构等价</strong>（structural equivalence）描述的是两个顶点在有向图中扮演完全相同的"连接角色"。设有向图 $G=(V,E)$，顶点 $v$ 的入邻居集与出邻居集分别为</p>
+$$
+N^-(v)=\{w\in V : (w,v)\in E\},\qquad N^+(v)=\{w\in V : (v,w)\in E\}
+$$
+<p>当且仅当 $N^-(u)=N^-(v)$ 且 $N^+(u)=N^+(v)$ 时，称 $u$ 与 $v$ 结构等价。</p>
+<p>由于定义建立在集合相等之上，结构等价具有自反性、对称性和传递性，因此它把 $V$ 划分为互不相交的<strong>等价类</strong>。在邻接矩阵中，等价顶点对应的行相同、列也相同。另外，在无自环的图中，两个不同的等价顶点之间不可能有边：若 $(u,v)\in E$，则 $v\in N^+(u)=N^+(v)$，即 $v$ 有自环，矛盾。</p>
+<h3 id="例题">例题</h3>
+<p>图的顶点为 $a,b,c,d,e$，边为 $a\to b,\ a\to c,\ e\to b,\ e\to c,\ b\to d,\ c\to d$。求所有等价类。</p>
+<p>| 顶点 | 入邻居 | 出邻居 | |---|---|---| | $a$ | $\varnothing$ | $\{b,c\}$ | | $b$ | $\{a,e\}$ | $\{d\}$ | | $c$ | $\{a,e\}$ | $\{d\}$ | | $d$ | $\{b,c\}$ | $\varnothing$ | | $e$ | $\varnothing$ | $\{b,c\}$ |</p>
+<p>两个集合都一致的顶点归为一类，得到 $\{a,e\}$、$\{b,c\}$、$\{d\}$。</p>
+<p>注意：仅仅入度、出度相同并不够，邻居必须是<strong>同一批</strong>顶点。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题一：如何高效找出所有等价类？</strong> 逐对比较需要检查 $O(n^2)$ 对顶点。更好的办法是把 $(N^-(v), N^+(v))$ 作为 $v$ 的"签名"，用哈希表将签名相同的顶点分为一组。按固定顶点顺序构造邻接表，可使签名有序；设 $n=|V|$、$m=|E|$，总期望时间为 $O(n+m)$。</p>
+<p><strong>问题二：利用等价类简化计算。</strong> 把每个类压缩成一个点，上图就变成链 $\{a,e\}\to\{b,c\}\to\{d\}$。要计算从源点（$a$ 或 $e$）到 $d$ 的路径数，只需将各类大小相乘：起点有 2 种选择，中间点有 2 种选择，共 $2\times 2=4$ 条。</p>
+<p><strong>自测：</strong> 若添加边 $d\to a$，等价类如何变化？此时 $N^-(a)=\{d\}$，而 $N^-(e)=\varnothing$，故 $a$ 与 $e$ 不再等价。$d$ 的出邻居变为 $\{a\}$，但 $b,c$ 的两个邻居集均未改变，仍然等价。可见增加一条边后，必须重新检查它两端顶点的签名。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

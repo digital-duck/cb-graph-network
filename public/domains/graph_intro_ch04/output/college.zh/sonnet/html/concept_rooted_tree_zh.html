@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rooted Tree | Graph Intro Ch04</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="rooted-tree-有根树">Rooted Tree（有根树）</h2>
+<p><strong>定义</strong></p>
+<p>树是连通且无环的无向图。若指定其中一个顶点 $r$ 为<strong>根</strong>，就得到一棵<strong>有根树</strong>。树中任意两点之间有唯一的简单路径，因此每个顶点到根的路径也是唯一的，层次关系由此确定：</p>
+<li><strong>父节点</strong>：非根顶点 $v$ 到根的路径上，紧邻 $v$ 的顶点；$v$ 是它的<strong>子节点</strong>。</li>
+<li><strong>叶节点</strong>：没有子节点的顶点；其余为<strong>内部节点</strong>。</li>
+<li><strong>深度</strong>：从根到该顶点的边数。树的<strong>高度</strong>是最大深度。</li>
+<li><strong>子树</strong>：某顶点及其全部后代构成的树。</li>
+<p><strong>定理</strong>：有 $n$ 个顶点的有根树恰有 $n-1$ 条边。 <strong>证明</strong>：除根以外的每个顶点都恰有一条连向父节点的边，且每条边恰好以这种方式被计数一次，故边数为 $n-1$。∎</p>
+<p><strong>例题</strong></p>
+<p>把表达式 $(3+5)\times(8-2)$ 表示为有根树：运算符作内部节点，操作数作叶节点。</p>
+<pre class="mermaid">graph TD
+    A["×（根）"] --> B["+"]
+    A --> C["−"]
+    B --> D["3"]
+    B --> E["5"]
+    C --> F["8"]
+    C --> G["2"]</pre>
+<p><em>图：表达式的有根树，箭头由父节点指向子节点。</em></p>
+<p>求值须<strong>自底向上</strong>（后序遍历）：先算子树，再算父节点。左子树得 $3+5=8$，右子树得 $8-2=6$，根得 $8\times 6=48$。此树有 $7$ 个顶点、$6$ 条边，高度为 $2$。注意减法不满足交换律，所以子节点必须区分左右，这种树称为<strong>有序</strong>有根树。</p>
+<p><strong>解题应用</strong></p>
+<p><strong>问题</strong>：一棵满二叉树（每个内部节点恰有两个子节点）表示一个只含二元运算的表达式。若有 $10$ 个运算符，有几个操作数？</p>
+<p><strong>分析</strong>：设内部节点数为 $i$，叶节点数为 $\ell$。从两个角度数边：</p>
+<li>按顶点数：边数为 $i+\ell-1$。</li>
+<li>按父节点：每个内部节点向下连两条边，边数为 $2i$。</li>
+<p>令两者相等：</p>
+$$
+i+\ell-1=2i \quad\Longrightarrow\quad \ell=i+1
+$$
+<p>因此 $10$ 个运算符对应 $11$ 个操作数。</p>
+<p><strong>递归技巧</strong>：有根树的子树仍是有根树，所以许多量可以递归计算。例如高度：</p>
+$$
+h(v)=\begin{cases}0, & v\text{ 是叶节点}\\ 1+\max\limits_{c} h(c), & \text{否则（}c\text{ 取遍 }v\text{ 的子节点）}\end{cases}
+$$
+<p>每个顶点只访问一次、每条边只检查一次，故时间复杂度为 $O(n)$。</p>
+<p><strong>练习</strong>：画出 $7-(4\div 2+1)$ 的表达式树，求其高度并自底向上求值。（答案：高度 $3$，值为 $4$。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch4: Trees (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

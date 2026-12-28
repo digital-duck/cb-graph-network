@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Degree Prestige | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="degree-prestige">Degree Prestige</h2>
+<p><strong>度声望</strong>（degree prestige）用一个顶点收到的链接数来衡量它的声望。其依据是：在有向图中，边 $u \to v$ 可以理解为 $u$ 对 $v$ 的一次“认可”，例如关注、引用或投票。</p>
+<p>设有向图有 $n$ 个顶点，邻接矩阵元素 $A_{ji}=1$ 表示存在边 $j \to i$，否则为 $0$。顶点 $i$ 的度声望就是它的<strong>入度</strong>，即邻接矩阵第 $i$ 列之和：</p>
+$$
+P_D(i) = d_{\text{in}}(i) = \sum_{j=1}^{n} A_{ji}
+$$
+<p>若图中没有自环和重边，入度最大为 $n-1$。因此，比较不同规模的网络时，常用归一化形式，其取值在 $0$ 到 $1$ 之间：</p>
+$$
+P'_D(i) = \frac{d_{\text{in}}(i)}{n-1}
+$$
+<p>注意，出度反映的是一个顶点主动发出多少链接，不计入声望。</p>
+<h3 id="例题">例题</h3>
+<p>五名学生 A 至 E 互相推荐学习伙伴，共有六条有向边：B→A、C→A、D→A、C→B、A→E、E→D。</p>
+<p>| 顶点 | 指向它的顶点 | 度声望 | 归一化值 | |---|---|---|---| | A | B、C、D | 3 | 0.75 | | B | C | 1 | 0.25 | | C | 无 | 0 | 0 | | D | E | 1 | 0.25 | | E | A | 1 | 0.25 |</p>
+<p>检验：各顶点入度之和为 $3+1+0+1+1=6$，恰好等于边数。A 的声望最高。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题一：跨网络比较。</strong> 甲在 11 人网络中入度为 4，乙在 41 人网络中入度为 10。谁的相对声望更高？</p>
+<p>甲为 $4/10=0.40$，乙为 $10/40=0.25$。虽然乙收到的链接更多，但甲获得认可的比例更高。</p>
+<p><strong>问题二：改变排名。</strong> 在例题中，至少要增加几条边，才能使 B 的声望严格超过 A？</p>
+<p>B 的入度需从 1 增至至少 4，所以至少增加 3 条边：A→B、D→B、E→B。这些边原先都不存在，且不改变 A 的入度。</p>
+<p><strong>问题三：识别局限。</strong> B 和 E 的度声望都是 1，但 B 的推荐来自无人推荐的 C，E 的推荐来自声望最高的 A。两者应当等价吗？</p>
+<p>度声望认为等价，因为它给每条入边相同的权重，且只看直接邻居。这也使它容易被批量注册的虚假账号“刷高”。如果认可者自身的重要性也应计入，就应考虑<strong>等级声望</strong>（rank prestige）或 PageRank 一类的递归指标。</p>
+<p><strong>计算提示：</strong> 用邻接表存储时，只需遍历每条边一次，并给终点的计数器加一。设边数为 $m$，计算全部顶点的度声望需要 $O(n+m)$ 时间；若用邻接矩阵逐列求和，则需要 $O(n^2)$ 时间。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

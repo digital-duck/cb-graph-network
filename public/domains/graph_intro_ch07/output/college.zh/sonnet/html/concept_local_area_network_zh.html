@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local Area Network | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="local-area-network">Local Area Network</h2>
+<p><strong>局域网</strong>（Local Area Network, LAN）是在房间、楼层或一栋建筑等小范围内（通常不超过几百米）互连计算机的网络。现代有线局域网多采用以太网：每台主机用一条链路接到<strong>交换机</strong>上。</p>
+<p>交换机根据帧中的 MAC 地址转发数据。它记录每个帧的<strong>源地址</strong>及其进入的端口，逐步建立转发表。若<strong>目的地址</strong>已在表中，就只从对应端口发出；若未知，则向除入口外的所有端口泛洪。</p>
+<p>分析局域网性能时，需要区分两种时延。设帧长为 $L$ 比特，链路速率为 $R$，链路长度为 $d$，信号传播速度为 $s$：</p>
+$$
+d_{\text{传输}}=\frac{L}{R},\qquad d_{\text{传播}}=\frac{d}{s}
+$$
+<p>传输时延是把整个帧“推”上链路所需的时间，传播时延是信号走完链路所需的时间。常见的<strong>存储转发</strong>交换机必须收完整个帧，才能开始转发。</p>
+<h3 id="例题">例题</h3>
+<p>主机甲经一台交换机向主机乙发送一个 1500 字节的帧。两段链路均长 100 米，速率为 1 Gbit/s，$s=2\times10^8$ 米/秒。忽略处理和排队时延，求总时延。</p>
+<p>每段链路上：</p>
+$$
+d_{\text{传输}}=\frac{1500\times 8}{10^9}\ \text{s}=12\ \mu\text{s},\qquad d_{\text{传播}}=\frac{100}{2\times10^8}\ \text{s}=0.5\ \mu\text{s}
+$$
+<p>帧要经过两段链路，故总时延为 $2\times(12+0.5)=25\ \mu\text{s}$。可见在局域网中，传播时延远小于传输时延。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题一：</strong> 在同样的网络中连续发送 1000 个这样的帧，需要多久？</p>
+<p>不能直接用 $1000\times25\ \mu\text{s}$，因为交换机转发前一帧时，主机甲已在发送下一帧，形成<strong>流水线</strong>。第一帧用时 $25\ \mu\text{s}$，此后每隔 $12\ \mu\text{s}$ 到达一帧：</p>
+$$
+T=25+999\times12=12013\ \mu\text{s}\approx12.0\ \text{ms}
+$$
+<p><strong>问题二：</strong> 5 台主机同时向同一台服务器持续发送数据，所有链路均为 1 Gbit/s。每台主机能达到多快？</p>
+<p>瓶颈是交换机到服务器的那条链路。若带宽均分，每台最多约 200 Mbit/s。交换机能隔离冲突，却不能消除拥塞：超出的帧会排队，缓冲区满时会被丢弃。</p>
+<p><strong>解题要点：</strong> 先画出路径，数清链路段数；单帧问题逐段累加时延，多帧问题考虑流水线，多主机问题寻找瓶颈链路。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

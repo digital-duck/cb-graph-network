@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planar Graph | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="planar-graph">Planar Graph</h2>
+<p><strong>定义。</strong> 若图 $G$ 能画在平面上，使任意两条边只在公共顶点处相交，则称 $G$ 为<strong>平面图</strong>（planar graph）。这样画出的具体图形称为<strong>平面嵌入</strong>（plane graph）。嵌入把平面分割成若干<strong>面</strong>，其中包括一个无界的外部面。注意：某种画法有交叉，并不说明该图不是平面图。</p>
+<p><strong>欧拉公式。</strong> 对连通平面图的任一平面嵌入，设顶点数为 $V$、边数为 $E$、面数为 $F$，则</p>
+$$
+V - E + F = 2
+$$
+<p><em>证明：</em> 对 $E$ 归纳。若图是树，则 $E=V-1$、$F=1$，公式成立。否则图中有圈，删去圈上一条边后图仍连通，该边两侧的两个面合并为一，故 $E$ 与 $F$ 各减 1，$V-E+F$ 不变。∎</p>
+<p><strong>推论。</strong> 设图是连通简单平面图且 $V\ge 3$。每个面的边界长度至少为 3，而每条边在所有面边界上共计出现两次，故 $3F\le 2E$。代入欧拉公式得</p>
+$$
+E \le 3V - 6
+$$
+<p>若图中还没有三角形，则 $4F\le 2E$，从而 $E\le 2V-4$。</p>
+<p><strong>例题。</strong> 某连通平面图有 8 个顶点，每个顶点的度均为 3，求面数。</p>
+<p>由握手定理，$2E = 8\times 3 = 24$，故 $E=12$。再由欧拉公式，$F = 2-8+12 = 6$。立方体的骨架图正是这样一个例子。</p>
+<p><strong>解题应用：判定非平面性。</strong></p>
+<li><strong>完全图 $K_5$：</strong> $V=5$，$E=10$，但 $3V-6=9<10$，故 $K_5$ 不是平面图。</li>
+<li><strong>完全二部图 $K_{3,3}$</strong>（三户人家各连水、电、气）：$V=6$，$E=9$。此时 $9\le 3\times 6-6=12$，第一个不等式无法下结论。但二部图没有奇圈，因而没有三角形，应改用 $E\le 2V-4=8$。由 $9>8$ 知它不是平面图，所以三条管线必然交叉。</li>
+<p>注意这些不等式只是<strong>必要条件</strong>：违反它可断定非平面，满足它却不能断定是平面图。完整的判据是<strong>库拉托夫斯基定理</strong>：图是平面图，当且仅当它不含 $K_5$ 或 $K_{3,3}$ 的细分（即在边上插入若干新顶点所得的图）作为子图。</p>
+<p><strong>解题步骤：</strong> 先尝试重画以消除交叉；若总是失败，检查边数不等式；若仍无结论，再寻找 $K_5$ 或 $K_{3,3}$ 的细分。</p>
+<p><strong>练习。</strong> 证明每个简单平面图都有度不超过 5 的顶点。（提示：只需考虑连通分支；若所有度都至少为 6，则 $2E\ge 6V$，与 $E\le 3V-6$ 矛盾；$V<3$ 时结论显然。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Server Architecture | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="client-server-architecture">Client Server Architecture</h2>
+<p><strong>客户端—服务器架构</strong>是一种应用组织方式：<strong>服务器</strong>承载核心应用逻辑与共享数据，被动等待请求；<strong>客户端</strong>主动发送请求并接收回复。客户端之间不直接通信，因此 $n$ 个客户端与一台服务器构成星形图 $K_{1,n}$：共有 $n+1$ 个顶点和 $n$ 条边。相比之下，让 $n+1$ 个节点两两直连需要 $\frac{n(n+1)}{2}$ 条连接。星形结构便于集中管理，但服务器也可能成为性能瓶颈和单点故障。</p>
+<h3 id="例题-抢借最后一本书">例题：抢借最后一本书</h3>
+<p>图书馆系统中某书只剩 1 本，甲、乙两个客户端几乎同时请求借阅。客户端只负责提出请求，能否借出必须由服务器判断：</p>
+<pre><code>import threading
+
+stock = 1
+lock = threading.Lock()
+
+def borrow():
+    global stock
+    with lock:  # 检查与扣减不可被打断
+        if stock &gt; 0:
+            stock -= 1
+            return "借阅成功"
+        return "已借完"</code></pre>
+<p>假设甲的请求先取得锁：甲收到“借阅成功”，库存变为 0；乙随后收到“已借完”。若不加锁，两个线程可能都先看到库存为 1，导致一本书借给两个人。可见，集中存放数据并不会自动解决并发问题。</p>
+<h3 id="解题应用-服务器能支撑多少客户端">解题应用：服务器能支撑多少客户端？</h3>
+<p><strong>问题：</strong> 每个客户端平均每秒发送 0.1 个请求，服务器每秒能处理 $\mu=1250$ 个。要求平均响应时间不超过 10 毫秒（不计网络延迟），最多支持多少客户端？</p>
+<p><strong>建模：</strong> 假设请求按泊松过程到达，服务时间服从指数分布，单服务器按先到先服务处理且队列容量不限（即 M/M/1 模型）。当到达率 $\lambda<\mu$ 时，平均响应时间（排队加处理）为</p>
+$$
+T=\frac{1}{\mu-\lambda}
+$$
+<p><strong>求解：</strong> 由 $T\le 0.01$ 秒得 $\mu-\lambda\ge 100$，即 $\lambda\le 1150$。又因 $\lambda=0.1n$，所以 $n\le 11500$。</p>
+<p><strong>分析：</strong> 当 $n=10000$ 时，$T=4$ 毫秒；当 $n=12000$ 时，$T=20$ 毫秒。客户端只增加 20%，响应时间却变为 5 倍，因为服务器利用率 $\lambda/\mu$ 已从 80% 升至 96%。</p>
+<p><strong>改进：</strong> 若用两台同样的服务器平均分担这 12000 个客户端，并假设每台仍符合上述模型，则</p>
+$$
+T=\frac{1}{1250-600}\approx 1.54\ \text{毫秒}
+$$
+<p>但实际设计还须考虑负载均衡器的开销与故障，以及两台服务器如何保持库存等共享数据一致。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

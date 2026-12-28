@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Closeness | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="closeness">Closeness</h2>
+<p><strong>定义。</strong> 接近中心性（closeness centrality）衡量一个顶点到其他所有顶点有多“近”。设 $G$ 是含 $n\ge 2$ 个顶点的连通无向图，$d(v,u)$ 是最短路径长度，记距离总和 $S(v)=\sum_{u\ne v}d(v,u)$，则</p>
+$$C(v)=\frac{n-1}{S(v)}$$
+<p>它是平均距离的倒数。在无权图中 $0<C(v)\le 1$，当且仅当 $v$ 与其余所有顶点直接相连时取 $1$。</p>
+<p>若图不连通，某些距离为无穷大，上式不再适用。常改用调和中心性（约定 $1/\infty=0$）：</p>
+$$H(v)=\frac{1}{n-1}\sum_{u\ne v}\frac{1}{d(v,u)}$$
+<p><strong>计算例题。</strong> 考虑路径图 A—B—C—D—E：</p>
+<p>| 顶点 | 到其他顶点的距离 | $S(v)$ | $C(v)$ | |---|---|---|---| | A（E 同理） | 1, 2, 3, 4 | 10 | 0.40 | | B（D 同理） | 1, 1, 2, 3 | 7 | 0.57 | | C | 2, 1, 1, 2 | 6 | 0.67 |</p>
+<p>中点 C 的接近中心性最高，适合设置应急站等需要快速到达各处的设施。</p>
+<p><strong>解题应用一：只许新增一条边，怎样最大提升 A 的中心性？</strong></p>
+<p>逐一比较候选边。连接 A–C 后，$S(A)=1+1+2+3=7$；连接 A–D 后，$S(A)=1+2+1+2=6$；连接 A–E 后，$S(A)=1+2+2+1=6$。因此应选 A–D 或 A–E，使 $C(A)$ 从 $0.40$ 升至约 $0.67$。可见，连向当前最中心的顶点 C 未必最优。</p>
+<p><strong>解题应用二：树上的快速递推。</strong> 设 $uv$ 是树的一条边，删去它后，$u$、$v$ 两侧分别有 $n_u$、$n_v$ 个顶点，则</p>
+$$S(v)=S(u)+n_u-n_v$$
+<p><strong>证明：</strong> 从 $u$ 移到 $v$ 时，到 $u$ 侧每个顶点的距离加 $1$，到 $v$ 侧每个顶点的距离减 $1$。$\qquad\blacksquare$</p>
+<p>例如 $S(C)=S(B)+2-3=6$。利用此式，两次遍历即可在 $O(n)$ 时间内求出树中所有顶点的接近中心性。</p>
+<p>对一般无权图，可从每个顶点各做一次广度优先搜索，总时间为 $O(n(n+m))$，其中 $m$ 为边数。若边带正权，则改用 Dijkstra 算法。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

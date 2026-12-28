@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Posa Algorithm | Graph Intro Ch03</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="posa-algorithm">Posa Algorithm</h2>
+<p><strong>定义。</strong> Pósa 算法（旋转–扩展法）是一种在图中寻找哈密顿圈（经过每个顶点恰好一次的圈）的启发式算法。它维护一条路径 $P=v_1v_2\cdots v_k$，反复执行三种操作：</p>
+<li><strong>扩展</strong>：若端点 $v_k$ 有不在 $P$ 上的邻居，就把它接到末尾。</li>
+<li><strong>旋转</strong>：若 $v_k$ 与某个 $v_i$（$i<k-1$）相邻，就加入边 $v_kv_i$、删去边 $v_iv_{i+1}$，得到新路径 $v_1\cdots v_i v_k v_{k-1}\cdots v_{i+1}$。顶点集不变，端点变为 $v_{i+1}$。</li>
+<li><strong>闭合</strong>：若 $v_k$ 与 $v_1$ 相邻，就得到一个圈。当 $k=n$（图的顶点数）时即为哈密顿圈；当 $k<n$ 且图连通时，可在某个连着圈外顶点的位置断开圈，得到更长的路径。</li>
+<p><strong>例题。</strong> 图的边为 12、23、34、45、25、36、16。</p>
+<li>扩展得到路径 1-2-3-4-5。端点 5 的邻居 2、4 都已在路径上，扩展受阻。</li>
+<li>利用边 52 旋转：删去边 23，得到 1-2-5-4-3。</li>
+<li>新端点 3 与 6 相邻，扩展为 1-2-5-4-3-6。</li>
+<li>6 与 1 相邻，闭合得哈密顿圈 1-2-5-4-3-6-1。</li>
+<p><strong>Pósa 引理。</strong> 设 $P$ 是最长路径，$S$ 是固定起点 $v_1$、经任意次旋转能得到的全部端点，$N(S)$ 是 $S$ 在 $S$ 之外的邻居集合，则 $|N(S)|\le 2|S|-1$。</p>
+<p><strong>证明思路。</strong> 由于 $P$ 最长，$S$ 的邻居都在 $P$ 上。若 $u\in N(S)$，则 $u$ 在原路径 $P$ 上必与 $S$ 中某点相邻：否则 $u$ 两侧的路径边从未被旋转删除，再做一次经过 $u$ 的旋转，就会使 $u$ 的某个原邻点成为端点，产生矛盾。$S$ 中每点在 $P$ 上至多有两个邻点，而 $v_k$ 只有一个，故结论成立。</p>
+<p><strong>解题应用。</strong> 设图中每个满足 $|X|\le t$ 的非空顶点集 $X$ 都有 $|N(X)|\ge 2|X|$（$t\ge 1$）。证明最长路径至少含 $3t$ 个顶点。</p>
+<p><strong>解：</strong> 由引理，$|N(S)|<2|S|$，所以必有 $|S|>t$。在 $S$ 中任取 $t$ 个点组成 $X$，则 $|N(X)|\ge 2t$。$X$ 及其邻居都在最长路径上，且两者不相交，因此路径至少有 $t+2t=3t$ 个顶点。</p>
+<p>这说明“扩张性”好的图中，旋转能产生大量端点，扩展或闭合的机会随之增多。</p>
+<p><strong>注意。</strong> 用数组存储路径时，一次旋转需要 $O(n)$ 时间。判定哈密顿圈是 NP 完全问题，因此算法应限制尝试次数；运行失败<strong>不能</strong>证明图中没有哈密顿圈。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch3: Network traversal (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eulers Formula | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="eulers-formula">Eulers Formula</h2>
+<p><strong>定义</strong></p>
+<p><strong>平面图</strong>是指已经画在平面上、且各边只在端点处相交的图。这些边把平面分成若干<strong>区域</strong>（面），其中包括外部的无界区域。</p>
+<p><strong>欧拉公式</strong>：若<strong>连通</strong>平面图有 $n$ 个顶点、$m$ 条边和 $r$ 个区域，则</p>
+$$n-m+r=2$$
+<p>连通这一条件不可省略。例如两个孤立顶点满足 $n-m+r=3$。</p>
+<p><strong>证明</strong>（对边数归纳）：</p>
+<li><strong>图中无圈</strong>：连通无圈图是树，有 $m=n-1$ 且 $r=1$，故 $n-m+r=2$。</li>
+<li><strong>图中有圈</strong>：删去圈上一条边，图仍连通。由若尔当曲线定理，该边两侧原本是不同区域，删边后二者合并。于是 $m$ 与 $r$ 各减 1，$n-m+r$ 不变。由归纳假设，结论成立。$\blacksquare$</li>
+<p><strong>例题</strong></p>
+<p>某连通平面图有 10 个顶点，每个顶点的度均为 3。它有几个区域？</p>
+<p>由握手定理，各顶点度数之和等于边数的两倍：$2m=10\times 3=30$，故 $m=15$。代入欧拉公式：</p>
+$$r=2-n+m=2-10+15=7$$
+<p>注意这 7 个区域包含外部区域。</p>
+<p><strong>解题应用：判定非平面性</strong></p>
+<p>设连通简单平面图满足 $n\ge 3$。每个区域的边界长度至少为 3，而每条边在所有边界中共计 2 次，所以 $3r\le 2m$。结合欧拉公式消去 $r$，得</p>
+$$m\le 3n-6$$
+<p><strong>问题 1</strong>：完全图 $K_5$ 是平面图吗？ 它有 $n=5$、$m=10$，但 $3n-6=9<10$，因此<strong>不是</strong>。</p>
+<p><strong>问题 2</strong>：完全二分图 $K_{3,3}$ 呢？ 它满足 $m=9\le 3\times 6-6=12$，但这只是必要条件，不能据此断定它是平面图。二分图没有三角形，若它是平面图，则每个区域边界长度至少为 4，即 $4r\le 2m$，从而 $m\le 2n-4=8$。而 $9>8$，故它<strong>不是</strong>平面图。</p>
+<p><strong>挑战题</strong>：一个凸多面体只由五边形和六边形组成，每个顶点处交会 3 条棱。五边形有几个？</p>
+<p><strong>解</strong>：凸多面体的棱图是连通平面图。设五边形有 $p$ 个，六边形有 $h$ 个，则</p>
+$$r=p+h,\quad 2m=5p+6h,\quad 3n=2m$$
+<p>将 $n=\frac{2m}{3}$ 代入欧拉公式，得 $6r-2m=12$。再代入前两式，即得 $p=12$。足球表面恰有 12 块五边形，正是这一结论的体现。</p>
+<p><strong>解题要点</strong>：先用欧拉公式联系 $n,m,r$，再从顶点度数或区域边界长度中寻找第二个关系，消去未知量。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

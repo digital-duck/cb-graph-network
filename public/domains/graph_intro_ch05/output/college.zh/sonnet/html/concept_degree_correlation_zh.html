@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Degree Correlation | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="degree-correlation">Degree Correlation</h2>
+<h3 id="定义">定义</h3>
+<p><strong>度相关系数</strong>（degree correlation，又称同配系数）是把皮尔逊相关系数应用于网络中每条边两端节点的度，用来判断度相近的节点是否倾向于相连。</p>
+<p>对无向图的 $M$ 条边，第 $i$ 条边两端的度记为 $j_i, k_i$。每条边按两个方向各计一次，使两端地位对称，由此得到纽曼（Newman）公式：</p>
+$$
+r=\frac{M^{-1}\sum_i j_ik_i-\left[M^{-1}\sum_i \frac{1}{2}(j_i+k_i)\right]^2}{M^{-1}\sum_i \frac{1}{2}(j_i^2+k_i^2)-\left[M^{-1}\sum_i \frac{1}{2}(j_i+k_i)\right]^2}
+$$
+<p>其中 $-1\le r\le 1$，分母是“边端点度”的方差。若所有节点度相同（正则图），分母为零，$r$ 无定义。</p>
+<li>$r>0$：<strong>同配</strong>，高度节点倾向于连接高度节点。</li>
+<li>$r<0$：<strong>异配</strong>，高度节点倾向于连接低度节点。</li>
+<li>$r\approx 0$：没有明显的线性度相关。</li>
+<h3 id="例题">例题</h3>
+<p>求路径图 A–B–C–D 的 $r$。</p>
+<p><strong>第一步</strong>：各节点度依次为 $1,2,2,1$，三条边的端点度对为 $(1,2),(2,2),(2,1)$，故 $M=3$。</p>
+<p><strong>第二步</strong>：计算三个平均量。</p>
+$$
+\frac{1}{M}\sum j_ik_i=\frac{2+4+2}{3}=\frac{8}{3}
+$$
+$$
+\frac{1}{M}\sum \frac{j_i+k_i}{2}=\frac{1.5+2+1.5}{3}=\frac{5}{3}
+$$
+$$
+\frac{1}{M}\sum \frac{j_i^2+k_i^2}{2}=\frac{2.5+4+2.5}{3}=3
+$$
+<p><strong>第三步</strong>：代入公式。</p>
+$$
+r=\frac{8/3-25/9}{3-25/9}=\frac{-1/9}{2/9}=-0.5
+$$
+<p>结果为负，说明该路径偏异配：两条边都把端点（度为 1）接到内部节点（度为 2）。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：证明任意星形图 $K_{1,n}$（$n\ge 2$）满足 $r=-1$，并解释其含义。</p>
+<p><strong>解</strong>：每条边的度对都是 $(n,1)$，因此</p>
+$$
+r=\frac{n-\left(\frac{n+1}{2}\right)^2}{\frac{n^2+1}{2}-\left(\frac{n+1}{2}\right)^2}=\frac{-(n-1)^2/4}{(n-1)^2/4}=-1
+$$
+<p>这是完全异配：知道一端的度，就能确定另一端的度。</p>
+<p><strong>解题策略</strong>：先列出所有边的度对，再求三个平均量，最后代入公式。注意求和对象是<strong>边</strong>而不是节点，度为 $k$ 的节点会被计入 $k$ 次。</p>
+<p><strong>应用判断</strong>：经验研究发现，许多社交网络呈同配，而互联网和蛋白质相互作用网络常呈异配。在传染病或故障传播问题中，同配网络的高度节点易聚成核心，使传播得以在核心内持续；此时只移除少数枢纽节点，瓦解网络的效果往往不如在异配网络中明显。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K Core | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="k-core">K Core</h2>
+<p><strong>定义。</strong> 设 $G=(V,E)$ 为无向简单图。$G$ 的 <strong>$k$ 核</strong>（$k$-core）是满足下述条件的极大子图 $H$：$H$ 中每个顶点在 $H$ 内部的度数都不小于 $k$，即</p>
+$$
+\delta(H)=\min_{v\in V(H)}\deg_H(v)\ge k
+$$
+<p>注意度数只在 $H$ 内部计算。“极大”指不能再扩充 $H$ 而仍保持该性质。$k$ 核可以不连通，也可能为空。</p>
+<p><strong>剥离算法。</strong> 反复删除当前度数小于 $k$ 的顶点及其关联边，直到无点可删，剩下的就是 $k$ 核。</p>
+<p><strong>定理。</strong> 剥离结果与删除顺序无关，且恰为唯一的 $k$ 核。</p>
+<p><strong>证明。</strong> 设 $S$ 是任一满足 $\delta(S)\ge k$ 的子图。假设剥离过程删到了 $S$ 中的顶点，考虑第一个被删的 $v$。此时 $S$ 的其他顶点都还在，故 $v$ 的当前度数至少为 $\deg_S(v)\ge k$，不应被删，矛盾。所以 $S$ 整个保留下来。而剩余图本身满足最小度条件，因此它包含所有这样的 $S$，即唯一的极大者。$\blacksquare$</p>
+<p><strong>例题。</strong> 图的边为 $AB, AC, AD, BC, BD, CD, DE, EF, EC, FG$。求 3 核。</p>
+<p>初始度数：$A{:}3,\ B{:}3,\ C{:}4,\ D{:}4,\ E{:}3,\ F{:}2,\ G{:}1$。</p>
+<li>删 $G$（度 1），$F$ 降为 1。</li>
+<li>删 $F$，$E$ 降为 2。</li>
+<li>删 $E$，$C$、$D$ 均降为 3。</li>
+<p>剩下 $A,B,C,D$，两两相连，每点度数为 3，即为 3 核。注意 $E$ 初始度数为 3，却因连锁反应被删：<strong>原图度数达标并不保证属于 $k$ 核</strong>。</p>
+<p><strong>核数与复杂度。</strong> 顶点的<strong>核数</strong>是使它仍属于 $k$ 核的最大 $k$。上例中 $A$ 至 $D$ 的核数为 3，$E$ 为 2（$A$ 至 $E$ 构成 2 核），$F$、$G$ 为 1。按当前度数将顶点分桶，每次取最小者删除，可在 $O(|V|+|E|)$ 时间内求出全部核数。</p>
+<p><strong>解题应用。</strong> 某社团规定：成员只有在社团内至少有 $3$ 位好友时才愿意留下。问最终稳定的最大成员集合是什么？</p>
+<p>建模时，以人为顶点、好友关系为边，所求即 3 核。若好友关系如上例，答案为 $\{A,B,C,D\}$。</p>
+<p>进一步问：若 $A$ 退出，会怎样？此时 $B$ 的度数降为 2，应删除；随后 $C$、$D$ 也不达标，3 核变为空集。可见一个关键成员离开可能引发整体瓦解。解此类题的要点是：每删一点就<strong>立即更新邻居度数</strong>，直到没有违规顶点为止。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Host | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="host">Host</h2>
+<p><strong>定义</strong>：Host（主机）是接入网络、作为通信端点发送和接收数据包的计算机或设备，例如笔记本电脑、手机、服务器和网络打印机。应用程序运行在主机上。交换机和路由器的主要职责是转发他人的数据包，通常不称为主机。</p>
+<p>主机通过网络接口接入网络。每个接口一般有一个链路层的 MAC 地址和一个或多个 IP 地址。因此严格地说，IP 地址标识的是接口，而不是整台主机。</p>
+<p>在 IPv4 中，子网掩码（前缀长度 $p$）把地址分为网络部分和主机部分。对于传统子网（$p \le 30$），全 0 和全 1 的主机部分分别保留为网络地址和广播地址，故可分配地址数为</p>
+$$
+N = 2^{32-p} - 2
+$$
+<p><strong>例题</strong>：某主机的地址为 <code>192.168.10.77/26</code>，求网络地址、广播地址和可用地址范围。</p>
+<li>$p=26$，主机位有 $32-26=6$ 位，每个子网含 $2^6=64$ 个地址。</li>
+<li>最后一段按 64 划分，起点为 0、64、128、192。77 落在 64 到 127 之间。</li>
+<li>网络地址为 <code>192.168.10.64</code>，广播地址为 <code>192.168.10.127</code>。</li>
+<li>可用范围为 <code>.65</code> 到 <code>.126</code>，共 $2^6-2=62$ 个地址。</li>
+<pre class="mermaid">flowchart LR
+    A["主机甲 .77"] --- S["交换机"]
+    B["主机乙 .100"] --- S
+    S --- R["路由器（默认网关）.65"]
+    R --- I["其他网络"]
+    I --- C["远程主机丙"]</pre>
+<p><em>同一子网内的主机经交换机直接通信；发往其他网络的数据包交给默认网关。</em></p>
+<p><strong>解题应用</strong>：上图中的主机甲要向 <code>192.168.10.130</code> 发送数据包，应直接交付还是发给网关？</p>
+<p>判断方法是将目的地址与子网掩码做按位与运算，再与本机的网络地址比较。<code>/26</code> 掩码的最后一段是 192，而</p>
+$$
+130 \wedge 192 = 128
+$$
+<p>所以目的网络是 <code>192.168.10.128</code>，不等于本机所在的 <code>192.168.10.64</code>。结论：主机甲应把数据包交给默认网关。此时帧的目的 MAC 地址是<strong>网关的</strong>，而 IP 包的目的地址仍是 <code>192.168.10.130</code>。（主机甲若不知道网关的 MAC 地址，会先用 ARP 查询。）</p>
+<p><strong>练习</strong>：若目的地址改为 <code>192.168.10.100</code>，结果如何？由于 $100 \wedge 192 = 64$，目的主机与主机甲在同一子网，主机甲应直接向它交付，帧的目的 MAC 地址即该主机的地址。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

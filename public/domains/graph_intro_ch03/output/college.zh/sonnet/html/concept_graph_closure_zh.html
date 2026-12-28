@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph Closure | Graph Intro Ch03</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="graph-closure">Graph Closure</h2>
+<h3 id="定义">定义</h3>
+<p>设 $G$ 是含 $n$ 个顶点的简单图。反复寻找满足下式的<strong>不相邻</strong>顶点对 $u,v$，并添加边 $uv$：</p>
+$$
+\deg(u)+\deg(v)\ge n
+$$
+<p>其中度数按<strong>当前的图</strong>计算。当不存在这样的顶点对时，所得的图称为 $G$ 的<strong>闭包</strong>，记作 $\mathrm{cl}(G)$。加边只会使度数增大，已经合格的顶点对不会失效，因此最终结果与加边顺序无关。</p>
+<h3 id="核心定理-bondy-chvátal">核心定理（Bondy–Chvátal）</h3>
+<p>当 $n\ge 3$ 时，$G$ 有哈密顿圈（经过每个顶点恰好一次的圈），当且仅当 $\mathrm{cl}(G)$ 有哈密顿圈。</p>
+<p><strong>证明</strong>：加边不会破坏已有的哈密顿圈，故必要性显然。对于充分性，只需证明每一步加边都可以“撤销”。设 $\deg(u)+\deg(v)\ge n$，且 $G+uv$ 有一个用到边 $uv$ 的哈密顿圈，则 $G$ 中有哈密顿路径 $u=v_1,v_2,\dots,v_n=v$。令</p>
+$$
+S=\{i: uv_{i+1}\in E(G)\},\quad T=\{i: v_iv\in E(G)\}
+$$
+<p>两者都是 $\{1,\dots,n-1\}$ 的子集，且 $|S|+|T|\ge n$，故必有 $i\in S\cap T$。于是</p>
+$$
+v_1\to v_{i+1}\to\cdots\to v_n\to v_i\to v_{i-1}\to\cdots\to v_1
+$$
+<p>就是 $G$ 中的哈密顿圈。$\blacksquare$</p>
+<h3 id="例题">例题</h3>
+<p>五个顶点 $a,b,c,d,e$，边为 $ab,ac,ad,bc,be,de$。判断它是否有哈密顿圈。</p>
+<p><strong>解</strong>：初始度数依次为 $3,3,2,2,2$，阈值 $n=5$。</p>
+<p>| 步骤 | 添加的边 | 当时的度数和 | |---|---|---| | 1 | $ae$ | $3+2=5$ | | 2 | $bd$ | $3+2=5$ | | 3 | $cd$ | $2+3=5$ | | 4 | $ce$ | $3+3=6$ |</p>
+<p>注意 $cd$ 起初的度数和只有 $4$，是前面的加边使它变得合格。最终 $\mathrm{cl}(G)=K_5$，完全图显然有哈密顿圈，所以 $G$ 也有。实际上，$a\to c\to b\to e\to d\to a$ 就是一个。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>解题步骤</strong>：列出度数，添加合格的边，更新度数，重复至无边可加。若得到 $K_n$（$n\ge3$），即可断定原图有哈密顿圈。</p>
+<p><strong>推出经典判据</strong>：若每对不相邻顶点的度数和都至少为 $n$（Ore 条件），则所有缺失的边都可直接添加，闭包为 $K_n$。特别地，当最小度 $\delta\ge n/2$ 时该条件成立，这就是 Dirac 定理。</p>
+<p><strong>常见陷阱</strong>：闭包不是完全图，<strong>不能</strong>说明原图没有哈密顿圈。例如五边形 $C_5$ 中任意两点的度数和为 $4<5$，故 $\mathrm{cl}(C_5)=C_5$，但它本身就是哈密顿圈。此时需改用其他方法分析闭包。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch3: Network traversal (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

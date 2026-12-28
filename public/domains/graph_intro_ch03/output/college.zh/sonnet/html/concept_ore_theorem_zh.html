@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ore Theorem | Graph Intro Ch03</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="ore-theorem">Ore Theorem</h2>
+<h3 id="定义">定义</h3>
+<p><strong>Ore 定理</strong>（奥尔定理）：设 $G$ 是有 $n\ge 3$ 个顶点的简单图。若每一对不相邻顶点 $u,v$ 都满足</p>
+$$\deg(u)+\deg(v)\ge n$$
+<p>则 $G$ 是哈密顿图，即存在经过每个顶点恰好一次的回路。Dirac 定理（每个顶点的度至少为 $n/2$）是它的特例。</p>
+<p><strong>关键引理</strong>（Bondy–Chvátal 闭包引理的基础）：若不相邻的 $u,v$ 满足上述不等式，则 $G$ 是哈密顿图当且仅当 $G+uv$ 是哈密顿图。</p>
+<p><strong>证明</strong>：必要性显然。充分性：设 $G+uv$ 的哈密顿回路用到了边 $uv$（否则已得证），删去它得到 $G$ 中的路径 $u=v_1,v_2,\dots,v_n=v$。令</p>
+$$S=\{i: v_1v_{i+1}\in E(G)\},\qquad T=\{i: v_iv_n\in E(G)\}$$
+<p>两者都是 $\{1,\dots,n-1\}$ 的子集，且 $|S|+|T|=\deg(u)+\deg(v)\ge n$，故必有 $i\in S\cap T$。于是 $v_1v_{i+1}\cdots v_nv_iv_{i-1}\cdots v_1$ 就是 $G$ 的哈密顿回路。$\qquad\blacksquare$</p>
+<p><strong>推出 Ore 定理</strong>：逐条补边直到得到完全图 $K_n$。度数只增不减，条件始终成立；$K_n$ 是哈密顿图，反复应用引理即知 $G$ 也是。</p>
+<h3 id="例题">例题</h3>
+<p>取顶点 $a,b,c,d,e$ 构成 $K_5$，再加顶点 $f$，只连接 $a,b$。$\deg(f)=2<3$，Dirac 定理不适用。但不相邻对只有 $f$ 与 $c,d,e$，度数和均为 $2+4=6=n$，故由 Ore 定理知该图是哈密顿图。</p>
+<pre class="mermaid">graph LR
+  f((f)) === a((a))
+  a === c((c))
+  c === d((d))
+  d === e((e))
+  e === b((b))
+  b === f
+  a --- b
+  a --- d
+  a --- e
+  b --- c
+  b --- d
+  c --- e</pre>
+<p><em>例题中的图：粗边构成一个哈密顿回路。</em></p>
+<h3 id="解题应用-圆桌排座">解题应用：圆桌排座</h3>
+<p><strong>问题</strong>：上图表示 6 人的相识关系。初始围坐顺序为 $f,c,a,d,b,e$，如何调整使邻座都相识？</p>
+<p><strong>方法</strong>：引理的证明本身就是算法。每次断开一对不相识的邻座，再按交叉点 $i$ 重新拼接。</p>
+<li>断开 $fc$，路径为 $f,e,b,d,a,c$。取 $i=2$，得 $f,b,d,a,c,e$。</li>
+<li>仅剩 $ef$ 不相识。路径为 $f,b,d,a,c,e$。取 $i=3$，得 $f,a,c,e,d,b$，全部邻座相识。</li>
+<p>每次至少消除一对坏邻座，最多修复 $n$ 次，每次耗时 $O(n)$，总时间为 $O(n^2)$。一般图的哈密顿回路判定是 NP 完全问题，而 Ore 条件保证了可以高效构造。</p>
+<p><strong>注意</strong>：该条件充分但不必要。例如 $C_6$ 是哈密顿图，却不满足 Ore 条件。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch3: Network traversal (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K Distance Clique | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="k-distance-clique">K Distance Clique</h2>
+<p><strong>Definition.</strong> Let $G=(V,E)$ be an undirected graph and let $d_G(u,v)$ be the length of a shortest path between $u$ and $v$ in $G$. For a positive integer $k$, a set $S \subseteq V$ is a <strong>k-distance clique</strong> if</p>
+$$d_G(u,v) \le k \quad \text{for all } u,v \in S$$
+<p>and no vertex can be added to $S$ without breaking this condition. The subgraph in question is the one induced by $S$. In social network analysis this is usually called a "k-clique," which should not be confused with a complete subgraph on $k$ vertices. When $k=1$, it is an ordinary maximal clique.</p>
+<p><strong>Key theorem.</strong> The <em>k-th power</em> $G^k$ has vertex set $V$, with distinct $u,v$ adjacent exactly when $d_G(u,v)\le k$. The k-distance cliques of $G$ are precisely the maximal cliques of $G^k$.</p>
+<p><em>Proof.</em> A set satisfies the distance condition in $G$ exactly when all its pairs are adjacent in $G^k$. The two families of sets are therefore identical, so their maximal members are identical too. $\blacksquare$</p>
+<p><strong>Worked example.</strong> Take vertices $1$ to $6$ with edges $12, 13, 23, 24, 35, 46, 56$, and let $k=2$.</p>
+<li>Check all pairs for their shortest distances. The only pair farther apart than $2$ is $(1,6)$, with $d_G(1,6)=3$.</li>
+<li>So $G^2$ is the complete graph on six vertices minus the edge $16$.</li>
+<li>The 2-distance cliques are therefore $\{1,2,3,4,5\}$ and $\{2,3,4,5,6\}$.</li>
+<p>Notice the subtlety in the first set: $d_G(4,5)=2$ uses the path $4\text{–}6\text{–}5$, even though $6$ is not a member. Inside the induced subgraph, the shortest route is $4\text{–}2\text{–}3\text{–}5$, of length $3$.</p>
+<p><strong>Problem-solving application.</strong> Suppose the graph shows which field radios can reach each other, and you need a team in which any message uses at most one relay.</p>
+<li>If outsiders may relay, $\{1,2,3,4,5\}$ works.</li>
+<li>If only team members may relay, it fails because radios $4$ and $5$ depend on $6$. You must require the <em>induced</em> subgraph to have diameter at most $2$. Such a set, if maximal, is called a <strong>2-club</strong>. Here, dropping radio $5$ gives a valid team $\{1,2,3,4\}$, though you must still check whether it can be enlarged.</li>
+<p><strong>Solution strategy.</strong> To list all k-distance cliques:</p>
+<li>Run breadth-first search from every vertex, costing $O(|V|(|V|+|E|))$.</li>
+<li>Build $G^k$.</li>
+<li>Enumerate its maximal cliques, for example with the Bron–Kerbosch algorithm.</li>
+<p>Step 3 dominates in the worst case, since a graph can have exponentially many maximal cliques (up to order $3^{|V|/3}$). Finding a <em>largest</em> k-distance clique is NP-hard in general.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

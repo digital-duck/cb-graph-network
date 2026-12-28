@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dirac Theorem | Graph Intro Ch03</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="dirac-theorem">Dirac Theorem</h2>
+<p><strong>定义。</strong> 经过图中每个顶点恰好一次的回路称为哈密顿回路，含有这种回路的图称为哈密顿图。<strong>狄拉克定理</strong>：设 $G$ 是有 $n\ge 3$ 个顶点的简单图，若每个顶点的度都满足 $\deg(v)\ge n/2$，则 $G$ 是哈密顿图。</p>
+<p><strong>证明。</strong> 假设存在反例。不断添边，直到再添任意一条边都会产生哈密顿回路；添边不会降低度数。由于完全图是哈密顿图，此时仍有不相邻的顶点 $u,v$。添上边 $uv$ 会产生哈密顿回路，所以原图中有哈密顿路径 $u=v_1,v_2,\dots,v_n=v$。令</p>
+$$
+S=\{i: uv_{i+1}\in E\},\qquad T=\{i: v_iv\in E\}
+$$
+<p>两者都是 $\{1,\dots,n-1\}$ 的子集，且 $|S|+|T|=\deg(u)+\deg(v)\ge n$，故必有公共下标 $i$。于是</p>
+$$
+v_1\to v_{i+1}\to v_{i+2}\to\cdots\to v_n\to v_i\to v_{i-1}\to\cdots\to v_1
+$$
+<p>是哈密顿回路，矛盾。$\blacksquare$</p>
+<p><strong>例题。</strong> 完全二部图 $K_{3,3}$ 有 6 个顶点，每个顶点的度为 $3=6/2$，故必有哈密顿回路。记两部分为 $\{a,b,c\}$ 与 $\{x,y,z\}$，则 $a\,x\,b\,y\,c\,z\,a$ 即为一条。</p>
+<p>注意两点：</p>
+<li><strong>界不能放宽</strong>：$K_{3,4}$ 有 7 个顶点，最小度为 $3<3.5$。二部图的回路必须在两部分间交替，而两部分大小不等，故它不是哈密顿图。</li>
+<li><strong>条件并非必要</strong>：五边形 $C_5$ 每个顶点的度仅为 2，却是哈密顿图。</li>
+<p><strong>解题应用。</strong> 12 人围坐圆桌，每人最多与 5 人不和。能否使相邻者都和睦？</p>
+<p><strong>建模</strong>：以人为顶点，和睦关系为边。每个顶点的度至少为 $11-5=6=12/2$，由定理知一定可以。</p>
+<p><strong>构造</strong>：上述证明还给出了算法。</p>
+<li>任意排座。</li>
+<li>若相邻的 $u,v$ 不和，从 $u$ 起沿远离 $v$ 的方向绕桌一圈，记为 $v_1,\dots,v_n$（$v_n=v$）。</li>
+<li>找出下标 $i$，使 $u$ 与 $v_{i+1}$ 和睦、$v$ 与 $v_i$ 和睦。计数论证保证它存在。</li>
+<li>将 $v_{i+1},\dots,v_n$ 这一段整体倒序。</li>
+<p>每次调整至少消除一对不和的邻座，且不会产生新的，因此最多调整 12 次。一般情形下，每次查找与倒序耗时 $O(n)$，总时间为 $O(n^2)$。判定一般图是否为哈密顿图是 NP 完全问题，但在狄拉克条件下，回路可以高效地构造出来。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch3: Network traversal (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

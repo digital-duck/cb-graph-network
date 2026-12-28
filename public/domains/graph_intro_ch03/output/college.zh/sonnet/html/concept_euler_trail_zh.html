@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Euler Trail | Graph Intro Ch03</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="euler-trail">Euler Trail</h2>
+<p><strong>定义。</strong> 设 $G$ 是连通图（允许重边）。从顶点 $u$ 到顶点 $v$（$u\neq v$）、经过每条边<strong>恰好一次</strong>的迹，称为 Euler 迹。迹不允许重复走边，但可以重复经过顶点。</p>
+<p><strong>定理。</strong> 连通图 $G$ 存在从 $u$ 到 $v$ 的 Euler 迹，当且仅当 $u$ 和 $v$ 是 $G$ 中仅有的两个奇度顶点。</p>
+<p><strong>证明。</strong> <em>必要性：</em> 沿迹行走时，每次“途经”一个顶点都会一进一出，用掉两条边。起点 $u$ 多出一次“出”，终点 $v$ 多出一次“进”。由于所有边恰好用一次，只有 $u,v$ 的度为奇数。</p>
+<p><em>充分性：</em> 添加一条新边 $e=uv$，此时所有顶点的度均为偶数。由 Euler 回路定理（连通且各顶点度均为偶数的图存在 Euler 回路），新图有 Euler 回路。从回路中删去 $e$，剩下的部分就是从 $u$ 到 $v$ 的 Euler 迹。$\qquad\blacksquare$</p>
+<h3 id="例题">例题</h3>
+<p>“房子图”由正方形 $ABCD$ 和屋顶顶点 $E$ 组成，边为 $AB, BC, CD, DA, CE, DE$。能否一笔画成？</p>
+<p><strong>第一步：计算度数。</strong></p>
+$$\deg A=\deg B=\deg E=2,\qquad \deg C=\deg D=3$$
+<p><strong>第二步：应用定理。</strong> 图连通，且恰有两个奇度顶点 $C,D$，所以存在 Euler 迹，并且必须从其中一个出发、在另一个结束。</p>
+<p><strong>第三步：构造路线。</strong></p>
+$$C\to B\to A\to D\to E\to C\to D$$
+<p>六条边各走一次。注意：若从 $A$ 出发，无论怎样选择路线都不可能成功。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> Königsberg 七桥图的四个顶点度数为 $5,3,3,3$。至少需要几笔才能画完所有边？</p>
+<p><strong>分析：</strong> 奇度顶点有 4 个，故不存在 Euler 迹。一般地，若连通图有 $2k$ 个奇度顶点（$k\ge 1$），则最少需要 $k$ 条迹覆盖所有边：</p>
+<li><strong>下界：</strong> 一条开迹只能让两个顶点的度数奇偶性为奇，闭迹则一个也没有。因此至少需要 $k$ 条迹。</li>
+<li><strong>可达性：</strong> 留下两个奇度顶点，将其余奇度顶点两两配对，添加 $k-1$ 条辅助边。新图有 Euler 迹，删去辅助边后恰好断成 $k$ 段。</li>
+<p>这里 $k=2$，所以<strong>至少需要两笔</strong>。若允许新建一座桥，连接任意两块陆地，奇度顶点就减为 2 个，便可一次走遍所有桥，但起点和终点不同。</p>
+<p><strong>解题套路：</strong> 先检查连通性，再数奇度顶点。有 0 个时存在 Euler 回路；有 2 个时存在 Euler 迹；有 $2k>2$ 个时需要 $k$ 笔。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch3: Network traversal (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

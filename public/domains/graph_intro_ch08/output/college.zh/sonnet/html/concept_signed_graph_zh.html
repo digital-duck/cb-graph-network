@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signed Graph | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="signed-graph-符号图">Signed Graph（符号图）</h2>
+<p><strong>定义</strong>　符号图 $\Sigma=(G,\sigma)$ 由一个简单图 $G=(V,E)$ 和符号函数 $\sigma: E\to\{+1,-1\}$ 组成。在社交网络中，$+1$ 表示喜欢，$-1$ 表示讨厌。一个环的符号等于环上各边符号的乘积。如果所有环都为正，就称该图是<strong>平衡的</strong>。</p>
+<p><strong>定理（Harary 平衡定理）</strong>　符号图是平衡的，当且仅当顶点可分成两组（其中一组可以为空），使得组内的边全为正，组间的边全为负。</p>
+<p><strong>证明</strong>　（充分性）给两组顶点分别标记 $s(v)=+1$ 和 $s(v)=-1$，则每条边满足 $\sigma(uv)=s(u)s(v)$。沿任一环相乘，每个 $s(v)$ 恰好出现两次，乘积为 $+1$。</p>
+<p>（必要性）在每个连通分量中取一棵生成树，令根的标记为 $+1$，其他顶点的标记等于树上根到该点路径的符号乘积。于是树边都满足 $\sigma(uv)=s(u)s(v)$。每条非树边与树路径构成一个环，该环为正，所以非树边也满足此式。按 $s$ 的取值分组即得结论。$\blacksquare$</p>
+<p><strong>例题</strong>　四个人的关系为：$AB$ 为正，$CD$ 为正，$BC$、$DA$、$AC$ 为负。该网络是否平衡？</p>
+<p>从 $A$ 出发，令 $s(A)=+1$。由各边依次推出 $s(B)=+1$，$s(C)=-1$，$s(D)=-1$。再检查尚未用到的边：</p>
+$$\sigma(CD)=s(C)s(D)=+1,\qquad \sigma(DA)=s(D)s(A)=-1$$
+<p>两式都与已知符号一致，因此网络平衡，两个阵营是 $\{A,B\}$ 和 $\{C,D\}$。</p>
+<p><strong>解题应用</strong></p>
+<p>判定平衡性不必枚举所有环（环的数量可能呈指数增长）。用广度优先搜索传递标记 $s(v)=s(u)\,\sigma(uv)$，一旦发现矛盾即为不平衡。时间复杂度为 $O(|V|+|E|)$。</p>
+<p><strong>问题 1</strong>：若 $B$ 与 $D$ 新建立关系，什么符号能保持平衡？ 由 $s(B)s(D)=-1$ 可知，两人应互相讨厌。</p>
+<p><strong>问题 2</strong>：若原网络中的 $AC$ 变为正，最少改变几条边的符号才能恢复平衡？ 此时三角形 $ABC$ 的符号为 $(+1)(-1)(+1)=-1$，网络不平衡，所以至少要改一条边。把 $AC$ 改回负号即可，故答案是 $1$。</p>
+<p>一般情形下，这个最少改号数称为<strong>挫折指数</strong>（frustration index），它刻画网络离平衡有多远。与平衡性判定不同，计算挫折指数是 NP 困难问题。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

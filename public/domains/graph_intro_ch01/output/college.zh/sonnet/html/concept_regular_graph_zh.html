@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regular Graph | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="regular-graph-正则图">Regular Graph（正则图）</h2>
+<p><strong>定义</strong> 设 $G=(V,E)$ 为有限简单无向图。若每个顶点 $v\in V$ 的度数都满足 $\deg(v)=k$，则称 $G$ 为 <strong>$k$-正则图</strong>。3-正则图又称<strong>立方图</strong>。例如，长度至少为 3 的圈 $C_n$ 是 2-正则图，完全图 $K_n$ 是 $(n-1)$-正则图。</p>
+<p><strong>基本定理</strong> 设 $n=|V|$。$k$-正则图的边数满足</p>
+$$
+|E|=\frac{nk}{2}
+$$
+<p><strong>证明</strong> 由握手引理，所有顶点的度数之和等于边数的两倍，因为每条边恰好贡献两个度数。于是 $\sum_{v\in V}\deg(v)=nk=2|E|$。$\blacksquare$</p>
+<p><strong>推论</strong> $nk$ 必为偶数，因此奇数正则图的顶点数一定是偶数。反过来，当 $0\le k\le n-1$ 且 $nk$ 为偶数时，$n$ 个顶点的 $k$-正则简单图一定存在。</p>
+<p><strong>例题</strong> 是否存在 7 个顶点的立方图？8 个顶点呢？</p>
+<li>$n=7$：$nk=21$ 是奇数，故不存在。</li>
+<li>$n=8$：$|E|=\frac{8\times 3}{2}=12$。立方体的顶点与棱构成的图正好有 8 个顶点、12 条边，且每个顶点连 3 条棱，故存在。</li>
+<p><strong>构造方法</strong> 将 $n$ 个顶点均匀排在圆周上。若 $k$ 为偶数，每个顶点与两侧各最近的 $k/2$ 个顶点相连。若 $k$ 为奇数（此时 $n$ 为偶数），先与两侧各 $(k-1)/2$ 个顶点相连，再与正对面的顶点相连。</p>
+<p><strong>解题应用</strong> 某实验室有 10 台服务器，要求每台恰好直连 4 台，且任意一台故障后其余仍能连通。需要多少条线缆？如何布线？</p>
+<li><strong>计数</strong>：$|E|=\frac{10\times 4}{2}=20$，需要 20 条线缆。</li>
+<li><strong>构造</strong>：将服务器编号为 0 至 9，令编号 $i$ 连接 $(i\pm1)\bmod 10$ 和 $(i\pm2)\bmod 10$。</li>
+<li><strong>验证容错</strong>：删去任一顶点后，沿外圈相邻边仍能走遍其余 9 个顶点（形成一条路径），故网络保持连通。</li>
+<p>注意，正则性本身<strong>不保证</strong>连通：两个互不相连的 $K_5$ 同样是 10 个顶点的 4-正则图，却无法满足通信要求。解题时应分别检查度数条件与连通条件。</p>
+<p><strong>练习</strong> 一个 4-正则图有 18 条边，它有几个顶点？由 $18=\frac{4n}{2}$ 得 $n=9$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

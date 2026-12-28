@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graphic Sequence Havel Hakimi | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="graphic-sequence-havel-hakimi">Graphic Sequence Havel Hakimi</h2>
+<p><strong>定义</strong>　若非负整数序列恰好是某个简单图（无自环、无重边）各顶点的度数，则称它是<strong>可图的</strong>。度数之和为偶数是必要条件，但并不充分。</p>
+<p><strong>Havel–Hakimi 定理</strong>　设 $n\ge 2$，$d_1\ge d_2\ge\cdots\ge d_n\ge 0$ 且 $d_1\le n-1$。原序列可图，当且仅当下列序列可图：</p>
+$$(d_2-1,\;\ldots,\;d_{d_1+1}-1,\;d_{d_1+2},\;\ldots,\;d_n)$$
+<p>即删去最大度 $d_1$，再将其后的 $d_1$ 项各减 $1$。</p>
+<p><strong>证明</strong>　充分性：在新序列的实现图中添加顶点 $v_1$，连向那些被减 $1$ 的顶点即可。</p>
+<p>必要性：在原序列的所有实现图中，取 $v_1$ 与 $v_2,\ldots,v_{d_1+1}$ 相邻数最多的一个。若其中某个 $v_i$ 不与 $v_1$ 相邻，则 $v_1$ 必与这批顶点之外的某个 $v_j$ 相邻。由于 $d_i\ge d_j$，而 $v_1$ 只是 $v_j$ 的邻居，故存在另一顶点 $w\ne v_j$，它与 $v_i$ 相邻但不与 $v_j$ 相邻。删去边 $v_1v_j$、$v_iw$，添上边 $v_1v_i$、$v_jw$，所有度数不变，相邻数却增加了，矛盾。因此可让 $v_1$ 恰好连向这批顶点，删去 $v_1$ 即得新序列。$\blacksquare$</p>
+<h3 id="例题">例题</h3>
+<p>判定 $(4,3,3,2,2,2)$ 并构图。反复“删首项、减后项、<strong>重新排序</strong>”：</p>
+$$(4,3,3,2,2,2)\to(2,2,2,1,1)\to(1,1,1,1)\to(1,1,0)\to(0,0)$$
+<p>全零序列可图，故原序列可图。</p>
+<p>构图时记录每一步连了谁。设顶点 $A$ 至 $F$ 依次对应原序列各项：</p>
+<li>$A$ 连 $B,C,D,E$；</li>
+<li>$B$ 连 $C,F$；</li>
+<li>$C$ 连 $D$；</li>
+<li>$E$ 连 $F$。</li>
+<p>共 $8$ 条边，等于度数和 $16$ 的一半。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：六人聚会，能否使各人握手次数为 $5,5,4,2,1,1$（任两人至多握一次）？</p>
+<p>度数和为 $18$（偶数），最大值为 $5=n-1$，表面上可行。但约简得</p>
+$$(5,5,4,2,1,1)\to(4,3,1,0,0)\to(2,0,-1,-1)$$
+<p>出现负数，所以<strong>不可能</strong>。直观原因是：两个度为 $5$ 的人都与所有人握手，其余每人至少握 $2$ 次，与两个“$1$”矛盾。</p>
+<p><strong>解题要点</strong></p>
+<li>先查度数和的奇偶性与 $d_1\le n-1$，可快速排除一些情形。</li>
+<li>每轮必须重新排序，且被删顶点自身不参与减 $1$。</li>
+<li>出现负数或剩余项不足即判否；得到全零即判是。</li>
+<li>算法至多进行 $n$ 轮，若每轮用比较排序，总时间为 $O(n^2\log n)$。</li>
+<li>定理只保证<strong>存在</strong>一个实现图；同一序列可能对应多个不同构的图。</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

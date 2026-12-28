@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mac Address | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="mac-address">Mac Address</h2>
+<h3 id="定义">定义</h3>
+<p>MAC 地址（媒体访问控制地址）是分配给网络接口（网卡）的 48 位链路层标识符，通常写成 6 组两位十六进制数。交换机依靠它在局域网内转发数据帧。地址空间大小为：</p>
+$$
+2^{48} \approx 2.81 \times 10^{14}
+$$
+<p>在传统的全球管理地址中，前 24 位常是 IEEE 分配给厂商的组织唯一标识符（OUI），其余位由厂商编号（IEEE 也分配更长的前缀）。</p>
+<p>第一个字节有两个特殊标志位（从最低位起数）：</p>
+<li><strong>最低位</strong>：0 表示单播，1 表示组播（全 1 地址是广播）。</li>
+<li><strong>次低位</strong>：0 表示全球管理，1 表示本地管理。</li>
+<p>“全球唯一、固定不变”只是设计目标。操作系统可以改写 MAC 地址，许多手机连接无线网络时还会使用随机地址。</p>
+<h3 id="例题">例题</h3>
+<p><strong>分析地址 <code>3C:5A:B4:1E:9F:02</code>。</strong></p>
+<li>首字节为 $\text{3C}_{16} = 00111100_2$。</li>
+<li>最低位为 0，所以是单播；次低位为 0，所以是全球管理地址。</li>
+<li>若厂商持有的是 24 位前缀，则 OUI 为 <code>3C:5A:B4</code>，该前缀下可编号 $2^{24} = 16{,}777{,}216$ 个接口。</li>
+<p>再看 <code>DA:11:22:33:44:55</code>：$\text{DA}_{16} = 11011010_2$，次低位为 1，说明它是本地管理地址，不能据此推断厂商。</p>
+<h3 id="解题应用-追踪交换机">解题应用：追踪交换机</h3>
+<p>交换机遵循两条规则：</p>
+<li><strong>学习</strong>：记录帧的<strong>源地址</strong>与进入端口。</li>
+<li><strong>转发</strong>：查找<strong>目的地址</strong>。查到则只发往对应端口（若就是进入端口则丢弃）；未知单播或广播帧则泛洪到同一局域网内除进入端口外的所有端口。</li>
+<p><strong>问题</strong>：交换机有 4 个端口，地址表为空。主机 A、B、C 分别接在端口 1、2、3。依次发生 A→B、B→A、C→A，每一帧从哪里发出？</p>
+<p>| 步骤 | 新学到的条目 | 发出端口 | |---|---|---| | A→B | A 在端口 1 | 2、3、4（B 未知，泛洪） | | B→A | B 在端口 2 | 1 | | C→A | C 在端口 3 | 1 |</p>
+<p><strong>延伸思考</strong>：若 A 改插到端口 4，但尚未发送任何帧，且链路断开时旧条目未被清除，发给 A 的帧仍会送往端口 1。A 一旦发出帧，交换机就把条目更新为端口 4。</p>
+<p><strong>易错点</strong>：数据包经过路由器时，链路层帧头会被重新封装。在以太网中，你的电脑访问远程网站时，目的 MAC 地址是<strong>默认网关</strong>的地址，而不是远程服务器的地址；目的 IP 地址才指向服务器。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

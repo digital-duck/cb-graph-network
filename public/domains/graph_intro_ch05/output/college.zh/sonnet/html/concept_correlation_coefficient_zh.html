@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Correlation Coefficient | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="correlation-coefficient">Correlation Coefficient</h2>
+<p><strong>相关系数</strong>（这里指皮尔逊相关系数）衡量两个变量之间<strong>线性关联</strong>的方向与强度。对 $n$ 组数据 $(x_i, y_i)$，记 $\bar{x}, \bar{y}$ 为均值，定义为</p>
+$$
+r=\frac{\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}{\sqrt{\sum_{i=1}^{n}(x_i-\bar{x})^2}\,\sqrt{\sum_{i=1}^{n}(y_i-\bar{y})^2}}
+$$
+<p>其中两个变量都不能是常数。$r>0$ 表示正相关，$r<0$ 表示负相关，$|r|$ 越接近 $1$，数据点越贴近一条直线。</p>
+<p><strong>定理：</strong> $-1\le r\le 1$。</p>
+<p><strong>证明：</strong> 令 $u_i$ 为 $x_i-\bar{x}$ 除以第一个根号，$v_i$ 为 $y_i-\bar{y}$ 除以第二个根号，则 $\sum u_i^2=\sum v_i^2=1$，且 $r=\sum u_iv_i$。于是</p>
+$$
+0\le\sum(u_i\mp v_i)^2=2\mp 2r
+$$
+<p>故 $|r|\le 1$。等号成立当且仅当 $v_i=\pm u_i$，即所有点共线。</p>
+<h3 id="例题">例题</h3>
+<p>五名学生的学习时间 $x$（小时）为 $1,2,3,4,5$，测验得分 $y$ 为 $2,4,5,4,5$。求 $r$。</p>
+<p><strong>解：</strong> $\bar{x}=3$，$\bar{y}=4$。$x$ 的偏差为 $-2,-1,0,1,2$，$y$ 的偏差为 $-2,0,1,0,1$。因此偏差乘积之和为 $6$，两个偏差平方和分别为 $10$ 和 $6$：</p>
+$$
+r=\frac{6}{\sqrt{10\times 6}}\approx 0.775
+$$
+<p>两者呈较强的正相关。$r^2=0.6$ 表示在最小二乘直线拟合中，得分的变异有 $60\%$ 可由学习时间的线性关系解释。但这<strong>不能证明</strong>学习时间导致了分数提高，因为可能存在基础水平等混杂因素。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题一：换单位会改变 $r$ 吗？</strong> 设 $x'=ax+b$，$y'=cy+d$（$a,c\neq 0$）。平移量 $b,d$ 在求偏差时抵消，缩放后可得</p>
+$$
+r'=\frac{ac}{|ac|}\,r
+$$
+<p>所以把摄氏度换成华氏度（$a=1.8$），$r$ 不变；若只将一个变量乘以负数，$r$ 变号。</p>
+<p><strong>问题二：$r=0$ 是否意味着无关？</strong> 取 $x=-2,-1,0,1,2$，$y=x^2$。此时 $\bar{y}=2$，偏差乘积之和为 $-4+1+0-1+4=0$，故 $r=0$。然而 $y$ 完全由 $x$ 决定！$r$ 只能检测线性趋势。</p>
+<p><strong>解题策略：</strong> 先画散点图，检查是否有弯曲形态或异常值；再计算 $r$；最后结合情境解释，切勿直接推断因果。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>
