@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weak Ties | Graph Intro Ch06</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="weak-ties">Weak Ties</h2>
+<p><strong>Definition.</strong> In a small-world network, a <strong>weak tie</strong> is a long-range link joining two nodes whose neighborhoods are otherwise distant. The term comes from sociologist Mark Granovetter (1973), who observed that acquaintances often deliver new information, such as job leads, that close friends cannot. "Weak" originally described the strength of the relationship. In the Watts–Strogatz model, where links carry no strength, we identify these ties by their structural role as <strong>shortcuts</strong>.</p>
+<p>The model starts with a ring of $N$ nodes, each linked to its $k$ nearest neighbors ($k/2$ on each side). Each link is then rewired to a random node with probability $p$, giving on average $pNk/2$ rewired links.</p>
+<p><strong>Worked example.</strong> Let $N=1000$ and $k=10$. One step along the ring covers at most 5 positions, so travelling from node 0 to node 500 takes 100 steps. A single tie between them reduces this to 1. It also helps their neighbors: node 5 now reaches node 505 in 3 steps ($5 \to 0 \to 500 \to 505$).</p>
+<p>With $p=0.01$, about 50 of the 5,000 links are rewired. The clustering coefficient $C$ measures how often a node's neighbors are linked to each other. For the ring lattice,</p>
+$$
+C(0)=\frac{3(k-2)}{4(k-1)}=\frac{2}{3}
+$$
+<p>After rewiring, a standard approximation is</p>
+$$
+C(p)\approx C(0)(1-p)^3 \approx 0.647
+$$
+<p>Local clustering barely changes, while average path length falls sharply from about 50. This combination of <strong>high clustering and short paths</strong> defines the small-world effect.</p>
+<p><strong>Problem-solving application.</strong> How can you detect a weak tie without seeing the whole network? Measure the <strong>neighborhood overlap</strong> of a link between nodes $i$ and $j$:</p>
+$$
+O_{ij}=\frac{\text{number of neighbors shared by } i \text{ and } j}{\text{number of nodes adjacent to } i \text{ or } j \text{, excluding } i \text{ and } j}
+$$
+<p>In the original lattice, adjacent nodes 0 and 1 share 8 neighbors out of 10, so $O_{01}=0.8$. A shortcut from node 0 to node 500 has no shared neighbors, so $O=0$.</p>
+<p>This suggests a strategy for slowing an epidemic: restrict low-overlap contacts first. Cutting a high-overlap link leaves many two-step detours, but cutting a shortcut can force transmission back onto a much longer route. The effect depends on how many shortcuts remain, since other weak ties may provide alternative paths.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch6: Random networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

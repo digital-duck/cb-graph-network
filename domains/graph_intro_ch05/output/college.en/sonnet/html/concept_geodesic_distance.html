@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geodesic Distance | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-graph-network/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="geodesic-distance">Geodesic Distance</h2>
+<p><strong>Definition.</strong> In a graph $G = (V, E)$, the <em>geodesic distance</em> $d(u,v)$ between vertices $u$ and $v$ is the number of edges in a shortest path joining them. A shortest path is called a <em>geodesic</em>. By convention, $d(u,u) = 0$, and $d(u,v) = \infty$ if no path exists. In a weighted graph, length means the sum of edge weights instead of the edge count.</p>
+<p>In a connected, undirected graph with non-negative symmetric edge weights that are strictly positive, $d$ is a <strong>metric</strong>: it is zero only when $u = v$, it is symmetric, and it obeys the triangle inequality</p>
+$$d(u,w) \le d(u,v) + d(v,w).$$
+<p>The inequality holds because walking a geodesic from $u$ to $v$ and then one from $v$ to $w$ gives one route from $u$ to $w$, and the shortest route cannot be longer.</p>
+<p><strong>Computing it.</strong> For unweighted graphs, use <em>breadth-first search</em> (BFS). Start at $u$, label it $0$, then label all unvisited neighbors $1$, their unvisited neighbors $2$, and so on. Each label is the exact distance from $u$. BFS runs in $O(|V| + |E|)$ time. For non-negative weights, use Dijkstra's algorithm.</p>
+<p><strong>Worked example.</strong> Find $d(A,F)$ in this graph.</p>
+<pre class="mermaid">graph LR
+    A --- B
+    A --- C
+    B --- D
+    C --- D
+    C --- E
+    D --- F
+    E --- F</pre>
+<p><em>An unweighted, undirected graph with several routes from A to F.</em></p>
+<p>Run BFS from $A$:</p>
+<p>| Distance | Vertices reached | |---|---| | 0 | A | | 1 | B, C | | 2 | D, E | | 3 | F |</p>
+<p>So $d(A,F) = 3$. The geodesic is not unique: $A\!-\!B\!-\!D\!-\!F$, $A\!-\!C\!-\!D\!-\!F$, and $A\!-\!C\!-\!E\!-\!F$ all have length $3$.</p>
+<p><strong>Problem-solving application.</strong> A network engineer wants to place one server among these six routers so that the farthest router is as close as possible. Define the <em>eccentricity</em> of a vertex as</p>
+$$\varepsilon(v) = \max_{x \in V} d(v,x).$$
+<p>The best locations are the vertices with minimum eccentricity, called the graph's <em>center</em>. Running BFS from every vertex gives:</p>
+<p>| Vertex | A | B | C | D | E | F | |---|---|---|---|---|---|---| | $\varepsilon$ | 3 | 3 | 2 | 2 | 3 | 3 |</p>
+<p>Place the server at $C$ or $D$: every router is within $2$ hops. The minimum eccentricity, $2$, is the graph's <em>radius</em>, and the maximum, $3$, is its <em>diameter</em>.</p>
+<p><strong>Try it.</strong> Add the edge $B\!-\!E$. Which distances from $B$ change, and does the center grow?</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

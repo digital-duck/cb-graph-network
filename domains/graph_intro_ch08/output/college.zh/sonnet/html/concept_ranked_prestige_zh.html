@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ranked Prestige | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="ranked-prestige">Ranked Prestige</h2>
+<p><strong>定义。</strong> Ranked prestige（等级声望）的核心思想是：被重要人物提名，比被无名之辈提名更有分量。设权重矩阵 $W$ 的元素 $w_{ij}\ge 0$ 表示顶点 $i$ 对顶点 $j$ 的提名强度，则 $j$ 的声望 $p_j$ 正比于提名者声望的加权和：</p>
+$$p_j=\frac{1}{\lambda}\sum_i w_{ij}\,p_i \quad\Longleftrightarrow\quad W^{\mathsf T}\mathbf p=\lambda\mathbf p$$
+<p>因此 $\mathbf p$ 是 $W^{\mathsf T}$ 的特征向量。注意转置：声望沿提名方向<strong>流入</strong>被提名者。</p>
+<p><strong>为何有唯一合理解？</strong> Perron–Frobenius 定理指出：若图是强连通的（任意两点可沿有向边互达），则非负矩阵 $W$ 的谱半径 $\rho$ 是一个单特征值，对应的特征向量可取为全正，且其他特征值都没有非负特征向量。所以应取 $\lambda=\rho$，并常归一化为 $\sum_i p_i=1$。</p>
+<p><strong>例题。</strong> 三人提名关系（权重均为 1）：A→B、A→C、B→C、C→A。逐点列方程：</p>
+$$\lambda p_A=p_C,\qquad \lambda p_B=p_A,\qquad \lambda p_C=p_A+p_B$$
+<p>令 $p_A=1$，得 $p_C=\lambda$，$p_B=1/\lambda$。代入第三式得 $\lambda^3=\lambda+1$，解得 $\lambda\approx 1.325$。归一化后：</p>
+$$(p_A,\,p_B,\,p_C)\approx(0.325,\ 0.245,\ 0.430)$$
+<p>A 和 B 都只获得一次提名，但 A 的声望更高，因为提名 A 的是声望最高的 C。单纯数入度看不出这一差别。</p>
+<p><strong>解题应用。</strong></p>
+<p><em>大型网络怎么算？</em> 用幂迭代：从全正向量出发，反复计算 $\mathbf p\leftarrow W^{\mathsf T}\mathbf p$ 并归一化，直到数值稳定。强连通且非周期时保证收敛。若图有周期性而导致振荡，可改用 $W^{\mathsf T}+I$ 迭代，特征向量不变。</p>
+<p><em>图不强连通怎么办？</em> 考虑链 A→B→C。A 无人提名，故 $p_A=0$，零值逐级传递，最终 $\lambda=0$，只有 C 非零，排名失去区分度。补救办法是给每人一份基础声望（Katz 中心性）：</p>
+$$\mathbf p=\alpha W^{\mathsf T}\mathbf p+\beta\mathbf 1,\qquad 0<\alpha<1/\rho$$
+<p>（$\rho=0$ 时任意 $\alpha>0$ 均可。）取 $\alpha=0.5$、$\beta=1$，依次得 $p_A=1$，$p_B=1.5$，$p_C=1.75$，排名恢复合理。PageRank 沿用类似思路，并额外按出度分摊每个提名者的权重。</p>
+<p><strong>解题检查清单：</strong> 确认矩阵方向，检查连通性，选择模型，最后归一化并对照图解释结果。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

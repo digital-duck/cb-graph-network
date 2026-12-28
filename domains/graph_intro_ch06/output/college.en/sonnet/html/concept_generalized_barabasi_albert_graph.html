@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generalized Barabasi Albert Graph | Graph Intro Ch06</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="generalized-barabasi-albert-graph">Generalized Barabasi Albert Graph</h2>
+<p><strong>Definition.</strong> The Barabási–Albert (BA) model grows a network by preferential attachment, but it always yields a degree distribution $P(k)\sim k^{-\gamma}$ with $\gamma=3$. Many real networks have other exponents, partly because links also form between nodes that already exist. The generalized model captures this. At each time step:</p>
+<li>A new node arrives with $m$ edges, each attaching to an existing node $i$ with probability proportional to its degree $k_i$.</li>
+<li>Then $n$ extra edges are added among existing nodes, each joining $i$ and $j$ with probability proportional to $k_i k_j$.</li>
+<p><strong>Why the exponent changes.</strong> We use a mean-field approximation: treat degree as continuous, take $t$ large, and neglect self-loops and repeated edges. Each step adds $m+n$ edges, so the total degree is about $2(m+n)t$. Node $i$ gains degree from new arrivals and from either end of an internal edge:</p>
+$$
+\frac{dk_i}{dt}=(m+2n)\frac{k_i}{2(m+n)t}=\beta\frac{k_i}{t},\qquad \beta=\frac{m+2n}{2(m+n)}
+$$
+<p>With $k_i(t_i)=m$ at arrival time $t_i$, the solution is $k_i(t)=m\,(t/t_i)^{\beta}$. Power-law growth of this form gives $\gamma=1+1/\beta$, so</p>
+$$
+\gamma = 2+\frac{m}{m+2n}
+$$
+<p>Setting $n=0$ recovers $\gamma=3$. As $n/m$ grows, $\gamma$ approaches $2$, and hubs become more dominant.</p>
+<p><strong>Worked example.</strong> Let $m=2$ and $n=3$. Then $\beta=0.8$ and $\gamma=2.25$. A node arriving at $t_i=100$ has, at $t=10{,}000$, an expected degree of</p>
+$$
+k_i = 2\,(100)^{0.8}\approx 80
+$$
+<p>In the pure BA model with $m=2$, $\beta=0.5$, so the same node would have degree of only $20$. Internal edges strongly reward nodes that are already well connected.</p>
+<p><strong>Problem-solving application.</strong> Suppose you want a synthetic test network with $\gamma=2.5$ and average degree $12$. Which $m$ and $n$ should you use?</p>
+<p>The average degree is $\langle k\rangle = 2(m+n)$, so $m+n=6$. The exponent condition is</p>
+$$
+\frac{m}{m+2n}=0.5 \quad\Longrightarrow\quad m=2n
+$$
+<p>Solving both gives $m=4$ and $n=2$.</p>
+<p>The strategy is to use the ratio $n/m$ to set the exponent, then the sum $m+n$ to set the density. Because $m$ and $n$ here are whole numbers per step, some targets can only be approximated. This version also cannot produce $\gamma>3$. For that you need a different mechanism, such as choosing the endpoints of internal edges uniformly at random.</p>
+<p><strong>Try it.</strong> Find $m$ and $n$ for $\gamma = 2.2$ with $\langle k\rangle = 12$. (Check: $m=2$, $n=4$.)</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch6: Random networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

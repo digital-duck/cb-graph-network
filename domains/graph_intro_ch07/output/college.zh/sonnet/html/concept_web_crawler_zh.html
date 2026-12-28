@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Crawler | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="web-crawler">Web Crawler</h2>
+<p><strong>网络爬虫</strong>（Web crawler）是一种自动抓取网页的程序。它从一组<strong>种子页面</strong>出发，下载网页、提取超链接，再沿链接访问新页面，从而逐步发现 Web 图的结构。</p>
+<p>Web 图是一个有向图 $G=(V,E)$：$V$ 是网页集合，若页面 $u$ 含有指向页面 $v$ 的链接，则 $(u,v)\in E$。爬虫本质上是在一个<strong>事先未知</strong>的图上做遍历，需要维护两个数据结构：</p>
+<li><strong>待抓取队列</strong>（frontier）：已发现、尚未抓取的网址。</li>
+<li><strong>已发现集合</strong>：防止同一网址重复入队，避免在环路中无限循环。</li>
+<p>若队列按先进先出处理，遍历就是广度优先搜索（BFS）。当哈希表操作的期望时间为 $O(1)$ 时，遍历的期望时间为 $O(|V|+|E|)$，这里的 $V$ 和 $E$ 仅指从种子可达的部分。该估计不含网络传输和网页解析的开销。</p>
+<h3 id="例题">例题</h3>
+<p>种子为 A，链接关系为：A→B、C；B→C、D；C→A；D→E；E 没有出链。</p>
+<p>| 步骤 | 抓取页面 | 新入队 | 处理后的队列 | |---|---|---|---| | 1 | A（深度 0） | B、C | B, C | | 2 | B（深度 1） | D | C, D | | 3 | C（深度 1） | 无 | D | | 4 | D（深度 2） | E | E | | 5 | E（深度 3） | 无 | 空 |</p>
+<p>第 3 步中，C 指向的 A 已被发现，因此不再入队。若限定最大抓取深度为 2，则 E 虽会被发现，但不会被下载。</p>
+<h3 id="解题应用-增加线程一定更快吗">解题应用：增加线程一定更快吗？</h3>
+<p>实际爬虫应遵守网站的 robots.txt 规则，并限制对同一主机的访问频率。</p>
+<p><strong>问题</strong>：需抓取 20 万个页面，其中某一主机占 5 万页。同一主机相邻两次请求至少间隔 2 秒。爬虫有 40 个线程，每次抓取耗时 0.5 秒。总时间至少是多少？</p>
+<p><strong>分析</strong>：分别计算两个瓶颈。</p>
+<p>全局吞吐量最多为 $40/0.5=80$ 页/秒，因此</p>
+$$T_{\text{全局}}\ge\frac{200000}{80}=2500\ \text{秒}$$
+<p>大主机的首末两次请求之间有 49999 个间隔，因此</p>
+$$T_{\text{主机}}\ge 49999\times 2+0.5=99998.5\ \text{秒}\approx 27.8\ \text{小时}$$
+<p>总时间必须同时满足两个下界，所以至少约为 27.8 小时。瓶颈是<strong>访问间隔</strong>而非线程数，把线程增加到 400 个也无法突破这一下界。合理的设计是为每个主机单独建立队列，让空闲线程去抓取其他主机。</p>
+<p><strong>思考题</strong>：<code>http://example.com/a</code> 与 <code>http://EXAMPLE.com:80/a#top</code> 指向同一资源。如果直接按字符串判重，会发生什么？应在加入已发现集合之前做哪些网址规范化？</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

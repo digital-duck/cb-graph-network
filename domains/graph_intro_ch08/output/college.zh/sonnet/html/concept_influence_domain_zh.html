@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Influence Domain | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-graph-network/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="influence-domain">Influence Domain</h2>
+<h3 id="定义">定义</h3>
+<p>在有向图 $G=(V,E)$ 中，顶点 $v$ 的<strong>影响域</strong>是所有能沿有向路径到达 $v$ 的顶点集合：</p>
+$$D(v)=\{u\in V : u \rightsquigarrow v\}$$
+<p>其中 $u \rightsquigarrow v$ 表示存在从 $u$ 到 $v$ 的有向路径。本节允许长度为 0 的路径，因此 $v\in D(v)$。直观地说，$D(v)$ 是“所有可能影响到 $v$ 的顶点”。有些文献用相近术语指“$v$ 能到达的顶点”，解题前应先确认方向。</p>
+<p><strong>传递性质</strong>：若 $u\in D(v)$，则 $D(u)\subseteq D(v)$。证明：任取 $w\in D(u)$，将路径 $w\rightsquigarrow u$ 与 $u\rightsquigarrow v$ 首尾相接，得到从 $w$ 到 $v$ 的通路，其中必含一条从 $w$ 到 $v$ 的路径。</p>
+<p><strong>计算方法</strong>：把所有边反向得到 $G^{T}$，再从 $v$ 出发做广度优先搜索（BFS）或深度优先搜索。因为 $G$ 中的路径 $u\rightsquigarrow v$ 与 $G^{T}$ 中的路径 $v\rightsquigarrow u$ 一一对应，所以访问到的顶点恰为 $D(v)$。使用邻接表时，时间复杂度为 $O(|V|+|E|)$。</p>
+<h3 id="例题">例题</h3>
+<p>设图的边为 $A\to B$，$B\to C$，$C\to A$，$D\to C$，$C\to E$，$G\to E$，$E\to F$。求 $D(C)$。</p>
+<p>从 $C$ 开始逆着箭头搜索：</p>
+<li>初始集合为 $\{C\}$。</li>
+<li>指向 $C$ 的顶点是 $B$、$D$，加入集合。</li>
+<li>指向 $B$ 的顶点是 $A$，加入集合；$D$ 没有入边。</li>
+<li>指向 $A$ 的顶点是 $C$，已访问过，搜索结束。</li>
+<p>因此 $D(C)=\{A,B,C,D\}$。</p>
+<pre class="mermaid">graph LR
+    A((A)) --> B((B))
+    B --> C((C))
+    C --> A
+    D((D)) --> C
+    C --> E((E))
+    G((G)) --> E
+    E --> F((F))
+    classDef domain fill:#ffe08a,stroke:#b7791f,color:#000
+    class A,B,C,D domain</pre>
+<p><em>图中着色顶点构成 $C$ 的影响域。</em></p>
+<h3 id="解题应用-故障溯源">解题应用：故障溯源</h3>
+<p><strong>问题</strong>：上图表示模块间的故障传播。假设只有一个故障源，且故障必定沿箭头传给所有下游模块。现发现 $C$、$F$ 异常而 $D$ 正常，故障源可能是谁？</p>
+<p><strong>分析</strong>：故障源必须能到达每个异常顶点，所以候选集合是影响域的交集。由于</p>
+$$D(F)=\{A,B,C,D,E,F,G\}$$
+<p>故 $D(C)\cap D(F)=\{A,B,C,D\}$。又因 $D$ 正常，它不可能是故障源（$D$ 没有上游模块，无需排除其他顶点）。答案为 $\{A,B,C\}$。</p>
+<p><strong>进一步思考</strong>：$A$、$B$、$C$ 互相可达，属于同一个强连通分量。在上述假设下，其中任何一个出故障，观察到的结果都完全相同。因此仅靠检查各模块是否异常无法进一步定位，还需要故障发生时间等额外信息。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

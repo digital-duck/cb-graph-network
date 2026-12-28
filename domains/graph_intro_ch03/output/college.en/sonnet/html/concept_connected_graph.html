@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connected Graph | Graph Intro Ch03</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-graph-network/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="connected-graph">Connected Graph</h2>
+<p><strong>Definition.</strong> An undirected graph $G = (V, E)$ with at least one vertex is <strong>connected</strong> if for every pair of vertices $u, v \in V$ there is a path from $u$ to $v$. A <strong>connected component</strong> is a maximal connected subgraph, meaning no further vertex can be added while keeping it connected. A graph is connected exactly when it has one component.</p>
+<p><strong>Testing connectivity.</strong> You need not check every pair. Pick any start vertex $s$, run breadth-first search (BFS) or depth-first search, and see whether every vertex gets visited.</p>
+<p><strong>Theorem.</strong> $G$ is connected if and only if a traversal from $s$ reaches all of $V$.</p>
+<p><strong>Proof.</strong> If $G$ is connected, there is a path from $s$ to any vertex $v$. Suppose some vertex on it were unvisited, and let $y$ be the first such vertex, with $x$ just before it. The traversal visited $x$, so it examined the edge to $y$ and would have reached $y$, a contradiction. Conversely, if the traversal reaches everything, then any $u$ and $v$ are joined by going from $u$ back to $s$ and then on to $v$. Repeated vertices can be cut out to leave a path. $\blacksquare$</p>
+<p>With adjacency lists, this test takes $O(|V| + |E|)$ time.</p>
+<p><strong>Worked example.</strong> Let $V = \{A, B, C, D, E, F\}$ with edges $AB, AC, BD, CD, EF$.</p>
+<pre class="mermaid">graph LR
+  A --- B
+  A --- C
+  B --- D
+  C --- D
+  E --- F</pre>
+<p><em>A graph with two connected components.</em></p>
+<p>BFS from $A$ visits $A$, then $B$ and $C$, then $D$. Vertices $E$ and $F$ are never reached, so the graph is <strong>not</strong> connected. Its components are $\{A,B,C,D\}$ and $\{E,F\}$. Adding the single edge $DE$ would connect it.</p>
+<p><strong>Problem-solving application.</strong> <em>A company has 50 offices and 30 direct cable links. What is the minimum number of new links needed so every office can communicate with every other?</em></p>
+<p>Start with 50 isolated vertices, which form 50 components. Each edge reduces the component count by at most 1, so 30 links leave at least $50 - 30 = 20$ components. Joining $k$ components requires $k - 1$ edges. The answer therefore depends on the existing layout: at least $19$ new links are needed, with exactly $19$ when no existing link is redundant (none closes a cycle).</p>
+<p>The same reasoning shows that a connected graph on $n$ vertices has at least $n - 1$ edges. Those with exactly $n - 1$ are <strong>trees</strong>.</p>
+<p><strong>Why the precondition matters.</strong> A single traversal explores only the component containing its start. Theorems promising that it visits every vertex, or builds a spanning tree, require connectivity. For a disconnected graph, restart the traversal from each unvisited vertex, producing a spanning forest.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch3: Network traversal (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

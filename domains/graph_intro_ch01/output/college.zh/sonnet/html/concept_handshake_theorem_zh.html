@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Handshake Theorem | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="handshake-theorem">Handshake Theorem</h2>
+<p><strong>定义。</strong> 在无向图 $G=(V,E)$ 中，顶点 $v$ 的<strong>度</strong> $\deg(v)$ 是与它关联的边的端点数（自环计为 2）。<strong>握手定理</strong>指出：</p>
+$$
+\sum_{v\in V}\deg(v)=2|E|
+$$
+<p>其名称来自一个场景：聚会上每握一次手涉及两只手，所以所有人的握手次数之和等于握手总次数的两倍。</p>
+<p><strong>证明（双重计数）。</strong> 我们用两种方法数“边的端点”。按边数：每条边恰有两个端点，共 $2|E|$ 个。按顶点数：顶点 $v$ 处有 $\deg(v)$ 个端点，共 $\sum_{v\in V}\deg(v)$ 个。两种方法数的是同一批对象，故二者相等。$\blacksquare$</p>
+<p><strong>推论。</strong> 奇度顶点的个数必为偶数。设 $V_{\text{奇}}$ 和 $V_{\text{偶}}$ 分别为奇度、偶度顶点集，则</p>
+$$
+\sum_{v\in V_{\text{奇}}}\deg(v)=2|E|-\sum_{v\in V_{\text{偶}}}\deg(v)
+$$
+<p>右边是偶数减偶数，仍为偶数。左边是若干个奇数之和，它为偶数当且仅当项数为偶数。$\blacksquare$</p>
+<p><strong>例题。</strong> 某图有 5 个顶点，度分别为 $3,3,2,2,2$。它有几条边？</p>
+<p>度之和为 $12$，故 $|E|=12/2=6$。奇度顶点有 2 个，与推论一致。</p>
+<p><strong>解题应用</strong></p>
+<p><strong>问题 1：判断不可能性。</strong> 能否让 9 台计算机中的每一台都恰好与另外 3 台直接相连？</p>
+<p>把计算机看作顶点、连线看作边，度之和应为 $9\times 3=27$。它是奇数，不可能等于 $2|E|$，所以<strong>无法实现</strong>。无需尝试任何接线方案。</p>
+<p><strong>问题 2：反求顶点数。</strong> 某图有 21 条边，其中 3 个顶点的度为 4，其余顶点的度均为 3。求顶点总数 $n$。</p>
+<p>由握手定理列方程：</p>
+$$
+3\times 4+3(n-3)=2\times 21
+$$
+<p>解得 $n=13$。检验：度为 3 的顶点有 10 个，奇度顶点数确为偶数。</p>
+<p><strong>注意陷阱。</strong> 度之和为偶数只是必要条件，对简单图（无自环、无重边）并不充分。例如度序列 $3,3,1,1$ 的和为 8，但两个 3 度顶点必须各自连向其余所有顶点，这使另外两个顶点的度至少为 2，产生矛盾。</p>
+<p><strong>解题策略：</strong> 遇到“每个对象与若干个对象相关联”的问题，先建图，再检查度之和的奇偶性，最后用 $2|E|$ 列方程。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Url | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="url">URL</h2>
+<p>A <strong>URL</strong> (Uniform Resource Locator) is a text address that identifies a resource, such as a web page or image, and tells a program how to retrieve it. In a hyperlink, the visible text is what you click, and the URL is where the click takes you.</p>
+<p>For example, consider this address:</p>
+<p><code>https://www.example.edu/courses/physics/lab.html</code></p>
+<p>It gives the method of retrieval (<code>https</code>), the server to contact (<code>www.example.edu</code>), and the location of the resource on that server (<code>/courses/physics/lab.html</code>).</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Suppose you type that address into a browser. The browser reads it from left to right:</p>
+<li>It sees <code>https</code>, so it knows to communicate securely.</li>
+<li>It contacts the server named <code>www.example.edu</code>.</li>
+<li>It asks that server for <code>/courses/physics/lab.html</code>.</li>
+<p>The path reads like a series of folders: <code>courses</code> contains <code>physics</code>, which contains <code>lab.html</code>. The server sends back the matching page, and the browser displays it.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem.</strong> The page above contains three links. Where does each lead?</p>
+<p>A link does not have to spell out a full URL. A partial address, called a <strong>relative URL</strong>, is completed using the current page's URL:</p>
+<li><code>data.csv</code> starts in the current folder, giving <code>https://www.example.edu/courses/physics/data.csv</code></li>
+<li><code>../math/notes.html</code> goes up one folder first, giving <code>https://www.example.edu/courses/math/notes.html</code></li>
+<li><code>/index.html</code> starts at the top level of the server, giving <code>https://www.example.edu/index.html</code></li>
+<p>You can check your reasoning with Python's standard library:</p>
+<pre><code>from urllib.parse import urljoin
+
+base = "https://www.example.edu/courses/physics/lab.html"
+for link in ["data.csv", "../math/notes.html", "/index.html"]:
+    print(urljoin(base, link))</code></pre>
+<p><strong>Debugging scenario.</strong> A site moves <code>lab.html</code> into a new subfolder called <code>week3</code>, but leaves <code>data.csv</code> where it was. The link <code>data.csv</code> now resolves to <code>https://www.example.edu/courses/physics/week3/data.csv</code>. No file exists there, so the server returns a "404 Not Found" error.</p>
+<p>To fix it, change the link to <code>../data.csv</code>, which goes up from <code>week3</code> to <code>physics</code>. In general, when a link breaks, resolve it by hand and compare the result with the file's actual location.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

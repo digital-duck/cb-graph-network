@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph Embedding | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="graph-embedding">Graph Embedding</h2>
+<p><strong>Definition.</strong> A <em>graph embedding</em> of $G = (V, E)$ in the plane assigns each vertex $v$ a point $p_v \in \mathbb{R}^2$ and draws each edge as a curve joining its endpoints. In graph drawing, edges may cross. In topological graph theory, "embedding" is stricter: no crossings are allowed. A graph with such a crossing-free embedding is <strong>planar</strong>.</p>
+<p>The same graph can be drawn in many ways:</p>
+<li><strong>Circular:</strong> vertex $k$ of $n$ (with $k = 0, \dots, n-1$) is placed at $\left(\cos\frac{2\pi k}{n}, \sin\frac{2\pi k}{n}\right)$.</li>
+<li><strong>Ranked (layered):</strong> vertices are placed in levels, such as by distance from a root. This suits hierarchies and task dependencies.</li>
+<li><strong>Spring:</strong> edges act as springs, and vertices settle into a low-energy position.</li>
+<p><strong>Worked example.</strong> Take the complete graph $K_4$, with vertices $A, B, C, D$ and all six edges.</p>
+<p><em>Circular:</em> place $A, B, C, D$ in order around a circle. The diagonals $AC$ and $BD$ cross at the center.</p>
+<p><em>Spring:</em> pin $A = (0,0)$, $B = (6,0)$, $C = (3,6)$ and let $D = (x,y)$ move. With ideal springs of zero natural length and equal stiffness, the energy involving $D$ is</p>
+$$
+U(D) = \frac{k}{2}\sum_{v \in \{A,B,C\}} \lVert D - p_v \rVert^2
+$$
+<p>Setting $\nabla U = 0$ puts $D$ at the average of its neighbors:</p>
+$$
+D = \left(\frac{0+6+3}{3}, \frac{0+0+6}{3}\right) = (3, 2)
+$$
+<p>$D$ lies inside triangle $ABC$, so no edges cross. Thus $K_4$ is planar, even though its circular drawing has a crossing.</p>
+<p>This method is called a <em>barycentric embedding</em>. Tutte's theorem guarantees that it produces a crossing-free drawing for any 3-connected planar graph whose outer face is pinned to a convex polygon.</p>
+<p><strong>Problem-solving application.</strong> <em>Can five circuit terminals, each wired directly to every other, be laid out on one layer without crossing wires?</em></p>
+<p>Trying drawings one by one cannot settle this, since there are infinitely many. Use Euler's formula for a connected crossing-free drawing with $V$ vertices, $E$ edges, and $F$ faces (including the outer one):</p>
+$$
+V - E + F = 2
+$$
+<p>In a simple graph with $V \ge 3$, each face has at least three boundary edges, and each edge borders at most two faces. So $3F \le 2E$, which gives</p>
+$$
+E \le 3V - 6
+$$
+<p>For $K_5$, $V = 5$ and $E = 10$, but $3(5) - 6 = 9$. The layout is impossible: you need a second layer or a jumper.</p>
+<p><strong>Caution:</strong> satisfying $E \le 3V - 6$ does not prove that a graph is planar. The inequality can only rule planarity out.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

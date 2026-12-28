@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barabasi Albert Graph | Graph Intro Ch06</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="barabasi-albert-graph">Barabasi Albert Graph</h2>
+<p><strong>Definition.</strong> A Barabási–Albert graph $\mathrm{BA}(n, n_0, m)$ is a random graph grown from $n_0$ initial vertices (with $n_0 \ge m \ge 1$) until it has $n$ vertices. Each new vertex attaches $m$ edges to distinct existing vertices, chosen by <strong>preferential attachment</strong>: vertex $i$, with degree $k_i$, is picked with probability</p>
+$$
+\Pi(i) = \frac{k_i}{\sum_j k_j}
+$$
+<p>Well-connected vertices therefore tend to become even better connected, producing a few large <strong>hubs</strong>. The initial graph should have no isolated vertices, since a degree-zero vertex could never be chosen.</p>
+<p><strong>Worked example.</strong> Take $\mathrm{BA}(5, 3, 2)$, starting with a triangle on vertices 1, 2, 3.</p>
+<li>Each starting vertex has degree 2, so vertex 4 picks each with probability $2/6 = 1/3$. Suppose it connects to vertices 1 and 2.</li>
+<li>The degrees of vertices 1 to 4 are now $3, 3, 2, 2$, totaling 10. For vertex 5's first edge, the probabilities are $0.3, 0.3, 0.2, 0.2$.</li>
+<li>For its second edge, exclude the vertex already chosen and renormalize.</li>
+<p>The final graph has $3 + 2 \cdot 2 = 7$ edges.</p>
+<p><strong>Degree distribution.</strong> For large $n$, let $p_k$ be the fraction of vertices with degree $k$. A new vertex brings $m$ edges, while the total degree is about $2mn$, so a degree-$k$ vertex gains an edge with rate about $k/(2n)$. Balancing the flow into and out of each degree class gives</p>
+$$
+p_m = 1 - \frac{m}{2}p_m, \qquad p_k = \frac{(k-1)p_{k-1} - k\,p_k}{2} \quad (k>m)
+$$
+<p>Solving this recurrence yields</p>
+$$
+p_k = \frac{2m(m+1)}{k(k+1)(k+2)} \sim k^{-3}
+$$
+<p>This <strong>power law</strong> is why the graph is called <em>scale-free</em>.</p>
+<p><strong>Problem-solving application.</strong> A network is modeled as $\mathrm{BA}(10000, 3, 2)$ with a triangle start. How many links and hubs should you expect?</p>
+<li><strong>Edges:</strong> $3 + 2(9997) = 19{,}997$, so the average degree is about 4.</li>
+<li><strong>Minimum-degree vertices:</strong> $p_2 = 2/(m+2) = 0.5$, or about 5,000 vertices.</li>
+<li><strong>Hubs with degree at least 20:</strong> summing the distribution gives</li>
+$$
+P(K \ge k) = \frac{m(m+1)}{k(k+1)}
+$$
+<p>So $P(K \ge 20) = 6/420$, or about 143 vertices.</p>
+<li><strong>Age advantage:</strong> a vertex added when the network had $t_i$ vertices has expected degree of roughly $m\sqrt{n/t_i}$. The 100th vertex should reach about $2\sqrt{100} = 20$, while one added near the end stays close to 2.</li>
+<p>The design lesson is that such networks usually survive random failures well, because most vertices have few links, but are vulnerable to targeted removal of hubs.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch6: Random networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

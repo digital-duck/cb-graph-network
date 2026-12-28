@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph Isomorphism | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-graph-network/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="graph-isomorphism">Graph Isomorphism</h2>
+<h3 id="definition">Definition</h3>
+<p>Two simple graphs $G = (V_1, E_1)$ and $H = (V_2, E_2)$ are <strong>isomorphic</strong>, written $G \cong H$, if there is a bijection $f: V_1 \to V_2$ such that for all $u, v \in V_1$:</p>
+$$
+\{u,v\} \in E_1 \iff \{f(u), f(v)\} \in E_2
+$$
+<p>The map $f$ is called an <strong>isomorphism</strong>. It preserves both adjacency and non-adjacency. Vertex names and drawing positions are irrelevant; only the connection pattern matters.</p>
+<p>A <strong>graph invariant</strong> is a property that isomorphic graphs must share, such as the number of vertices, the number of edges, the sorted list of degrees, or the number of cycles of each length. If any invariant differs, the graphs are <strong>not</strong> isomorphic. Matching invariants, however, do not prove isomorphism.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Let $G$ be the 5-cycle with edges $ab, bc, cd, de, ea$. Let $H$ be the five-pointed star on vertices $1$–$5$ with edges $13, 35, 52, 24, 41$.</p>
+<p>Both have 5 vertices, 5 edges, and every degree equal to 2, so we look for a mapping. Walk around each cycle in order:</p>
+$$
+f(a)=1,\ f(b)=3,\ f(c)=5,\ f(d)=2,\ f(e)=4
+$$
+<p>Check every edge: $ab \to 13$, $bc \to 35$, $cd \to 52$, $de \to 24$, $ea \to 41$. All five edges of $H$ appear exactly once, so $G \cong H$.</p>
+<pre class="mermaid">graph LR
+    subgraph G
+    a --- b --- c --- d --- e --- a
+    end
+    subgraph H
+    n1["1"] --- n3["3"] --- n5["5"] --- n2["2"] --- n4["4"] --- n1
+    end</pre>
+<p><em>The pentagon and the star, each traced in cycle order, have the same structure.</em></p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> Graph $P$ is a 6-cycle. Graph $Q$ is two disjoint triangles. Are they isomorphic?</p>
+<p><strong>Step 1: Cheap invariants.</strong> Each has 6 vertices, 6 edges, and degree list $(2,2,2,2,2,2)$. These tests are inconclusive.</p>
+<p><strong>Step 2: Structural invariants.</strong> $Q$ contains two 3-cycles and is disconnected. $P$ contains no 3-cycle and is connected. Therefore $P \not\cong Q$.</p>
+<p><strong>Strategy.</strong> First compare counts and degrees, then connectivity and cycles. If everything matches, construct $f$ by pairing vertices of equal degree and extending through their neighbors.</p>
+<p>Trying all bijections between $n$-vertex graphs means up to $n!$ candidates, which is already $3{,}628{,}800$ for $n = 10$. No polynomial-time algorithm for general graph isomorphism is known, nor is the problem known to be NP-complete. László Babai's algorithm runs in quasipolynomial time, $\exp\left((\log n)^{O(1)}\right)$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

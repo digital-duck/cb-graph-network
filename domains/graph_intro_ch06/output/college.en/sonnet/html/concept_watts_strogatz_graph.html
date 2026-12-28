@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Watts Strogatz Graph | Graph Intro Ch06</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="watts-strogatz-graph">Watts Strogatz Graph</h2>
+<p><strong>Definition.</strong> The Watts–Strogatz graph $WS(n,k,p)$ is a random graph built in two steps:</p>
+<li><strong>Ring lattice:</strong> place $n$ vertices on a circle and join each to its $k$ nearest neighbors ($k/2$ on each side, with $k$ even).</li>
+<li><strong>Rewiring:</strong> visit each of the $nk/2$ edges. With probability $p$, keep one endpoint and move the other to a uniformly random vertex, avoiding self-loops and duplicate edges.</li>
+<p>Two quantities describe the result. The <strong>clustering coefficient</strong> $C$ is the average fraction of a vertex's neighbor pairs that are themselves connected. The <strong>characteristic path length</strong> $L$ is the average shortest-path distance between pairs of vertices.</p>
+<p>For the ring lattice ($p=0$, with $n$ much larger than $k$):</p>
+$$
+C(0)=\frac{3(k-2)}{4(k-1)}, \qquad L(0)\approx\frac{n}{2k}
+$$
+<p>The path estimate follows because one step covers at most $k/2$ positions, and a typical target is about $n/4$ positions away.</p>
+<p>A triangle survives rewiring if all three of its edges stay put, which happens with probability $(1-p)^3$. This gives the approximation</p>
+$$
+C(p)\approx C(0)(1-p)^3
+$$
+<p>A few rewired edges act as <strong>shortcuts</strong> that shrink $L$ dramatically while barely changing $C$. This combination of high clustering and short paths is the <strong>small-world</strong> property.</p>
+<p><strong>Worked example.</strong> Take $WS(1000, 10, 0.01)$.</p>
+<li>Edges: $1000\cdot 10/2 = 5000$</li>
+<li>Expected rewired edges: $0.01\cdot 5000=50$</li>
+<li>Lattice clustering: $C(0)=\frac{3\cdot 8}{4\cdot 9}\approx 0.667$</li>
+<li>After rewiring: $C\approx 0.667(0.99)^3\approx 0.647$</li>
+<li>Lattice path length: $L(0)\approx 1000/20=50$</li>
+<p>Clustering drops only about 3%. Path length falls sharply, because each shortcut benefits many vertex pairs, not just its two endpoints. For comparison, a fully random graph of this size and average degree has $L\approx \ln n/\ln k = 3$, but $C\approx k/n=0.01$.</p>
+<p><strong>Problem-solving application.</strong> You are modeling a community of 1000 people with 10 contacts each. You need at least 100 expected shortcuts (for fast spreading) and $C\ge 0.5$ (for tight friend groups). Which values of $p$ work?</p>
+<p><em>Shortcut condition:</em> $5000p\ge 100$, so $p\ge 0.02$.</p>
+<p><em>Clustering condition:</em> $0.667(1-p)^3\ge 0.5$, so $(1-p)^3\ge 0.75$, which gives $p\le 0.091$.</p>
+<p>Therefore choose $0.02\le p\le 0.091$. To finalize a model, generate several graphs in this range and measure $L$ directly, since it has no simple exact formula. Also check connectivity, because rewiring can occasionally disconnect a graph.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch6: Random networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

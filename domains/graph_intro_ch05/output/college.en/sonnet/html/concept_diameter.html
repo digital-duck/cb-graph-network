@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diameter | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-graph-network/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="diameter">Diameter</h2>
+<p><strong>Definition.</strong> In a connected, undirected graph $G = (V, E)$, the distance $d(u,v)$ is the number of edges on a shortest path between vertices $u$ and $v$. The <strong>eccentricity</strong> of a vertex is its distance to the farthest vertex:</p>
+$$e(v) = \max_{u \in V} d(v,u)$$
+<p>The <strong>diameter</strong> is the largest eccentricity:</p>
+$$\operatorname{diam}(G) = \max_{v \in V} e(v) = \max_{u,v \in V} d(u,v)$$
+<p>The <strong>radius</strong> is the smallest eccentricity, $\operatorname{rad}(G)$. If $G$ is disconnected, the diameter is conventionally taken to be infinite.</p>
+<p>Note the order of operations: first <em>minimize</em> over paths for each pair, then <em>maximize</em> over pairs. The diameter is not the longest path in the graph.</p>
+<p><strong>Worked example.</strong> A network has edges $AB, BC, CD, DE, BF, FD$.</p>
+<pre class="mermaid">graph LR
+A --- B
+B --- C
+C --- D
+D --- E
+B --- F
+F --- D</pre>
+<p><em>A six-vertex graph whose most distant pair is A and E.</em></p>
+<p>Running breadth-first search (BFS) from $A$ gives distances $B{:}1$, $C{:}2$, $F{:}2$, $D{:}3$, $E{:}4$, so $e(A) = 4$. The other eccentricities are $e(B)=3$, $e(C)=2$, $e(D)=3$, $e(E)=4$, and $e(F)=2$. Hence the diameter is $4$ and the radius is $2$.</p>
+<p><strong>A useful bound.</strong> For any connected graph,</p>
+$$\operatorname{rad}(G) \le \operatorname{diam}(G) \le 2\,\operatorname{rad}(G)$$
+<p><em>Proof.</em> The left inequality holds because a minimum cannot exceed a maximum. For the right, pick a central vertex $c$ with $e(c) = \operatorname{rad}(G)$. For any $u, v$, the triangle inequality gives $d(u,v) \le d(u,c) + d(c,v) \le 2\,\operatorname{rad}(G)$. $\blacksquare$</p>
+<p><strong>Problem-solving application.</strong> In a communication network where each link adds 5 ms of delay, the diameter gives the worst-case delay along shortest routes: here, $4 \times 5 = 20$ ms. Suppose you may add one link to reduce it. Adding $AE$ creates a cycle through the far ends, and checking all pairs shows the diameter drops to $2$, for a worst case of 10 ms.</p>
+<p>To compute a diameter exactly, run BFS from every vertex and keep the largest distance found. This costs $O(|V|(|V|+|E|))$ time. For a <strong>tree</strong>, two searches suffice: run BFS from any vertex to find a farthest vertex $x$, then run BFS from $x$. The largest distance from $x$ is the diameter. In general graphs, this shortcut guarantees only a lower bound.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K Club | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="k-club">K Club</h2>
+<p>A <strong>k-club</strong> is a maximal set of vertices $S$ in a graph $G$ whose induced subgraph $G[S]$ has diameter at most $k$:</p>
+$$\operatorname{diam}(G[S]) = \max_{u,v \in S} d_{G[S]}(u,v) \le k$$
+<p>Here $d_{G[S]}(u,v)$ is the length of a shortest path from $u$ to $v$ using <strong>only vertices in $S$</strong>. "Maximal" means that no strictly larger vertex set containing $S$ also satisfies the condition. A maximal set need not be the largest one in the graph.</p>
+<p>A 1-club is an ordinary maximal clique. Larger $k$ relaxes the requirement, which is useful for modeling communities whose members need not all know each other directly. A related structure, the <strong>k-clique</strong>, measures distance in the whole graph $G$, so its shortest paths may pass through outsiders.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Let $G$ have vertices $1$ through $6$ and edges $12, 13, 23, 24, 35, 46, 56$. Take $k = 2$.</p>
+<li><strong>The set {1,2,3,4,5}:</strong> Every pair is within distance 2 in $G$. However, the only short route from 4 to 5 goes through vertex 6. Inside the set, their distance is 3 (path 4–2–3–5), so this is <em>not</em> a 2-club.</li>
+<li><strong>The set {2,3,4,5,6}:</strong> These vertices form a 5-cycle, which has diameter 2. Adding vertex 1 fails because $d(1,6) = 3$. It is therefore a 2-club.</li>
+<li><strong>The set {1,2,3,4}:</strong> This has diameter 2 and cannot be enlarged, so it is also a 2-club, despite being smaller.</li>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Task:</strong> Find the largest group in this network in which any two members can communicate through at most one intermediary <em>from the group</em>.</p>
+<li><strong>Find a lower bound.</strong> A vertex and all its neighbors always have diameter at most 2. Vertex 2 has three neighbors, giving a group of size 4.</li>
+<li><strong>Find incompatible pairs.</strong> Vertices more than distance 2 apart in $G$ can never share a 2-club. Only the pair (1, 6) qualifies.</li>
+<li><strong>Branch on that pair.</strong> Without vertex 6, we have {1,2,3,4,5}, where 4 and 5 are too far apart, so at most 4 vertices can remain. Without vertex 1, we have {2,3,4,5,6}, which works.</li>
+<p>The maximum 2-club therefore has <strong>5 members</strong>.</p>
+<h3 id="a-crucial-pitfall">A crucial pitfall</h3>
+<p>The club property is <strong>not hereditary</strong>: a subset of a valid club may be invalid. Removing vertex 6 from {2,3,4,5,6} leaves a path of diameter 3. Conversely, adding 6 <em>repairs</em> that path.</p>
+<p>So you cannot prove maximality just by testing one added vertex at a time. For $k \ge 2$, deciding whether a given k-club is maximal is itself computationally hard (coNP-complete), and finding a maximum k-club is NP-hard. Exact algorithms therefore rely on pruning and branching, as in the steps above.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

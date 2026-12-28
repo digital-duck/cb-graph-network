@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Structural Balance | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="structural-balance">Structural Balance</h2>
+<p><strong>定义。</strong> 结构平衡理论源于 Heider 的认知平衡观点，后由 Cartwright 与 Harary 用图论加以形式化。群体用<strong>符号图</strong>表示：顶点是成员，边标 $+1$（喜欢）或 $-1$（敌对）。一个环的符号是环上各边符号之积。若<strong>每个环的符号都为正</strong>，则称该图是平衡的。在人人之间都有关系的完全图中，只需检查所有三角形。直观地说，“朋友的朋友是朋友”“敌人的敌人是朋友”都是稳定的；恰有一条或三条负边的三角形则不平衡。</p>
+<p><strong>结构定理。</strong> 完全符号图是平衡的，当且仅当成员可分成两个阵营（其中一个可以为空），使阵营内部全为正边，阵营之间全为负边。</p>
+<p><strong>证明。</strong> 充分性：任何环跨越阵营的次数必为偶数，故负边有偶数条，乘积为正。必要性：任取成员 $v$，将 $v$ 与其朋友归为 $X$，其敌人归为 $Y$。对任意另两人 $u,w$，由三角形 $vuw$ 平衡可得</p>
+$$s_{uw}=s_{vu}\,s_{vw}$$
+<p>因此同阵营者关系为正，异阵营者关系为负。$\qquad\blacksquare$</p>
+<p><strong>例题。</strong> 四人关系如下：$AB,BD,CD$ 为正，$AC,AD,BC$ 为负。是否平衡？</p>
+<p>| 三角形 | 三边符号 | 乘积 | |---|---|---| | $ABC$ | $+,-,-$ | $+$ | | $ABD$ | $+,+,-$ | $-$ | | $ACD$ | $-,+,-$ | $+$ | | $BCD$ | $-,+,+$ | $-$ |</p>
+<p>结果<strong>不平衡</strong>。两个负三角形的公共边是 $BD$，将它改为负号后，四个三角形全部为正，阵营为 $\{A,B\}$ 与 $\{C,D\}$。原图并不平衡，所以至少要改一条边，而改一条已经足够。</p>
+<p><strong>解题应用。</strong></p>
+<li><strong>预测关系：</strong> 在调整后的群体中，新成员 $E$ 加入并与 $A$ 交好。若要保持平衡，$E$ 必须归入 $A$ 的阵营，即喜欢 $B$，敌视 $C$ 和 $D$。一条关系就决定了其余全部。</li>
+<li><strong>快速判定：</strong> 对连通的一般符号图，可用广度优先搜索分配阵营：正边两端同组，负边两端异组。一旦出现矛盾，图就不平衡。时间复杂度为 $O(n+m)$，其中 $n$ 为顶点数，$m$ 为边数。</li>
+<p><strong>注意。</strong> “平衡”描述的是结构上没有矛盾，并不代表群体和睦：两个彼此敌对的阵营同样是平衡的。现实群体也可能分成三个以上互相敌对的派系。Davis 的<strong>弱平衡</strong>理论允许这种情形，即只排除“两正一负”的三角形，不再排除三边全负的三角形。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

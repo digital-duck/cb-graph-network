@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scale Freeness | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="scale-freeness">Scale Freeness</h2>
+<p><strong>定义。</strong> 设 $G=(V,E)$ 是简单图，$d_i$ 为顶点 $i$ 的度。定义</p>
+$$s(G)=\sum_{(i,j)\in E} d_i d_j,\qquad S(G)=\frac{s(G)}{s_{\max}}$$
+<p>其中 $s_{\max}$ 是在<strong>度序列相同</strong>的一类图中 $s$ 的最大值。高度数的枢纽彼此相连时，乘积大的项更多，$s(G)$ 也更大。$S(G)$ 接近 1，称图较"无标度"；$S(G)$ 较低，则说明在同样的度序列下，枢纽更倾向于连接低度顶点。可见，仅知道度分布（例如是否服从幂律）并不能确定网络的连接结构。</p>
+<p><strong>一个上界。</strong> 由 $d_id_j\le \frac{d_i^2+d_j^2}{2}$ 对所有边求和，并注意每个顶点 $i$ 恰好出现在 $d_i$ 条边上，可得</p>
+$$s(G)\le \frac{1}{2}\sum_{i\in V} d_i^3$$
+<p>该上界只依赖度序列，但未必能取到，因此一般不能直接当作 $s_{\max}$。</p>
+<p><strong>例题。</strong> 度序列为 $(3,2,2,1,1,1)$，限定在<strong>连通</strong>简单图中。记 3 度顶点为 $A$，2 度顶点为 $B, C$。这类图都是树，只有两种结构：</p>
+<li>$G_1$：$A$ 同时连接 $B$、$C$ 和一个叶子，$B$、$C$ 各带一个叶子。$s=6+6+3+2+2=19$。</li>
+<li>$G_2$：链 $A-B-C-$叶子，$A$ 另带两个叶子。$s=6+4+2+3+3=18$。</li>
+<p>所以 $s_{\max}=19$，$S(G_1)=1$，$S(G_2)=18/19\approx 0.947$。</p>
+<p><strong>解题应用：保度重连。</strong> 把两条边 $(a,b),(c,d)$ 换成 $(a,c),(b,d)$（不得产生重边），所有顶点的度不变，而</p>
+$$\Delta s=(d_a-d_d)(d_c-d_b)$$
+<p>因此，若 $d_a>d_d$ 且 $d_c>d_b$，重连会使 $s$ 增大。在 $G_2$ 中，取 $a=A$，$b$ 为 $A$ 的一个叶子，$c=C$，$d=B$，则 $\Delta s=(3-2)(2-1)=1$，恰好得到 $G_1$。反复做这种交换可以搜索更大的 $s$ 值，但每步都要检查约束，且局部搜索本身不保证找到全局最大值。</p>
+<p><strong>易错点。</strong> 计算 $S(G)$ 前必须说明比较范围。若上例允许不连通图，可取三角形 $ABC$，让 $A$ 再连一个叶子，另外两个叶子互连，此时 $s=6+6+4+3+1=20$。于是 $G_1$ 的归一化值从 $1$ 降为 $0.95$。</p>
+<p><strong>练习。</strong> 对上述不连通图，找出一次保度重连，使它变成连通图 $G_1$，并用 $\Delta s$ 公式验证变化量为 $-1$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

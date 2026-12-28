@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weighted Graph | Graph Intro Ch02</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="weighted-graph">Weighted Graph</h2>
+<p><strong>定义。</strong> <strong>加权图</strong>（也称赋权图）是给每条边都配上一个实数的图。记作 $G=(V,E)$ 与权函数 $w: E\to\mathbb{R}$，其中 $V$ 是顶点集，$E$ 是边集，$w(e)$ 是边 $e$ 的权。权可以表示距离、费用或时间，也可以为零或负数。子图 $H$ 的权定义为它所含各边权之和：</p>
+$$
+w(H)=\sum_{e\in E(H)} w(e)
+$$
+<p>路径、环、生成树都是子图，因此都能用这一个式子来度量和比较。</p>
+<p><strong>例题。</strong> 设无向图有顶点 $A,B,C,D$，五条边的权为：</p>
+<p>| 边 | $AB$ | $AC$ | $BC$ | $BD$ | $CD$ | |---|---|---|---|---|---| | 权 | 4 | 1 | 2 | 5 | 8 |</p>
+<p>求从 $A$ 到 $D$ 的最短路径。这里“最短”指总权最小，而不是边数最少。列出所有不重复经过顶点的路径：</p>
+<li>$A\to B\to D$：$4+5=9$</li>
+<li>$A\to C\to D$：$1+8=9$</li>
+<li>$A\to C\to B\to D$：$1+2+5=8$</li>
+<li>$A\to B\to C\to D$：$4+2+8=14$</li>
+<p>所以最短路径是 $A\to C\to B\to D$，权为 $8$。它有三条边，却优于只有两条边的路径。</p>
+<p><strong>解题应用。</strong> 若每条边的权都增加 $3$，最小生成树和最短路径会改变吗？</p>
+<p><em>最小生成树</em>（总权最小、连接全部顶点的树）：含 $n$ 个顶点的图，其任一生成树 $T$ 都恰有 $n-1$ 条边，所以新权为</p>
+$$
+w'(T)=w(T)+3(n-1)
+$$
+<p>所有生成树增加的量相同，大小排序不变，因此<strong>最小生成树不变</strong>。本例中它由 $AC,BC,BD$ 组成，权从 $8$ 变为 $17$。</p>
+<p><em>最短路径</em>：不同路径的边数可以不同。设路径 $P$ 含 $|P|$ 条边，则</p>
+$$
+w'(P)=w(P)+3|P|
+$$
+<p>原最短路径的权变为 $8+9=17$，而 $A\to B\to D$ 与 $A\to C\to D$ 都变为 $9+6=15$，因此<strong>最短路径改变了</strong>。</p>
+<p><strong>方法提炼。</strong> 判断某种权变换是否影响最优解时，先写出变换后的子图权，再检查新增部分是否对所有候选解都相同。这也说明：遇到负权边时，不能简单地给所有边加一个常数使其非负，再用 Dijkstra 算法求原图的最短路径。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch2: Extensions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

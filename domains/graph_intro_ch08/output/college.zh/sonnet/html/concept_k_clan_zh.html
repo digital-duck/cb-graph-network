@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K Clan | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="k-clan">K Clan</h2>
+<h3 id="定义">定义</h3>
+<p>设 $G=(V,E)$ 为无向图，$d_G(u,v)$ 表示 $G$ 中两点间最短路径的长度。若点集 $S$ 中任意两点都满足 $d_G(u,v)\le k$，且 $S$ 不能再扩大，则称 $S$ 为 <strong>k-距离团</strong>。这里的路径允许经过 $S$ 之外的顶点。</p>
+<p>如果 k-距离团 $S$ 的导出子图 $G[S]$ 直径也不超过 $k$，即只走组内的边，任意两人仍能在 $k$ 步内到达，则称 $S$ 为 <strong>k-宗派</strong>（k-clan）。</p>
+<p><strong>命题</strong>：每个 k-宗派都是极大的直径不超过 $k$ 的子图（称为 k-社团）。</p>
+<p><strong>证明</strong>：$S$ 的直径条件由定义保证。假设存在更大的点集 $T\supset S$，使 $G[T]$ 直径不超过 $k$。由于 $d_G(u,v)\le d_{G[T]}(u,v)\le k$，$T$ 中各点在 $G$ 中也两两距离不超过 $k$，这与 $S$ 的极大性矛盾。$\qquad\blacksquare$</p>
+<h3 id="例题">例题</h3>
+<p>在六元环 $x-a-y-b-z-c-x$ 中取 $k=2$。</p>
+<li>$\{x,a,y\}$：它是 2-距离团，导出子图是一条长度为 2 的路径，所以<strong>是</strong> 2-宗派。</li>
+<li>$\{x,y,z\}$：三点在原图中两两距离为 2，也是 2-距离团。但它们的中介 $a,b,c$ 都不在组内，导出子图中没有任何边，所以<strong>不是</strong> 2-宗派。</li>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：在上述六元环中加一条边 $x-y$，求所有 2-宗派。</p>
+<p><strong>第一步：找出距离超过 2 的点对。</strong> 逐对检查可知，只有 $d_G(a,z)=3$。</p>
+<p><strong>第二步：列出 2-距离团。</strong> 极大点集不能同时包含 $a$ 和 $z$，因此只有两个：</p>
+$$S_1=\{x,a,y,b,c\},\qquad S_2=\{x,y,b,z,c\}$$
+<p><strong>第三步：检验导出子图的直径。</strong></p>
+<li>$S_1$：原图中 $c-z-b$ 只需 2 步，但 $z\notin S_1$。组内最短路径为 $c-x-y-b$，长度为 3，故 $S_1$ 不是 2-宗派。</li>
+<li>$S_2$：导出子图是五元环 $x-y-b-z-c-x$，直径为 2，故 $S_2$ 是 2-宗派。</li>
+<p><strong>结论</strong>：唯一的 2-宗派是 $S_2$。</p>
+<p><strong>延伸思考</strong>：$\{x,a,y,b\}$ 的直径为 2，且无法在保持直径不超过 2 的前提下扩大，所以它是 2-社团。但它不是极大的 2-距离团，因而不是 2-宗派。这说明前述命题的逆命题不成立。</p>
+<p><strong>解题要诀</strong>：先用原图距离找 k-距离团，再用<strong>组内距离</strong>逐一筛选。第二步中最常见的错误，是借用了组外顶点作“捷径”。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

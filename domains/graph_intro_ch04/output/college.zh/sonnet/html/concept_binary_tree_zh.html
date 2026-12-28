@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binary Tree | Graph Intro Ch04</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="binary-tree">Binary Tree</h2>
+<p><strong>定义。</strong> 二叉树（binary tree）是一种有根树，其中每个结点<strong>最多</strong>有两个子结点，并区分为左子结点与右子结点。“每个内部结点恰好有两个子结点”的树只是其中的特例，称为<strong>满二叉树</strong>。</p>
+<p>用于在有序集合中查找的是<strong>二叉搜索树</strong>：对任一结点，左子树中的键都小于它，右子树中的键都大于它（假设键互不相同）。</p>
+<p><strong>高度定理。</strong> 结点的深度是从根到它的边数，树的高度 $h$ 是最大深度。含 $n \ge 1$ 个结点的二叉树满足</p>
+$$\lceil \log_2(n+1) \rceil - 1 \le h \le n-1$$
+<p><strong>证明：</strong> 深度为 $d$ 的结点至多有 $2^d$ 个，因此</p>
+$$n \le \sum_{d=0}^{h} 2^d = 2^{h+1}-1$$
+<p>整理并注意 $h$ 是整数，即得下界。另一方面，最长路径上的 $h+1$ 个结点互不相同，故 $h+1 \le n$。∎</p>
+<p><strong>例题。</strong> 依次插入 $50, 30, 70, 20, 40, 60$。每个新键从根出发，较小则向左，较大则向右，直到遇到空位。结果是：根为 $50$；$30$ 和 $70$ 是它的左、右子结点；$20$ 和 $40$ 挂在 $30$ 下；$60$ 是 $70$ 的左子结点。</p>
+<p>查找 $40$ 时的路径为 $50 \to 30 \to 40$：先向左，再向右，共访问 $3$ 个结点。每比较一次就下降一层，所以查找最多访问 $h+1$ 个结点，时间为 $O(h)$。</p>
+<p><strong>解题应用。</strong></p>
+<p><em>问题一：</em> 存储 $10^6$ 个键，最坏情况下的查找至少需要访问几个结点（按最优树形计算）？</p>
+<p>因为 $2^{19} < 10^6+1 \le 2^{20}$，最小高度为 $19$，所以最优树的最坏查找访问 $20$ 个结点。而线性查找最坏要检查 $10^6$ 个元素。</p>
+<p><em>问题二：</em> 若按 $1,2,3,\dots,7$ 的顺序插入，会怎样？如何改进？</p>
+<p>每个新键都比已有的键大，只能一直向右，树退化成链：$h=6$，最坏访问 $7$ 个结点。改进方法是先插入中位数，再对左右两半重复这一做法，即按 $4,2,6,1,3,5,7$ 插入。此时 $h=2$，最坏只需访问 $3$ 个结点。</p>
+<p><strong>要点：</strong> 二叉搜索树的效率取决于高度，而不只是“二叉”这一结构。普通二叉搜索树的查找最坏为 $O(n)$；AVL 树、红黑树等自平衡树通过旋转保证 $h=O(\log n)$，从而使查找、插入和删除都能在 $O(\log n)$ 时间内完成。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch4: Trees (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

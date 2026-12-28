@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tree Characterizations | Graph Intro Ch04</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="tree-characterizations">Tree Characterizations</h2>
+<p><strong>定义</strong>：连通且无环的无向图称为<strong>树</strong>。设有限简单图 $G$ 有 $n\ge 1$ 个顶点、$m$ 条边。</p>
+<p><strong>定理（树的等价刻画）</strong>：以下条件两两等价。</p>
+<li>$G$ 连通且无环；</li>
+<li>任意两个顶点之间恰有一条路径；</li>
+<li>$G$ 连通，且每条边都是割边（删去后图不再连通）；</li>
+<li>$G$ 连通，且 $m=n-1$；</li>
+<li>$G$ 无环，且 $m=n-1$。</li>
+<p><strong>证明要点</strong>：</p>
+<li><strong>1⇒2</strong>：连通保证路径存在；若两点间有两条不同路径，它们的边中必能围出一个环。</li>
+<li><strong>2⇒3</strong>：边 $uv$ 本身是 $u$ 到 $v$ 的唯一路径，删去它后两点便不连通。</li>
+<li><strong>3⇒1</strong>：环上的边删去后仍可绕行，不是割边，故图中无环。</li>
+<li><strong>1⇒4</strong>：对 $n$ 归纳。$n=1$ 时显然成立；$n\ge2$ 时，最长路径的端点必是叶子（度为 1），删去它及其关联边后仍是树。</li>
+<li><strong>4⇒1</strong>：若有环，删去环上一条边后图仍连通，却只剩 $n-2$ 条边；而连通图至少需要 $n-1$ 条边，矛盾。</li>
+<li><strong>1⇔5</strong>：设无环图有 $k$ 个连通分量，对每个分量用结论 4，得 $m=n-k$。因此 $m=n-1$ 当且仅当 $k=1$。</li>
+<h3 id="例题">例题</h3>
+<p>一棵树有 2 个 4 度顶点、1 个 3 度顶点，其余都是叶子。求叶子数 $L$。</p>
+<p><strong>解</strong>：顶点数 $n=3+L$。由握手定理和 $m=n-1$：</p>
+$$
+2\cdot 4+3+L=2(n-1)=2(L+2)
+$$
+<p>解得 $L=7$。检验：共 10 个顶点，度数和为 18，对应 9 条边。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题一</strong>：某网络有 4 台设备、3 条链路，它一定是树吗？</p>
+<p>不一定。三台设备连成三角形、第四台孤立时，也满足 $m=n-1$，但它既不连通又有环。所以边数条件必须搭配“连通”或“无环”之一。</p>
+<p><strong>问题二</strong>：一个连通网络有 20 个节点、25 条链路。要在保持全网连通的前提下尽量精简，可以关闭几条链路？</p>
+<p><strong>解</strong>：最终应保留一棵生成树，即 19 条边，故最多关闭 $25-19=6$ 条。操作时，每次找一个环并删去环上任意一条边，直到无环为止。</p>
+<p><strong>解题策略</strong>：判定树时，选最容易验证的条件。已知边数，就再用一次深度优先搜索检查连通性；讨论路由唯一性，用条件 2；分析链路故障，用条件 3，因为树形网络中任何一条链路失效都会使网络断开。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch4: Trees (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

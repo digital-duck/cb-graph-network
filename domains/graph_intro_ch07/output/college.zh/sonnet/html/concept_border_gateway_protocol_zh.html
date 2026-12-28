@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Border Gateway Protocol | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="border-gateway-protocol">Border Gateway Protocol</h2>
+<p><strong>定义。</strong> 边界网关协议（BGP）是自治系统（AS，由单一机构按统一路由策略管理的网络）之间交换可达性信息的协议。它沿用贝尔曼–福特算法“邻居互相通告、逐步更新”的分布式思想，但通告的不只是距离，而是到达某个地址前缀所经过的完整AS序列，因此称为<strong>路径向量协议</strong>。</p>
+<p>设AS $v$ 从邻居 $u$ 收到路径 $P$。若 $v \in P$，则丢弃该路由；否则可将它列为候选。$v$ 选中后若继续通告，会把自己加到路径前端，形成 $(v, P)$。</p>
+<p><strong>无环性。</strong> 起源AS的初始路径只含自身。若 $P$ 无重复节点，且 $v \notin P$，则 $(v, P)$ 也无重复节点。由归纳法，按此规则传播的每条AS路径都无环。这一结论针对通告的路径，网络收敛期间仍可能出现短暂的转发环路。</p>
+<p>BGP并不单纯寻找最短路径。常见的决策顺序是：先选<strong>本地优先级</strong>最高者，再选AS路径最短者，然后比较其他属性。</p>
+<p><strong>例题。</strong> AS64500起源前缀 10.1.0.0/16。AS64505收到两条路由：</p>
+<p>| 来源 | AS路径 | 本地优先级 | |---|---|---| | 服务提供商 | 64501, 64500 | 100 | | 客户 | 64504, 64503, 64502, 64500 | 200 |</p>
+<p>应选哪条？两条路径都不含64505，均有效。客户路由的本地优先级更高（$200 > 100$），所以尽管它经过4个AS，仍胜过只经过2个AS的路径。背后的经济动机是：经客户转发可以带来收入，经提供商转发则需要付费。若AS64505再向外通告，路径为 (64505, 64504, 64503, 64502, 64500)。</p>
+<p><strong>解题应用：前缀劫持。</strong> 攻击者AS64511未经授权通告 10.1.1.0/24。发往 10.1.1.8 的分组会走哪条路由？</p>
+<li>路由器转发时采用<strong>最长前缀匹配</strong>。</li>
+<li>该地址同时匹配 /16 和 /24。</li>
+<li>/24 更具体，所以接受了这条通告的路由器会把流量送向攻击者。AS路径长短在此不起作用，因为它只用于比较<strong>相同前缀</strong>的路由。</li>
+<p>如何防御？地址持有者可在资源公钥基础设施（RPKI）中登记路由起源授权：起源为AS64500，最大前缀长度为16。执行起源验证的网络会将上述 /24 判为无效，并可按策略拒绝。但要注意两点：未部署过滤的网络仍可能受骗；起源验证也不检查整条路径，攻击者若伪造路径、把合法起源放在末尾，并通告授权范围内的前缀，仍可能通过验证。</p>
+<p><strong>练习思路：</strong> 遇到BGP选路题，依次检查路径是否含本AS、按策略比较同一前缀的候选路由，最后对目的地址做最长前缀匹配。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

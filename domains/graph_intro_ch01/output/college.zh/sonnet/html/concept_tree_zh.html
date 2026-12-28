@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tree | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-graph-network/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="tree">Tree</h2>
+<p><strong>定义</strong>：<strong>树</strong>（tree）是连通且无环的简单图。若一个简单图的每个连通分量都是树，则称它为<strong>森林</strong>（forest）。</p>
+<p><strong>定理</strong>：具有 $n \ge 1$ 个顶点的树恰有 $n-1$ 条边。</p>
+<p><strong>证明</strong>（对 $n$ 归纳）：$n=1$ 时没有边，结论成立。设 $n\ge2$。取树中一条最长路径，其端点的度必为 $1$：若端点还有别的邻居，该邻居在路径上则形成环，不在路径上则路径可以延长。这种度为 $1$ 的顶点称为<strong>叶子</strong>。删去一个叶子及其关联边，所得图仍连通且无环，即有 $n-1$ 个顶点的树。由归纳假设它有 $n-2$ 条边，故原树有 $n-1$ 条边。$\blacksquare$</p>
+<p><strong>推论</strong>：有 $n$ 个顶点、$k$ 个分量的森林有 $n-k$ 条边。对各分量分别应用定理再求和即得。</p>
+<h3 id="例题">例题</h3>
+<p><strong>问题</strong>：一棵树有 $3$ 个度为 $4$ 的顶点、$2$ 个度为 $3$ 的顶点，其余全是叶子。叶子有多少个？</p>
+<p><strong>解</strong>：设叶子数为 $L$，则 $n = 5 + L$。由握手定理，度数之和等于边数的两倍：</p>
+$$
+\sum_{v} \deg(v) = 2(n-1)
+$$
+<p>代入得</p>
+$$
+3\cdot 4 + 2\cdot 3 + L = 2(4+L)
+$$
+<p>解得 $L = 10$。因此共有 $15$ 个顶点、$14$ 条边。</p>
+<pre class="mermaid">graph TD
+    A((甲)) --- B((乙))
+    A --- C((丙))
+    B --- D((丁))
+    B --- E((戊))
+    C --- F((己))</pre>
+<p><em>图：一棵有 6 个顶点、5 条边的树。任意两点间恰有一条路径；添加任何一条新边都会形成环。</em></p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：某校园有 $8$ 栋楼，现已铺设 $5$ 条光缆，且没有形成任何环路。至少还要铺几条，才能使所有楼互通？</p>
+<p><strong>分析</strong>：把楼看作顶点，光缆看作边。现有网络无环，因此是森林。</p>
+<li>求分量数：$k = n - m = 8 - 5 = 3$。</li>
+<li>每条连接两个不同分量的新边，使分量数减少 $1$。</li>
+<li>要使 $k$ 降为 $1$，至少需要 $k-1 = 2$ 条。</li>
+<p>铺设后共有 $7 = 8-1$ 条边，网络恰好成为一棵树。它用线最省，但任何一条光缆断开都会使网络不连通。若要容忍单条故障，就必须引入环路。</p>
+<p><strong>解题提示</strong>：对 $n$ 个顶点的简单图，“连通”“无环”“有 $n-1$ 条边”三者中任意两条成立，即可推出它是树。判定时应挑最容易验证的两条；仅凭边数为 $n-1$ 是不够的。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

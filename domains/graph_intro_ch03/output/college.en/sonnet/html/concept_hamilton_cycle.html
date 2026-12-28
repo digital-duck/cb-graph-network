@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hamilton Cycle | Graph Intro Ch03</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="hamilton-cycle">Hamilton Cycle</h2>
+<p><strong>Definition.</strong> A <strong>Hamilton cycle</strong> in a graph $G$ with $n \ge 3$ vertices is a cycle that visits every vertex exactly once and returns to its start. It uses exactly $n$ edges. A graph that has one is called <strong>Hamiltonian</strong>. Such a graph must be connected, but connectivity alone is not enough. Compare this with an Euler circuit, which uses every <em>edge</em> exactly once.</p>
+<p><strong>Worked example.</strong> Label the corners of a cube with 3-bit strings, joining two corners when their labels differ in one bit. The sequence</p>
+$$000 \to 001 \to 011 \to 010 \to 110 \to 111 \to 101 \to 100 \to 000$$
+<p>is a Hamilton cycle: all eight labels appear once, and each step, including the last, flips one bit. This ordering is a <em>Gray code</em>.</p>
+<p><strong>Tools for solving problems.</strong> No efficient general test is known; deciding whether a graph is Hamiltonian is NP-complete. We therefore rely on conditions that settle particular cases.</p>
+<p><em>To prove a cycle exists</em>, use <strong>Dirac's theorem</strong>: if a simple graph has $n \ge 3$ vertices and every vertex has degree at least $n/2$, then it is Hamiltonian.</p>
+<p><em>To prove no cycle exists</em>, use this <strong>necessary condition</strong>: if $G$ is Hamiltonian, then deleting any nonempty set $S$ of vertices leaves at most $|S|$ connected components.</p>
+<p><em>Proof.</em> Deleting $|S|$ vertices from a cycle breaks it into at most $|S|$ paths. The other edges of $G$ can only join these pieces together, never split them. $\blacksquare$</p>
+<p><strong>Problem 1.</strong> Six students each have at least three friends within the group. Can they sit at a round table so that everyone is beside two friends?</p>
+<p><em>Solution.</em> Model friendships as edges. Every degree is at least $3 = 6/2$, so Dirac's theorem guarantees a Hamilton cycle. That cycle is a valid seating.</p>
+<p><strong>Problem 2.</strong> Can a robot visit all nine squares of a $3 \times 3$ grid once each, moving up, down, left or right, and finish with a move back to its start?</p>
+<p><em>Solution.</em> Color the grid like a checkerboard, giving 5 dark and 4 light squares. Every move changes color, so a closed route must alternate colors and therefore have even length. A Hamilton cycle here would have length 9, so none exists.</p>
+<p><strong>Strategy.</strong> First try to construct a cycle; a vertex of degree 2 forces both of its edges into it. If construction fails, look for a parity obstruction or a set $S$ whose removal leaves too many components. Remember that failing Dirac's condition proves nothing: a 10-vertex ring has all degrees equal to 2, yet it is itself a Hamilton cycle.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch3: Network traversal (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

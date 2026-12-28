@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planarity Bounds | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="planarity-bounds">Planarity Bounds</h2>
+<p><strong>定义。</strong> 若一个图能画在平面上，且任意两条边只在公共端点处相交，则称它为<strong>平面图</strong>。<strong>平面性边数界</strong>是平面图必须满足的不等式：顶点数固定时，边不能太多。</p>
+<p><strong>定理。</strong> 设 $G$ 是简单平面图，有 $n \ge 3$ 个顶点和 $m$ 条边，则 $m \le 3n-6$；若 $G$ 还不含三角形，则 $m \le 2n-4$。</p>
+<p><strong>证明。</strong> 先设 $G$ 连通。由欧拉公式，面数 $f$（含外部面）满足</p>
+$$
+n - m + f = 2
+$$
+<p>绕每个面的边界走一圈，所经边数称为该面的度。每条边恰好被计算两次，故所有面度之和为 $2m$。简单图中 $n \ge 3$ 时，每个面的度至少为 3，所以 $3f \le 2m$。代入 $f = 2-n+m$，得 $m \le 3n-6$。若没有三角形，每个面的度至少为 4，即 $4f \le 2m$，得 $m \le 2n-4$。不连通的图可先在各分支间添边使其连通并保持平面性（添边不会产生三角形），结论仍成立。$\blacksquare$</p>
+<p><strong>例题：证明 $K_5$ 与 $K_{3,3}$ 不是平面图。</strong></p>
+<li>$K_5$：$n=5$，$m=10$。但 $3n-6=9<10$，故非平面。</li>
+<li>$K_{3,3}$：$n=6$，$m=9$。由于 $9 \le 3n-6=12$，第一个界<strong>无法下结论</strong>。注意到 $K_{3,3}$ 是二部图，不含三角形，而 $2n-4=8<9$，故非平面。</li>
+<p><strong>推论。</strong> 平面图的子图仍是平面图（从画法中删去点和边不会产生交叉）。因此，任何包含 $K_5$ 或 $K_{3,3}$ 子图的图都不是平面图。</p>
+<p><strong>解题应用：彼得森图是平面图吗？</strong> 它是连通图，$n=10$，$m=15$，最短圈长为 5。上述两个界（24 和 16）都未被违反。但我们可以沿用证明思路：每个面的度至少为 5，故 $5f \le 2m=30$，即 $f \le 6$。而欧拉公式要求 $f = 2-10+15 = 7$，矛盾。所以彼得森图非平面。</p>
+<p><strong>解题策略：</strong></p>
+<li>先数 $n$ 和 $m$，检验 $m \le 3n-6$。</li>
+<li>若无三角形，改用更强的 $m \le 2n-4$；若最短圈更长，就用它重新估计面度。</li>
+<li>寻找 $K_5$ 或 $K_{3,3}$ 子图。</li>
+<p>务必记住：这些界只是<strong>必要条件</strong>。违反它们可断定非平面，满足它们却不能证明是平面图。要得到充要判别，需借助库拉托夫斯基定理：图是平面图，当且仅当它不含 $K_5$ 或 $K_{3,3}$ 的细分（在边上插入若干新顶点所得的图）作为子图。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

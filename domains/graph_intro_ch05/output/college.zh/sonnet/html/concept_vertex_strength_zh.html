@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertex Strength | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="vertex-strength">Vertex Strength</h2>
+<p><strong>顶点强度</strong>（vertex strength）是指在加权图中，与某顶点关联的所有边的权重之和。设 $w_{ij}$ 为顶点 $i$ 与 $j$ 之间边的权重（无边时记 $w_{ij}=0$，且图中无自环），$N(i)$ 为 $i$ 的邻居集合，则</p>
+$$
+s_i=\sum_{j\in N(i)} w_{ij}
+$$
+<p>它是顶点度 $k_i$ 的加权推广：当所有权重都等于 1 时，$s_i=k_i$。度回答“有多少条连接”，强度回答“连接的总量有多大”。</p>
+<p><strong>强度和定理</strong>：设 $W$ 为全图所有边的权重总和，则</p>
+$$
+\sum_i s_i = 2W
+$$
+<p><strong>证明</strong>：每条边恰有两个端点，因此在对所有顶点的强度求和时，它的权重恰好被计算两次。∎</p>
+<h3 id="例题">例题</h3>
+<p>四个城市之间的每日航班数（边权）为：$AB=5$，$AC=1$，$AD=1$，$BC=3$，$CD=2$。</p>
+<p>| 顶点 | 度 | 强度 | |---|---|---| | $A$ | 3 | $5+1+1=7$ | | $B$ | 2 | $5+3=8$ | | $C$ | 3 | $1+3+2=6$ | | $D$ | 2 | $1+2=3$ |</p>
+<p>检验：$7+8+6+3=24=2\times 12$。</p>
+<p>注意 $B$ 只连接两个城市，强度却最高。平均每条边的权重 $s_i/k_i$ 可进一步反映这一点：$B$ 为 4，而 $A$ 约为 2.33。</p>
+<h3 id="解题应用-由强度反推边权">解题应用：由强度反推边权</h3>
+<p><strong>问题</strong>：三个服务器两两相连，各自的总通信量（强度）为 $s_1=7$，$s_2=9$，$s_3=10$。求每条链路的通信量。</p>
+<p><strong>思路</strong>：先用定理求总权重：</p>
+$$
+W=\frac{7+9+10}{2}=13
+$$
+<p>在三角形中，每个顶点都恰好不接触一条边（即它的对边），所以对边权重等于 $W$ 减去该顶点的强度：</p>
+$$
+w_{23}=13-7=6,\quad w_{13}=13-9=4,\quad w_{12}=13-10=3
+$$
+<p>回代验证：$s_1=3+4=7$，$s_2=3+6=9$，$s_3=4+6=10$。</p>
+<p><strong>延伸判断</strong>：若要求强度分别为 $2,3,10$，且权重非负，能否实现？此时 $W=7.5$，第三个顶点的对边权重为 $7.5-10<0$，因此无法实现。一般地，任何顶点的强度都不能超过全图总权重 $W$，这是检查数据是否自洽的快捷方法。</p>
+<p><strong>注意</strong>：上题能唯一解出边权，是因为三角形恰有 3 个未知边权和 3 个独立方程。在更大的网络中，边数通常多于顶点数，仅凭强度一般无法唯一确定各边权重。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

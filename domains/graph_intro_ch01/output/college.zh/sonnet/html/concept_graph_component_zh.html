@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph Component | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="graph-component">Graph Component</h2>
+<h3 id="定义">定义</h3>
+<p>设 $G=(V,E)$ 是无向图。$G$ 的一个<strong>连通分量</strong>是它的极大连通子图 $H$：$H$ 中任意两点之间都有路径，并且无法再向 $H$ 中添加 $G$ 的任何顶点或边而仍保持连通。注意“极大”不等于“最大”，一个孤立顶点本身就是一个连通分量。</p>
+<p><strong>定理</strong>：各连通分量的顶点集构成 $V$ 的一个划分。</p>
+<p><strong>证明</strong>：定义关系 $u\sim v$ 为“$G$ 中存在从 $u$ 到 $v$ 的路径”。长度为 0 的路径给出自反性，路径反向给出对称性，两条路径首尾相接给出传递性（所得途径中必含一条路径）。因此 $\sim$ 是等价关系，其等价类两两不交且并集为 $V$。每个等价类连同其内部的所有边，恰好是一个连通分量。$\qquad\blacksquare$</p>
+<h3 id="例题">例题</h3>
+<p>设 $V=\{1,2,3,4,5,6,7\}$，$E=\{12,\,23,\,13,\,45,\,56\}$，求所有连通分量。</p>
+<p>从顶点 1 出发可到达 2 和 3；从 4 出发可到达 5 和 6；顶点 7 没有任何边。所以分量的顶点集为 $\{1,2,3\}$、$\{4,5,6\}$、$\{7\}$，分量数 $c=3$。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>算法</strong>：任选一个未访问的顶点，做深度优先或广度优先搜索，本次访问到的顶点即为一个分量；重复直到所有顶点都被访问。使用邻接表时，时间复杂度为 $O(|V|+|E|)$。</p>
+<p><strong>问题 1</strong>：上例的图至少要添加几条边才能连通？</p>
+<p>一条边最多把两个分量合并为一个，故至少需要 $c-1=2$ 条，例如添加边 $34$ 和 $67$。</p>
+<p><strong>问题 2</strong>：有 10 个顶点、3 个连通分量的简单图最多有多少条边？</p>
+<p>设各分量顶点数为 $n_1,n_2,n_3$，每个分量都应取完全图。若有两个分量满足 $a\ge b\ge 2$，把一个顶点从较小者移到较大者，边数的变化为</p>
+$$
+a-(b-1)=a-b+1>0
+$$
+<p>所以应让两个分量各只含 1 个顶点，另一个含 8 个顶点，最大边数为 $\binom{8}{2}=28$。</p>
+<p><strong>练习</strong>：证明任何图都满足 $c\ge |V|-|E|$。提示：从没有边的图开始逐条加边，观察 $c$ 每次最多减少多少。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

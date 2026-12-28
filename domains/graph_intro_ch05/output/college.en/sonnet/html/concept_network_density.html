@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Network Density | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="network-density">Network Density</h2>
+<p><strong>Network density</strong> measures how much of a graph's possible connectivity is actually present. For a simple undirected graph $G$ (no self-loops or repeated edges) with $n \ge 2$ vertices and $m$ edges,</p>
+$$
+\rho(G) = \frac{m}{\binom{n}{2}} = \frac{2m}{n(n-1)}
+$$
+<p>The denominator counts every unordered pair of vertices, which is the largest possible number of edges. Therefore $0 \le \rho(G) \le 1$. A density of $0$ means there are no edges, and a density of $1$ means the graph is <strong>complete</strong>: every pair is connected.</p>
+<p>In a directed graph, $u \to v$ and $v \to u$ are different edges, so the maximum is $n(n-1)$ and the density is $m / [n(n-1)]$.</p>
+<p>Density is also linked to the <strong>average degree</strong> $\bar{d}$, the average number of edges per vertex. Each edge contributes to two degrees, so $\bar{d} = 2m/n$. Substituting this into the definition gives</p>
+$$
+\rho(G) = \frac{\bar{d}}{n-1}
+$$
+<p>In words, density is the fraction of the other vertices that a typical vertex is connected to.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A study group has 6 students, and 9 pairs of them have worked together. The number of possible pairs is $\binom{6}{2} = 15$, so</p>
+$$
+\rho = \frac{9}{15} = 0.6
+$$
+<p>So 60% of all possible collaborations have occurred. The group needs $15 - 9 = 6$ more to form a complete graph. The average degree is $2(9)/6 = 3$: each student has worked with 3 of the other 5, on average.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> A social app has 1,000 users with an average of 20 friends each. It grows to 100,000 users, and the average stays at 20. What happens to the density, and how should the network be stored?</p>
+<p><strong>Solve.</strong> Use the average-degree form:</p>
+$$
+\rho_{\text{before}} = \frac{20}{999} \approx 0.020, \qquad \rho_{\text{after}} = \frac{20}{99{,}999} \approx 0.00020
+$$
+<p>Density falls by a factor of about 100, even though each user's experience is unchanged. To keep $\rho \approx 0.020$, users would need about $0.020 \times 99{,}999 \approx 2{,}000$ friends each.</p>
+<p><strong>Decide.</strong> The larger network is <strong>sparse</strong>. An adjacency matrix records every ordered pair, requiring $n^2 = 10^{10}$ entries. An adjacency list records only existing connections, requiring about $2m = n\bar{d} = 2 \times 10^6$ entries (plus one list header per user). The list is far more economical.</p>
+<p><strong>Takeaway.</strong> Before comparing densities, check the network sizes. A large network can have a very low density while each vertex still has many connections.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

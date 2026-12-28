@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Five Color Theorem | Graph Intro Ch02</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="five-color-theorem">Five Color Theorem</h2>
+<p><strong>Definition.</strong> A <em>proper vertex coloring</em> assigns colors to vertices so that adjacent vertices differ. A graph is <em>planar</em> if it can be drawn in the plane with no edges crossing. The Five Color Theorem states that every finite, simple planar graph has a proper coloring with at most five colors.</p>
+<p><strong>Key lemma.</strong> Euler's formula gives $E \le 3V - 6$ for a simple planar graph with $V \ge 3$. The average degree $2E/V$ is therefore less than 6, so some vertex $v$ has degree at most 5.</p>
+<p><strong>Proof (induction on $V$).</strong> Graphs with at most five vertices are immediate. Otherwise, remove $v$ and color the remaining planar graph by induction. If the neighbors of $v$ use at most four colors, give $v$ the fifth.</p>
+<p>If not, $v$ has five neighbors $v_1, \dots, v_5$, in cyclic order in the drawing, with colors $1, \dots, 5$. Consider the <strong>Kempe chain</strong> of $v_1$: all vertices reachable from $v_1$ using only colors 1 and 3.</p>
+<li>If the chain misses $v_3$, swap colors 1 and 3 within it. The coloring stays proper, and color 1 is now free for $v$.</li>
+<li>If the chain reaches $v_3$, that path together with $v$ forms a closed curve separating $v_2$ from $v_4$. By planarity, no path in colors 2 and 4 can cross it. So swap colors 2 and 4 on the chain of $v_2$, freeing color 2 for $v$. $\blacksquare$</li>
+<p><strong>Worked example.</strong> Let $v$ be the hub of a wheel whose rim is the cycle $v_1 v_2 v_3 v_4 v_5$, and suppose the rim has been colored $1,2,3,4,5$. The neighbors of $v_1$ on the rim have colors 2 and 5, so its 1–3 chain is just $\{v_1\}$. Recolor $v_1$ to 3. This is legal because $v_1$ and $v_3$ are not adjacent. Now color $v$ with 1.</p>
+<p><strong>Problem-solving application.</strong> The proof is also an algorithm:</p>
+<li>Repeatedly delete a vertex of degree at most 5, pushing it onto a stack.</li>
+<li>Pop vertices back one at a time, assigning an unused color.</li>
+<li>If all five colors block a vertex, perform a Kempe swap.</li>
+<p>Each swap needs one graph search costing $O(V)$, so a straightforward implementation runs in $O(V^2)$ time.</p>
+<p><strong>Check the hypothesis first.</strong> Can you invoke the theorem for a simple graph with 7 vertices and 16 edges? Planarity requires $E \le 3(7) - 6 = 15$, so the graph is nonplanar and the theorem guarantees nothing. Passing this edge test, however, does not prove that a graph is planar.</p>
+<p>Five is not the best possible bound: the Four Color Theorem shows four colors suffice, but its known proofs rely on extensive computer checking.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch2: Extensions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

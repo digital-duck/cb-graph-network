@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Degree Distribution | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-graph-network/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="degree-distribution-度分布">Degree Distribution（度分布）</h2>
+<h3 id="定义">定义</h3>
+<p>在无向图中，顶点 $v$ 的<strong>度</strong> $\deg(v)$ 是与它相连的边数（自环计两次）。设图有 $n$ 个顶点，$n_k$ 为度等于 $k$ 的顶点数，则<strong>度分布</strong>为</p>
+$$
+P(k)=\frac{n_k}{n}
+$$
+<p>它表示随机均匀抽取一个顶点时，其度恰为 $k$ 的概率，因此 $\sum_k P(k)=1$。有向图需分别统计<strong>入度</strong>与<strong>出度</strong>，得到两个分布。</p>
+<p>由于每条边为度数总和贡献 2，有<strong>握手定理</strong>：设边数为 $m$，则</p>
+$$
+\sum_{v}\deg(v)=2m
+$$
+<p>于是平均度为 $\langle k\rangle=\sum_k k\,P(k)=\frac{2m}{n}$。有向图中每条边恰有一个起点和一个终点，故入度总和与出度总和都等于 $m$。</p>
+<h3 id="例题">例题</h3>
+<p>无向图的顶点为 $A,B,C,D,E$，边为 $AB, AC, AD, BC, DE$。</p>
+<pre class="mermaid">graph LR
+    A((A)) --- B((B))
+    A --- C((C))
+    A --- D((D))
+    B --- C
+    D --- E((E))</pre>
+<p><em>示例图：顶点 A 的度最大，顶点 E 是度为 1 的叶子顶点。</em></p>
+<p>各顶点的度为：$A=3$，$B=2$，$C=2$，$D=2$，$E=1$。因此</p>
+$$
+P(1)=0.2,\quad P(2)=0.6,\quad P(3)=0.2
+$$
+<p>检验：度数总和 $3+2+2+2+1=10=2\times 5$；平均度为 $10/5=2$。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题一：这样的网络存在吗？</strong> 能否让 7 台计算机中的每一台都恰好与另外 3 台直接相连？</p>
+<p>度数总和应为 $7\times 3=21$，是奇数，而 $2m$ 必为偶数，所以不存在。由此可得一般结论：任何图中，奇度顶点的个数一定是偶数。</p>
+<p><strong>问题二：用代码求度分布。</strong></p>
+<pre><code>from collections import Counter
+
+def degree_distribution(n, edges):
+    deg = [0] * n
+    for u, v in edges:
+        deg[u] += 1
+        deg[v] += 1
+    return {k: c / n for k, c in sorted(Counter(deg).items())}
+
+edges = [(0,1), (0,2), (0,3), (1,2), (3,4)]
+print(degree_distribution(5, edges))  # {1: 0.2, 2: 0.6, 3: 0.2}</code></pre>
+<p>遍历边和顶点各一次，再对至多 $n$ 个不同的度值排序，时间复杂度为 $O(m+n\log n)$；若改用计数数组按度值顺序输出，在简单图中可降为 $O(m+n)$。</p>
+<p><strong>问题三：解读分布形状。</strong> 两个网络的平均度可以相同，结构却截然不同。例如 5 个顶点的环中每个顶点度为 2；而 5 个顶点的星形图中，中心度为 4，其余为 1，平均度为 1.6。星形图的分布暴露出一个“枢纽”：删除它，所有连接随即断开。许多现实网络（如网页链接）具有“重尾”分布，即少数顶点的度远高于平均值，因此分析时应查看整个分布，而不能只看平均度。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

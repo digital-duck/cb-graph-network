@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shortest Path Algorithm | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="shortest-path-algorithm">Shortest Path Algorithm</h2>
+<h3 id="定义">定义</h3>
+<p>给定带权有向图 $G=(V,E)$，边 $(u,v)$ 的权重为 $w(u,v)$。路径长度是路径上各边权重之和。<strong>最短路径算法</strong>用于求顶点间长度最小的路径。在分组路由中，顶点代表路由器，权重代表链路代价（如时延）。</p>
+<p>Bellman-Ford 算法求源点 $s$ 到各顶点的距离。初始时令 $d(s)=0$，其余为 $\infty$，然后反复对每条边做<strong>松弛</strong>：</p>
+$$d(v)\leftarrow\min\{d(v),\ d(u)+w(u,v)\}$$
+<p>全部边扫描一遍称为一轮，共做 $|V|-1$ 轮。</p>
+<p><strong>定理</strong>：若从 $s$ 出发无法到达任何负权环，则 $|V|-1$ 轮后，$d(v)$ 等于最短距离。</p>
+<p><strong>证明</strong>：对 $k$ 归纳可知，第 $k$ 轮后，$d(v)$ 不大于“至多用 $k$ 条边到达 $v$”的最短长度，因为这种路径的最后一条边在第 $k$ 轮会被松弛。另一方面，有限的 $d(v)$ 总对应某条实际路线的长度。无负环时，总有一条最短路径不重复顶点，至多含 $|V|-1$ 条边。证毕。</p>
+<p>时间复杂度为 $O(|V||E|)$。若第 $|V|$ 轮仍能松弛，则存在从 $s$ 可达的负权环。</p>
+<h3 id="例题">例题</h3>
+<p>有向边及权重为：$S\to A$（4）、$S\to B$（1）、$B\to A$（2）、$A\to C$（1）、$B\to C$（5）。每轮按 $AC, BA, BC, SA, SB$ 的顺序松弛。</p>
+<p>| 轮次 | $d(S)$ | $d(A)$ | $d(B)$ | $d(C)$ | |---|---|---|---|---| | 初始 | 0 | $\infty$ | $\infty$ | $\infty$ | | 1 | 0 | 4 | 1 | $\infty$ | | 2 | 0 | 3 | 1 | 5 | | 3 | 0 | 3 | 1 | 4 |</p>
+<p>因此到 $C$ 的最短距离为 4。记录每次更新时的前驱顶点并回溯，得路径 $S\to B\to A\to C$。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：若数据包最多只能经过 2 条链路，从 $S$ 到 $C$ 的最小代价是多少？</p>
+<p><strong>分析</strong>：上表采用原地更新，一轮内可能连续走过多条边，不能严格限制跳数。应让第 $k$ 轮只读取上一轮的值：</p>
+$$d^{(k)}(v)=\min\Big\{d^{(k-1)}(v),\ \min_{(u,v)\in E}\big[d^{(k-1)}(u)+w(u,v)\big]\Big\}$$
+<p>第 1 轮得 $d(A)=4$、$d(B)=1$、$d(C)=\infty$。第 2 轮：</p>
+$$d^{(2)}(C)=\min\{\infty,\ 4+1,\ 1+5\}=5$$
+<p>故答案为 5，路径是 $S\to A\to C$。可见，限制跳数会改变最优路由。</p>
+<p><strong>练习</strong>：若链路 $B\to A$ 故障且不限跳数，应从初始值重新计算。此时到 $C$ 的最短距离是多少？（答案：5）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

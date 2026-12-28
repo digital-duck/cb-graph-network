@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diameter | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="diameter">Diameter</h2>
+<p><strong>定义。</strong> 设 $G=(V,E)$ 是连通无向图，$d(u,v)$ 表示从 $u$ 到 $v$ 的最短路径长度（无权图中即最少边数）。顶点 $v$ 的<strong>离心率</strong>是它到最远顶点的距离：$e(v)=\max_{u\in V} d(v,u)$。图的<strong>直径</strong>是最大离心率，<strong>半径</strong>是最小离心率：</p>
+$$
+\operatorname{diam}(G)=\max_{v\in V} e(v),\qquad \operatorname{rad}(G)=\min_{v\in V} e(v)
+$$
+<p>注意，直径是“最短路径中最长的那条”，而不是图中最长的路径。若图不连通，通常约定直径为 $\infty$。</p>
+<p><strong>定理。</strong> $\operatorname{rad}(G)\le \operatorname{diam}(G)\le 2\operatorname{rad}(G)$。</p>
+<p><strong>证明。</strong> 左侧由最小值不超过最大值立得。对右侧，取离心率等于半径的中心点 $c$，再取距离等于直径的两点 $u,v$。由三角不等式，</p>
+$$
+d(u,v)\le d(u,c)+d(c,v)\le 2\operatorname{rad}(G)
+$$
+<p>证毕。</p>
+<p><strong>例题。</strong> 五元环 $A\!-\!B\!-\!C\!-\!D\!-\!E\!-\!A$ 上，另在 $C$ 处接一个顶点 $F$。求直径与半径。</p>
+<p>逐点求最远距离，得 $e(A)=e(E)=e(F)=3$，$e(B)=e(C)=e(D)=2$。因此直径为 $3$（例如路径 $F\!-\!C\!-\!B\!-\!A$），半径为 $2$，符合 $2\le 3\le 4$。</p>
+<p><strong>解题应用：网络的最坏延迟。</strong> 七台路由器连成一棵树，边为 $1\!-\!2$、$2\!-\!3$、$3\!-\!4$、$3\!-\!5$、$5\!-\!6$、$6\!-\!7$。每条链路耗时相同，最坏情况下消息要经过几跳？</p>
+<p>一般无权图可从每个顶点各做一次广度优先搜索（BFS），时间为 $O(|V|(|V|+|E|))$。树则只需<strong>两次 BFS</strong>：</p>
+<li>从任一点出发，例如 $4$，找到最远点 $7$（距离 $4$）。</li>
+<li>再从 $7$ 出发，找到最远点 $1$（距离 $5$）。</li>
+<p>所以直径为 $5$ 跳，总时间仅 $O(|V|)$。其依据是：在树中，离任意起点最远的顶点必为某条直径路径的端点。</p>
+<p><strong>易错提醒：</strong> 一般带环图不具备这一性质，两次 BFS 只能保证给出直径的下界。</p>
+<p><strong>举一反三：</strong> 若在上述网络中增加链路 $1\!-\!7$，直径会变为多少？提示：新图含有环，应逐点计算离心率，不能直接套用树的算法。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

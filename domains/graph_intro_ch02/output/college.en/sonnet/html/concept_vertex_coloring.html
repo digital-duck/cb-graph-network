@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertex Coloring | Graph Intro Ch02</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="vertex-coloring">Vertex Coloring</h2>
+<p>A <strong>proper vertex coloring</strong> of a graph $G=(V,E)$ is a function $c: V \to \{1,2,\dots,k\}$ such that $c(u) \neq c(v)$ for every edge $uv \in E$. The "colors" are simply labels. A graph with such a coloring is <strong>$k$-colorable</strong>, and the smallest such $k$ is its <strong>chromatic number</strong>, $\chi(G)$.</p>
+<p>To prove that $\chi(G)=k$, you need two arguments:</p>
+<li><strong>Upper bound:</strong> exhibit a proper coloring with $k$ colors.</li>
+<li><strong>Lower bound:</strong> show that $k-1$ colors cannot work.</li>
+<h3 id="worked-example">Worked Example</h3>
+<p>Find $\chi(C_5)$, where $C_5$ is a cycle with vertices $v_1,\dots,v_5$.</p>
+<p><strong>Lower bound.</strong> With only two colors, they must alternate around the cycle: $1,2,1,2,1$. This makes $v_5$ and $v_1$ both color 1, but they are adjacent. So $\chi(C_5) \ge 3$.</p>
+<p><strong>Upper bound.</strong> The coloring $1,2,1,2,3$ is proper. Therefore $\chi(C_5)=3$.</p>
+<h3 id="a-general-guarantee">A General Guarantee</h3>
+<p>The <strong>greedy algorithm</strong> visits vertices one at a time, giving each the smallest color not used by its already-colored neighbors.</p>
+<p><strong>Theorem.</strong> If $\Delta$ is the maximum degree of $G$, then $\chi(G) \le \Delta + 1$.</p>
+<p><strong>Proof.</strong> When greedy colors a vertex, its neighbors block at most $\Delta$ colors. At least one of the colors $1,\dots,\Delta+1$ is therefore still available. $\blacksquare$</p>
+<p>Greedy is fast, but its result depends on the vertex order. On the path $a-b-c-d$, the order $a,d,b,c$ uses three colors, although two suffice. Finding $\chi(G)$ in general is NP-hard.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>Five exams, $A$ through $E$, must be scheduled. These pairs share students and cannot meet at the same time: $AB, AC, BC, BD, CD, DE$. What is the minimum number of time slots?</p>
+<p><strong>Model.</strong> Exams are vertices, conflicts are edges, and time slots are colors.</p>
+<p><strong>Lower bound.</strong> $A$, $B$, and $C$ are mutually adjacent (a <strong>clique</strong>), so at least 3 slots are required.</p>
+<p><strong>Upper bound.</strong> Apply greedy in alphabetical order:</p>
+<p>| Exam | Colors blocked by neighbors | Assigned slot | |---|---|---| | $A$ | none | 1 | | $B$ | 1 | 2 | | $C$ | 1, 2 | 3 | | $D$ | 2, 3 | 1 | | $E$ | 1 | 2 |</p>
+<p>The bounds match, so exactly <strong>3 slots</strong> are needed: $\{A,D\}$, $\{B,E\}$, and $\{C\}$.</p>
+<p><strong>Strategy to remember:</strong> find a large clique for a lower bound, then construct a coloring for an upper bound. If they agree, you are done. If not, look more closely, as with $C_5$, whose largest clique has size 2 but which needs 3 colors.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch2: Extensions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

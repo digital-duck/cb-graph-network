@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homophily | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="homophily">Homophily</h2>
+<p><strong>同质性</strong>（homophily，也译"同质相吸"）是指人们倾向于与自己相似的人建立并维持更强的关系。相似之处可以是年龄、语言、兴趣、教育背景或价值观。</p>
+<p>判断一个网络是否存在同质性，不能只看"同类之间的连边很多"，因为某一群体人数占优时，随机交友也会产生大量同类连边。正确做法是与<strong>随机基准</strong>比较。</p>
+<p>设网络中两类成员的比例为 $p$ 和 $q=1-p$。若连边两端的类型彼此独立，且各按人数比例随机抽取，则一条边为"跨类型"有两种情形（甲—乙或乙—甲），其概率为</p>
+$$P(\text{跨类型})=pq+qp=2pq$$
+<p>若实际跨类型边的比例<strong>明显低于</strong> $2pq$，说明存在同质性；明显高于它，则说明存在<strong>异质性</strong>（倾向于结交不同类的人）。</p>
+<h3 id="例题">例题</h3>
+<p>某社团有 10 人，其中理科生 6 人、文科生 4 人。社团内共有 12 对好友，其中 3 对是一文一理。是否存在同质性？</p>
+<li>人数比例：$p=0.6$，$q=0.4$。</li>
+<li>随机基准：$2pq=2\times0.6\times0.4=0.48$，即预期约有 $12\times0.48\approx5.8$ 对跨科好友。</li>
+<li>实际比例：$3/12=0.25$。</li>
+<p>实际值远低于 $0.48$，数据显示出同质性倾向。不过样本很小，下正式结论前还应做显著性检验。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题一：</strong> 某校学生按母语分为三组，比例为 $0.5$、$0.3$、$0.2$，跨组好友占全部好友对的 $60\%$。同质性强吗？</p>
+<p>多于两类时，先算"同组"概率，再取补集：</p>
+$$P(\text{跨组})=1-(0.5^2+0.3^2+0.2^2)=0.62$$
+<p>实际值 $0.60$ 与基准 $0.62$ 非常接近，因此几乎看不出整体上的同质性。</p>
+<p><strong>问题二：</strong> 调查发现，吸烟者的朋友往往也吸烟。能否断定"朋友带坏了他"？</p>
+<p>不能。至少有三种解释：</p>
+<li><strong>选择</strong>：先吸烟，后与吸烟者交友；</li>
+<li><strong>社会影响</strong>：先成为朋友，后受影响开始吸烟；</li>
+<li><strong>共同环境</strong>：同一环境因素既促成友谊，又诱发吸烟。</li>
+<p>区分它们需要<strong>追踪数据</strong>：记录友谊何时建立、行为何时改变。若相似性在结交之前就已存在，支持选择；若结交之后双方才逐渐趋同，则提示社会影响，但仍须排除共同环境的作用。这一区分直接影响干预策略：只有当社会影响确实存在时，改变少数人的行为才可能带动其朋友。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

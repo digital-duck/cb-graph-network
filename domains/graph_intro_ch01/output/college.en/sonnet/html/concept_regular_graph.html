@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regular Graph | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="regular-graph">Regular Graph</h2>
+<p><strong>Definition.</strong> The <strong>degree</strong> of a vertex, written $\deg(v)$, is the number of edges touching it. A graph is <strong>$k$-regular</strong> if every vertex has degree $k$. Here we consider simple graphs (no loops or repeated edges). A cycle is 2-regular, the complete graph $K_n$ is $(n-1)$-regular, and the edges and corners of a cube form a 3-regular (<strong>cubic</strong>) graph.</p>
+<p><strong>Key theorem.</strong> A $k$-regular graph with $n$ vertices has edge set $E$ satisfying</p>
+$$|E| = \frac{nk}{2}$$
+<p><em>Proof.</em> Adding all the degrees gives $nk$. This sum counts every edge exactly twice, once from each endpoint, so $nk = 2|E|$. $\blacksquare$</p>
+<p>It follows that $nk$ must be even. Also, $k \le n-1$, since a vertex has only $n-1$ possible neighbors. For whole numbers $n \ge 1$ and $k \ge 0$, these two conditions are also <em>sufficient</em> for a $k$-regular graph to exist.</p>
+<p><strong>Worked example.</strong> Can 10 servers be wired so that each links directly to exactly 3 others?</p>
+<li><strong>Check:</strong> $3 \le 9$, and $nk = 30$ is even, so it is possible.</li>
+<li><strong>Count cables:</strong> $|E| = 30/2 = 15$.</li>
+<li><strong>Construct:</strong> Place servers $0$ through $9$ around a circle. Link each to its two neighbors, then to the server directly opposite ($0$ to $5$, $1$ to $6$, and so on). Each server now has degree $2 + 1 = 3$.</li>
+<p>With 7 servers the task is impossible, because $7 \times 3 = 21$ is odd.</p>
+<p><strong>Problem-solving application.</strong> <em>A regular graph has 24 edges. What are the possible numbers of vertices?</em></p>
+<p>The theorem gives $nk = 48$, and simplicity requires $k \le n-1$. Testing the factor pairs $(n, k)$:</p>
+<li><strong>Valid:</strong> $(48,1)$, $(24,2)$, $(16,3)$, $(12,4)$, $(8,6)$</li>
+<li><strong>Invalid:</strong> $(6,8)$, $(4,12)$, $(3,16)$, $(2,24)$, $(1,48)$, since each degree is too large</li>
+<p>So $n$ can be $8, 12, 16, 24,$ or $48$.</p>
+<p>Notice the strategy: translate the structural condition into an equation, then filter the solutions using constraints. Regular graphs need not be connected; for instance, 24 separate edges form a valid 1-regular graph on 48 vertices.</p>
+<p><strong>Try it.</strong> A bipartite graph splits its vertices into sets $A$ and $B$, with every edge joining the two sets. Show that if it is $k$-regular with $k \ge 1$, then $|A| = |B|$. <em>Hint:</em> count the edges from each side.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

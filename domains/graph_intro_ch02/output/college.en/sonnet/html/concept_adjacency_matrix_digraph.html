@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adjacency Matrix Digraph | Graph Intro Ch02</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="adjacency-matrix-digraph">Adjacency Matrix Digraph</h2>
+<p><strong>Definition.</strong> Let $D$ be a digraph with vertices $1, 2, \dots, n$. Its <strong>adjacency matrix</strong> is the $n \times n$ matrix $A$ whose entry $A_{ij}$ is the number of arcs from vertex $i$ to vertex $j$. Rows represent where arcs start, and columns represent where they end. Because an arc from $i$ to $j$ is not an arc from $j$ to $i$, $A$ need not be symmetric.</p>
+<p>Adding across row $i$ counts the arcs leaving vertex $i$, and adding down column $j$ counts the arcs entering vertex $j$:</p>
+$$
+\text{outdeg}(i) = \sum_{j=1}^{n} A_{ij}, \qquad \text{indeg}(j) = \sum_{i=1}^{n} A_{ij}
+$$
+<p>Every arc is counted exactly once in each total, so the outdegrees and indegrees both sum to the number of arcs.</p>
+<p><strong>Worked example.</strong> A digraph has two parallel arcs $1 \to 2$, and single arcs $1 \to 3$, $2 \to 3$, and $3 \to 1$. Then</p>
+$$
+A = \begin{pmatrix} 0 & 2 & 1 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{pmatrix}
+$$
+<p>The row sums give outdegrees $3, 1, 1$. The column sums give indegrees $1, 2, 2$. Both lists total $5$, the number of arcs.</p>
+<p><strong>Walk-counting theorem.</strong> For every integer $k \ge 1$, the entry $(A^k)_{ij}$ equals the number of directed walks of length $k$ from $i$ to $j$.</p>
+<p><em>Proof.</em> The case $k = 1$ is the definition of $A$. Assume the claim holds for $k$. A walk of length $k+1$ from $i$ to $j$ consists of a walk of length $k$ from $i$ to some vertex $m$, followed by one arc from $m$ to $j$. Summing over all choices of $m$ gives</p>
+$$
+\sum_{m=1}^{n} (A^k)_{im} A_{mj} = (A^{k+1})_{ij}
+$$
+<p>which completes the induction. $\blacksquare$</p>
+<p><strong>Problem-solving application.</strong> <em>How many walks of length 3 start and end at vertex 1?</em></p>
+<p>First square the matrix:</p>
+$$
+A^2 = \begin{pmatrix} 1 & 0 & 2 \\ 1 & 0 & 0 \\ 0 & 2 & 1 \end{pmatrix}
+$$
+<p>You do not need all of $A^3$. Multiply row 1 of $A^2$ by column 1 of $A$:</p>
+$$
+(A^3)_{11} = (1)(0) + (0)(0) + (2)(1) = 2
+$$
+<p>The two walks both follow $1 \to 2 \to 3 \to 1$, each using a different one of the parallel arcs.</p>
+<p><strong>Strategy tip.</strong> To find a <em>source</em> (indegree zero), look for a column of zeros. To find a <em>sink</em> (outdegree zero), look for a row of zeros. This example has neither.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch2: Extensions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

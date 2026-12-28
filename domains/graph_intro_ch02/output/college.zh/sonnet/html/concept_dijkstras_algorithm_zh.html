@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dijkstras Algorithm | Graph Intro Ch02</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="dijkstras-algorithm">Dijkstras Algorithm</h2>
+<p><strong>定义。</strong> 给定边权非负（$w(x,y)\ge 0$）的图和源点 $u$，Dijkstra 算法求出 $u$ 到所有顶点的最短距离。它维护一个已确定最短距离的顶点集合 $S$，以及每个顶点的暂定距离 $d(v)$。初始时 $S$ 为空，$d(u)=0$，其余为 $\infty$。每一步从 $S$ 外取 $d(v)$ 最小的顶点 $v$ 加入 $S$，再对它的每条出边做<strong>松弛</strong>：</p>
+$$d(y)\leftarrow\min\{d(y),\ d(v)+w(v,y)\}$$
+<p><strong>正确性定理。</strong> 顶点 $v$ 被选中时，$d(v)$ 等于真实最短距离 $\delta(u,v)$。</p>
+<p><strong>证明。</strong> 对 $|S|$ 归纳。任取一条从 $u$ 到 $v$ 的路径，设 $(x,y)$ 是它第一次离开 $S$ 的边。由归纳假设和松弛操作，$d(y)\le\delta(u,x)+w(x,y)$。由于边权非负，整条路径长度不小于 $d(y)$，而 $d(y)\ge d(v)$。所以没有路径比 $d(v)$ 更短。（起始步 $d(u)=0$ 显然成立。）</p>
+<p><strong>例题。</strong> 有向边为：$u\to a$（4），$u\to b$（1），$b\to a$（2），$a\to c$（1），$b\to c$（5），$c\to d$（3）。</p>
+<p>| 选中顶点 | $d(a)$ | $d(b)$ | $d(c)$ | $d(d)$ | |---|---|---|---|---| | $u$ | 4 | 1 | ∞ | ∞ | | $b$ | 3 | 1 | 6 | ∞ | | $a$ | 3 | 1 | 4 | ∞ | | $c$ | 3 | 1 | 4 | 7 | | $d$ | 3 | 1 | 4 | 7 |</p>
+<p>记录每次更新时的前驱顶点，倒推即得最短路径 $u\to b\to a\to c\to d$。</p>
+<p><strong>复杂度。</strong> 设顶点数为 $V$，边数为 $E$。用数组查找最小值需 $O(V^2+E)$；用二叉堆需 $O((V+E)\log V)$，更适合稀疏图。</p>
+<p><strong>解题应用：最可靠路径。</strong> 链路 $u\to a$、$a\to t$、$u\to t$ 的成功概率分别为 0.9、0.8、0.7，各链路相互独立。如何使传输成功率最大？</p>
+<p>路径成功率是概率的<strong>乘积</strong>，而算法处理的是<strong>和</strong>。令 $w=-\ln p$。因为 $0<p\le 1$，所以 $w\ge 0$，且最小化 $\sum w$ 等价于最大化 $\prod p$。经 $a$ 的路径成功率为 $0.9\times0.8=0.72>0.7$，应选 $u\to a\to t$。</p>
+<p><strong>易错点。</strong> 若有边 $u\to a$（2），$u\to b$（3），$b\to a$（−2），算法会先确定 $d(a)=2$，但真实最短距离是 1。出现负权边时，应改用 Bellman–Ford 算法。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch2: Extensions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

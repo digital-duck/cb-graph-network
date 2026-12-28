@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Center Of Graph | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-graph-network/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="center-of-graph">Center Of Graph</h2>
+<h3 id="定义">定义</h3>
+<p>设 $G=(V,E)$ 为连通无向图，$d(u,v)$ 表示两顶点间最短路的边数。顶点 $v$ 的<strong>离心率</strong>是它到最远顶点的距离：</p>
+$$e(v)=\max_{u\in V} d(v,u)$$
+<p>离心率的最小值称为<strong>半径</strong> $r=\min_{v\in V}e(v)$，最大值称为<strong>直径</strong>。<strong>图的中心</strong>是所有离心率等于半径的顶点之集：</p>
+$$C(G)=\{v\in V : e(v)=r\}$$
+<p>注意，中心最小化的是“到最远顶点的距离”，而不是到各顶点的距离之和（后者定义的是图的<strong>中位点</strong>）。</p>
+<h3 id="例题">例题</h3>
+<p>树的边为 $AB, BC, CD, DE, EF, CG$，求其中心。</p>
+<p>对每个顶点做一次广度优先搜索（BFS），取最大距离：</p>
+<p>| 顶点 | A | B | C | D | E | F | G | |---|---|---|---|---|---|---|---| | 离心率 | 5 | 4 | 3 | 3 | 4 | 5 | 4 |</p>
+<p>因此 $r=3$，$C(G)=\{C,D\}$，直径为 $5$。</p>
+<pre class="mermaid">graph LR
+    A["A：5"] --- B["B：4"]
+    B --- C["C：3（中心）"]
+    C --- D["D：3（中心）"]
+    D --- E["E：4"]
+    E --- F["F：5"]
+    C --- G["G：4"]</pre>
+<p><em>图中数字为各顶点的离心率，中心由相邻的两个顶点 C 和 D 组成。</em></p>
+<h3 id="定理-若尔当-jordan">定理（若尔当，Jordan）</h3>
+<p><strong>树的中心恰为一个顶点，或两个相邻顶点。</strong></p>
+<p><strong>证明：</strong> 设树至少有 3 个顶点。树中距任一顶点最远的点必是叶子，所以同时删去所有叶子后，每个剩余顶点的离心率恰好减 $1$。又因叶子的离心率比其邻居大 $1$，叶子不可能属于中心。故删叶操作保持中心不变。反复删除，最终只剩一个顶点或一条边。$\blacksquare$</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> 上述树表示 7 个村庄的道路网，每条路长 1 公里。消防站应建在哪里，才能使最远村庄的距离最短？</p>
+<p><strong>解法（剥叶法）：</strong></p>
+<li>第一轮删去叶子 $A, F, G$，剩下路径 $B\!-\!C\!-\!D\!-\!E$。</li>
+<li>第二轮删去叶子 $B, E$，剩下边 $C\!-\!D$。</li>
+<p>所以消防站建在 $C$ 或 $D$ 均可，最远距离为 $3$ 公里。</p>
+<p><strong>复杂度：</strong> 设顶点数为 $n$，边数为 $m$。剥叶法用队列维护各顶点的度数，只需 $O(n)$ 时间，但仅适用于树。一般无权图可能含环，需从每个顶点做 BFS，总时间为 $O(n(n+m))$，且中心可能多于两个顶点。例如环 $C_n$ 中，所有顶点都在中心。</p>
+<p><strong>自测：</strong> 路径图 $P_n$ 的中心有几个顶点？（答：$n$ 为奇数时 1 个，为偶数时 2 个。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

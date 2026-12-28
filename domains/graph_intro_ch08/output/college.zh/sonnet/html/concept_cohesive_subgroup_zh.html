@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cohesive Subgroup | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-graph-network/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="cohesive-subgroup">Cohesive Subgroup</h2>
+<p><strong>凝聚子群</strong>（cohesive subgroup）是社会网络中联系紧密的一群人，例如家庭、朋友圈或小团体。用图来表示时，节点代表人，边代表关系，凝聚子群就是内部连边明显密集的节点集合。</p>
+<p>“紧密”有不同的数学标准。最严格的是<strong>团</strong>（clique）：子群中任意两人都直接相连，且无法再加入他人而保持这一性质（通常要求至少3人）。现实中的群体很少如此完美，因此常用以下放宽标准（设子群有 $n_s$ 人）：</p>
+<li><strong>k-丛</strong>（k-plex）：每人在群内至少与 $n_s-k$ 人相连。</li>
+<li><strong>k-核</strong>（k-core）：每人在群内至少与 $k$ 人相连，且该集合是满足此条件的极大集合。</li>
+<p>也可以用<strong>密度</strong>衡量紧密程度，即实际边数 $m_s$ 占可能边数的比例：</p>
+$$
+\Delta = \frac{2m_s}{n_s(n_s-1)}
+$$
+<h3 id="例题">例题</h3>
+<p>五名学生甲、乙、丙、丁、戊的好友关系如下图所示。</p>
+<pre class="mermaid">graph LR
+    A[甲] --- B[乙]
+    A --- C[丙]
+    A --- D[丁]
+    B --- C
+    B --- D
+    C --- D
+    D --- E[戊]</pre>
+<p><em>图：甲、乙、丙、丁两两相连，戊仅与丁相连。</em></p>
+<p><strong>问</strong>：{甲, 乙, 丙, 丁} 是否为团？加入戊后密度如何变化？</p>
+<p><strong>解</strong>：4人最多有 $\frac{4\times3}{2}=6$ 条边，这6条边全部存在，故 $\Delta=1$。戊不与甲、乙、丙相连，无法加入，所以该集合是团。加入戊后共有7条边，可能边数为10，$\Delta=0.7$。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：社团要选一个“核心小组”推广活动，要求每人在组内至少认识3人。应如何找出？</p>
+<p><strong>方法</strong>（k-核剥离法，取 $k=3$）：</p>
+<li>删去度数小于3的节点及其连边。</li>
+<li>重新计算剩余节点的度数。</li>
+<li>重复以上步骤，直到没有节点需要删除。</li>
+<p>本例中，戊的度数为1，先被删去；丁的度数随之从4降为3，仍满足要求。最终得到 {甲, 乙, 丙, 丁}。</p>
+<p><strong>检验与反思</strong>：假如甲与乙闹翻（删去这条边），甲、乙在组内只剩2个熟人，会先后被删去，丙、丁随后也不达标，结果为空集。但此时原4人组仍是一个2-丛（每人至少认识 $4-2=2$ 人），密度为 $5/6$。可见结论依赖于所选标准：解题时应先明确“紧密”指什么，是要求人人互识、允许少量缺失，还是只要求每人有足够多的熟人。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

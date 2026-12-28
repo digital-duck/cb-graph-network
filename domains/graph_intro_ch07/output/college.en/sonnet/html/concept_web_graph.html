@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Graph | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="web-graph">Web Graph</h2>
+<p><strong>Definition.</strong> The <strong>web graph</strong> is a directed graph $G = (V, E)$ in which each vertex in $V$ is a web page and each arc $(u, v) \in E$ means that page $u$ contains a hyperlink to page $v$. Direction matters: a link from $u$ to $v$ does not imply a link back.</p>
+<p>The <strong>out-degree</strong> $d^{+}(v)$ counts the links leaving page $v$, and the <strong>in-degree</strong> $d^{-}(v)$ counts the links pointing to it. Every arc leaves exactly one page and enters exactly one page, so</p>
+$$
+\sum_{v \in V} d^{+}(v) = \sum_{v \in V} d^{-}(v) = |E|
+$$
+<p>A <strong>directed path</strong> follows arcs in their forward direction. A <strong>strongly connected component</strong> is a maximal set of pages in which every page can reach every other by a directed path.</p>
+<p><strong>Worked example.</strong> Consider four pages $P, Q, R, S$ with arcs</p>
+$$
+E = \{(P,Q),\ (P,R),\ (Q,R),\ (R,P),\ (S,R)\}
+$$
+<p>| Page | Links to | Out-degree | In-degree | |---|---|---|---| | $P$ | $Q, R$ | 2 | 1 | | $Q$ | $R$ | 1 | 1 | | $R$ | $P$ | 1 | 3 | | $S$ | $R$ | 1 | 0 |</p>
+<p>Both degree columns sum to $5 = |E|$, which is a quick check that no link was missed. Page $R$ receives the most links, suggesting that it is prominent. Page $S$ links out, but no page links to it.</p>
+<p><strong>Problem-solving application.</strong> A <em>web crawler</em> discovers pages by starting at a seed page and following links.</p>
+<p><em>Problem:</em> Which pages are found from seed $P$? What is the fewest number of new links that would let a crawler find every page from any seed?</p>
+<p><em>Solution:</em> Use breadth-first search.</p>
+<li>Start with $\{P\}$.</li>
+<li>Following the links from $P$ discovers $Q$ and $R$.</li>
+<li>The links from $Q$ and $R$ lead only to pages already found, so the search stops.</li>
+<p>The crawler finds $\{P, Q, R\}$ and misses $S$. These three pages form one strongly connected component, through the cycle $P \to Q \to R \to P$. Page $S$ forms a component by itself.</p>
+<p>To make the whole graph strongly connected, $S$ needs at least one incoming link, so at least one new arc is necessary. Adding $(R, S)$ is also sufficient: $R$ can now reach $S$, and $S$ already links to $R$. The answer is <strong>one link</strong>.</p>
+<p><strong>Why efficiency matters.</strong> With adjacency lists, breadth-first search takes $O(|V| + |E|)$ time. An adjacency matrix would require examining up to $|V|^2$ entries. Because a typical page links to only a tiny fraction of all pages, the web graph is <em>sparse</em>, and adjacency lists are far more practical.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

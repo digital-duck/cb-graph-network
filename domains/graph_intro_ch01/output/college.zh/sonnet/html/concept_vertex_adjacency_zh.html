@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertex Adjacency | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="vertex-adjacency">Vertex Adjacency</h2>
+<p><strong>顶点邻接</strong>（简称邻接）描述图中两个顶点是否由一条边直接相连。设 $G=(V,E)$ 是简单无向图（无自环、无重边），若 $\{u,v\}\in E$，则称顶点 $u$ 与 $v$ 邻接。顶点 $v$ 的<strong>邻居集</strong>为</p>
+$$
+N(v)=\{u\in V : \{u,v\}\in E\}
+$$
+<p>$v$ 的度数就是邻居的个数：$\deg(v)=|N(v)|$。在简单无向图中，邻接关系是对称的（$u\in N(v)$ 当且仅当 $v\in N(u)$），任何顶点都不与自身邻接，而且邻接一般<strong>不具有传递性</strong>。</p>
+<h3 id="例题">例题</h3>
+<p>设 $V=\{A,B,C,D,E\}$，边为 $AB, AC, BC, BD, DE$。逐条读边，并把两个端点互相记入对方的邻居集：</p>
+<p>| 顶点 | 邻居集 | 度数 | |---|---|---| | $A$ | $\{B,C\}$ | 2 | | $B$ | $\{A,C,D\}$ | 3 | | $C$ | $\{A,B\}$ | 2 | | $D$ | $\{B,E\}$ | 2 | | $E$ | $\{D\}$ | 1 |</p>
+<p>检验：每条边恰好为两个端点各贡献 1 度，因此有握手定理</p>
+$$
+\sum_{v\in V}\deg(v)=2|E|
+$$
+<p>本例中 $2+3+2+2+1=10=2\times 5$。注意 $A$ 与 $B$ 邻接，$B$ 与 $D$ 邻接，但 $A$ 与 $D$ 并不邻接。</p>
+<h3 id="解题应用-好友推荐">解题应用：好友推荐</h3>
+<p>把用户看作顶点，好友关系看作边。要向 $A$ 推荐“好友的好友”，需排除 $A$ 本人和已有好友：</p>
+$$
+R(A)=\Big(\bigcup_{u\in N(A)} N(u)\Big)\setminus \big(N(A)\cup\{A\}\big)
+$$
+<li>好友为 $N(A)=\{B,C\}$。</li>
+<li>合并好友的邻居集：$N(B)\cup N(C)=\{A,B,C,D\}$。</li>
+<li>排除 $\{A,B,C\}$，得 $R(A)=\{D\}$。</li>
+<p>候选人可按共同好友数 $|N(A)\cap N(D)|=1$ 排序。</p>
+<p><strong>算法选择：</strong> 记 $n=|V|$，$m=|E|$。邻接矩阵占用 $O(n^2)$ 空间，判断两点是否邻接只需 $O(1)$，但列出某点的邻居需要 $O(n)$。邻接表占用 $O(n+m)$ 空间，列出邻居只需 $O(\deg(v))$。社交网络通常很稀疏（$m$ 远小于 $n^2$），因此适合用邻接表；若用哈希集合存储每个邻居集，判断邻接的期望时间也是 $O(1)$。</p>
+<p><strong>练习：</strong> 在例题中添加边 $CD$，重新求 $R(A)$，以及 $A$ 与 $D$ 的共同好友数。（答案：$\{D\}$；2。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

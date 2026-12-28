@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ranked Prestige | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="ranked-prestige">Ranked Prestige</h2>
+<p><strong>Definition.</strong> Simply counting nominations (in-degree) treats every nominator as equal. <strong>Ranked prestige</strong> instead makes a nomination from a prestigious vertex count for more. Let $W$ be the weight matrix, where $w_{ij} \ge 0$ is the weight of the nomination from vertex $i$ to vertex $j$. The prestige $p_j$ satisfies</p>
+$$
+p_j = \frac{1}{\lambda}\sum_{i} w_{ij}\,p_i \qquad \Longleftrightarrow \qquad W^{T}\mathbf{p} = \lambda\,\mathbf{p}.
+$$
+<p>So $\mathbf{p}$ is an eigenvector of the transposed weight matrix (equivalently, a left eigenvector of $W$).</p>
+<p><strong>When is the ranking well defined?</strong> The Perron–Frobenius theorem says that if the directed graph is strongly connected (every vertex can reach every other), then the largest eigenvalue $\lambda$ has an eigenvector with all entries positive, unique up to scaling. We scale it so the entries sum to 1.</p>
+<p><strong>Worked example.</strong> Each vertex has one unit of endorsement to distribute. A splits it equally between B and C, B gives all of it to C, and C gives all of it to A. Because every row of $W$ sums to 1, $\lambda = 1$:</p>
+$$
+p_A = p_C, \qquad p_B = \tfrac12 p_A, \qquad p_C = \tfrac12 p_A + p_B.
+$$
+<p>Normalizing gives $(p_A, p_B, p_C) = (0.4,\ 0.2,\ 0.4)$. Notice that A ties with C despite having only one nominator, because that nominator is highly prestigious and gives A its full support.</p>
+<p><strong>Problem-solving application.</strong> Suppose C now splits its endorsement equally between A and B. Who gains?</p>
+$$
+p_A = \tfrac12 p_C, \qquad p_B = \tfrac12 p_A + \tfrac12 p_C, \qquad p_C = \tfrac12 p_A + p_B.
+$$
+<p>Setting $p_C = 4$ gives $p_A = 2$ and $p_B = 3$, so the normalized scores are $(2/9,\ 3/9,\ 4/9)$. B rises from $0.20$ to about $0.33$, while A falls from $0.40$ to about $0.22$. One redirected edge changes the whole ranking.</p>
+<p><strong>Computing it at scale.</strong> For large networks, use <strong>power iteration</strong>: start with equal scores, repeatedly compute</p>
+$$
+\mathbf{p}^{(t+1)} = \frac{W^{T}\mathbf{p}^{(t)}}{\lVert W^{T}\mathbf{p}^{(t)} \rVert_1},
+$$
+<p>and stop when the scores barely change. Convergence is guaranteed if the graph is strongly connected and its cycle lengths share no common divisor greater than 1. Before trusting a ranking, check these conditions: a group that receives nominations but gives none outside itself can absorb all the prestige. PageRank addresses this problem by adding a damping factor.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

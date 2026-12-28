@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perfect Matching | Graph Intro Ch03</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="perfect-matching">Perfect Matching</h2>
+<p><strong>Definition.</strong> A <em>matching</em> in a graph $G = (V, E)$ is a set of edges $M \subseteq E$ in which no two edges share a vertex. A matching is <strong>perfect</strong> if every vertex is incident with an edge of $M$, so each vertex has exactly one partner. Each edge covers two vertices, so</p>
+$$
+|M| = \frac{|V|}{2}
+$$
+<p>An even number of vertices is therefore <em>necessary</em>, but it is not <em>sufficient</em>. In a star with one center joined to three leaves, every edge uses the center, so only one leaf can be matched.</p>
+<p><strong>Worked example.</strong> Let $G$ have vertices $A, B, C, D, E, F$ and edges $AB, AD, BC, CD, CE, DF$. Find a perfect matching.</p>
+<p>The key technique is to <strong>look for forced edges</strong>, starting with vertices of degree 1.</p>
+<li>$F$ has only one neighbor, so $DF$ must be in $M$. Delete $D$ and $F$.</li>
+<li>$E$ has only one neighbor, so $CE$ must be in $M$. Delete $C$ and $E$.</li>
+<li>Only $A$ and $B$ remain, joined by $AB$.</li>
+<p>Thus $M = \{DF, CE, AB\}$. It covers all six vertices, and because every choice was forced, it is the only perfect matching.</p>
+<p><strong>Proving none exists.</strong> Failing to find a matching by trial and error proves nothing. Tutte's theorem gives the exact test. Let $\text{odd}(G - S)$ be the number of connected components with an odd number of vertices after deleting the vertex set $S$.</p>
+<p><strong>Theorem (Tutte).</strong> $G$ has a perfect matching if and only if, for every $S \subseteq V$,</p>
+$$
+\text{odd}(G - S) \le |S|
+$$
+<p><em>Why it is necessary:</em> each odd component cannot be matched entirely within itself, so at least one of its vertices must pair with a vertex in $S$. Different components need different partners. (The converse is substantially harder to prove.)</p>
+<p>For the star, choosing $S$ as the center leaves three odd components, and $3 > 1$.</p>
+<p><strong>Problem-solving application.</strong> Remove two opposite corners from an $8 \times 8$ chessboard. Can 31 dominoes tile the remaining 62 squares?</p>
+<p><em>Model it:</em> make each square a vertex and join squares that share a side. A domino is an edge, so a tiling is exactly a perfect matching.</p>
+<p><em>Solve it:</em> every edge joins a black square to a white square, so a perfect matching requires equal numbers of each color. Opposite corners have the same color, leaving 32 of one color and 30 of the other. <strong>No tiling exists.</strong></p>
+<p><strong>Strategy:</strong> to show existence, construct a matching using forced edges. To show impossibility, find an imbalance, either in the two colors of a bipartite graph or in a set $S$ that violates Tutte's condition.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch3: Network traversal (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

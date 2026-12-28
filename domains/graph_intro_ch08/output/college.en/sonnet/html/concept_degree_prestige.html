@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Degree Prestige | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="degree-prestige">Degree Prestige</h2>
+<p><strong>Definition.</strong> In a directed network, an arc $j \to i$ can be read as "$j$ chooses, cites, or follows $i$." The <strong>degree prestige</strong> of vertex $i$ is its indegree, the number of arcs pointing <em>into</em> it. With adjacency matrix $A$, where $A_{ji} = 1$ if the arc $j \to i$ exists and $0$ otherwise,</p>
+$$d_{\text{in}}(i) = \sum_{j=1}^{n} A_{ji}$$
+<p>To compare networks of different sizes, divide by the largest possible indegree, $n-1$ (assuming no self-loops or repeated arcs):</p>
+$$P_D(i) = \frac{d_{\text{in}}(i)}{n-1}, \qquad 0 \le P_D(i) \le 1$$
+<p>Outgoing arcs do not count: you cannot raise your own degree prestige by choosing others.</p>
+<p><strong>Worked example.</strong> Five students each name whom they would ask for calculus help. The arcs are $B \to A$, $C \to A$, $D \to A$, $A \to E$, $B \to C$, and $D \to C$.</p>
+<p>| Vertex | Incoming from | $d_{\text{in}}$ | $P_D$ | |---|---|---|---| | A | B, C, D | 3 | 0.75 | | B | none | 0 | 0 | | C | B, D | 2 | 0.50 | | D | none | 0 | 0 | | E | A | 1 | 0.25 |</p>
+<p>Student A is the most prestigious. As a check, the indegrees sum to $6$, the number of arcs. This always holds, because every arc enters exactly one vertex:</p>
+$$\sum_{i=1}^{n} d_{\text{in}}(i) = m$$
+<p><strong>Problem-solving application.</strong></p>
+<p><em>Problem 1.</em> Account X has 30 followers within a network of 101 accounts. Account Y has 10 followers within a network of 21. Which is more prestigious relative to its network?</p>
+<p><em>Solution.</em> $P_D(X) = 30/100 = 0.30$, while $P_D(Y) = 10/20 = 0.50$. Although X has more followers, Y is followed by a larger share of its potential audience.</p>
+<p><em>Problem 2.</em> How would you compute every vertex's prestige from a list of $m$ arcs?</p>
+<p><em>Solution.</em> Start a counter at zero for each vertex. For each arc $j \to i$, add one to the counter for $i$. Then divide each counter by $n-1$. This takes $O(n+m)$ time, much faster than scanning a full $n \times n$ matrix when the network is sparse.</p>
+<p><strong>Interpreting the result.</strong> Degree prestige treats every incoming arc equally. In the example, E is chosen only by A, the most prestigious student, yet ranks below C. It also ignores indirect support and can be inflated by fake accounts. When <em>who</em> endorses a vertex matters, use a recursive measure such as PageRank. Also check what an arc means: if it records "distrusts," a high indegree signals notoriety, not prestige.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

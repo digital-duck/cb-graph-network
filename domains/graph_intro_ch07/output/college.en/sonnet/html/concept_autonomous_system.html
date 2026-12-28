@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autonomous System | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="autonomous-system">Autonomous System</h2>
+<p>An <strong>autonomous system (AS)</strong> is a collection of IP networks under one administration that presents a single, clearly defined routing policy to the rest of the Internet. Internet service providers, universities, and cloud companies commonly run their own. Each AS is identified by a 32-bit <strong>AS number</strong> (originally 16-bit).</p>
+<p>At this scale, the Internet is a graph $G = (V, E)$: each vertex in $V$ is an AS, and each edge in $E$ is a connection between neighboring ASes. Neighbors exchange routes using the <strong>Border Gateway Protocol (BGP)</strong>. Each route advertisement carries an <strong>AS path</strong>, the list of ASes leading to the destination.</p>
+<p>Edges usually reflect business relationships. A <em>customer</em> pays a <em>provider</em> for access, while <em>peers</em> exchange their own and their customers' traffic, typically without payment. A common policy model says:</p>
+<li><strong>Choosing:</strong> prefer routes learned from customers, then peers, then providers. Among equally preferred routes, favor the shorter AS path.</li>
+<li><strong>Exporting:</strong> advertise customer routes to everyone, but advertise peer and provider routes only to customers.</li>
+<p>Therefore, BGP does not simply find shortest paths.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>AS A hears two routes to a destination in AS E:</p>
+<p>| Learned from | Relationship to A | AS path | |---|---|---| | B | provider | B, E | | C | customer | C, D, E |</p>
+<p>A selects the route through C, even though it is longer, because customer routes earn revenue while provider routes cost money. Since this is a customer route, A may advertise it to all its neighbors, adding itself to the front: A, C, D, E.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem.</strong> AS Y buys service from two providers, X and W. Can X reach W by sending traffic through Y?</p>
+<p><strong>Solution.</strong> Apply the export rule. Y learns routes to W from a provider, so Y may advertise them only to its customers. X is Y's provider, not its customer, so X never receives this route from Y. The path X, Y, W is forbidden; otherwise Y would be paying to carry traffic between its own providers.</p>
+<p>This generalizes to the <strong>valley-free property</strong>. Under these export rules, a path climbs zero or more customer-to-provider links, crosses at most one peer link, then descends zero or more provider-to-customer links. To test any path, label each hop "up," "across," or "down." After going across or down, you can never go up or across again.</p>
+<p><strong>Loop check.</strong> If A receives an advertisement whose AS path already contains A, it rejects the route. This simple test prevents A from forwarding traffic along a path that leads back to itself.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

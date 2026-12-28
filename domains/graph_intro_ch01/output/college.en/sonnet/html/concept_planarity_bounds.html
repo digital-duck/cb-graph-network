@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planarity Bounds | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="planarity-bounds">Planarity Bounds</h2>
+<p>A graph is <strong>planar</strong> if it can be drawn in the plane with no edges crossing. <strong>Planarity bounds</strong> are limits on the number of edges a planar graph can have. A graph that exceeds its limit cannot be planar.</p>
+<p>The starting point is <strong>Euler's formula</strong>. A connected planar drawing with $n$ vertices, $m$ edges, and $f$ faces (including the outer face) satisfies</p>
+$$n - m + f = 2$$
+<p><strong>Theorem.</strong> Let $G$ be a simple planar graph with $n \ge 3$ vertices. Then $m \le 3n-6$. If $G$ also has no triangles, then $m \le 2n-4$.</p>
+<p><strong>Proof.</strong> First suppose $G$ is connected. Each edge contributes two sides to the face boundaries, and each boundary has length at least 3. Hence $3f \le 2m$. Substituting $f = 2-n+m$ gives $m \le 3n-6$. Without triangles, each boundary has length at least 4, so $4f \le 2m$, which gives $m \le 2n-4$. If $G$ is disconnected, add edges joining its components. This preserves planarity, creates no triangles, and only increases $m$. $\blacksquare$</p>
+<h3 id="worked-example">Worked Example</h3>
+<p><strong>The complete graph on five vertices, $K_5$:</strong> here $n=5$ and $m=10$. The bound allows at most $3(5)-6=9$ edges, so $K_5$ is nonplanar.</p>
+<p><strong>The utility graph $K_{3,3}$:</strong> here $n=6$ and $m=9$. The general bound allows 12 edges, so it reveals nothing. However, $K_{3,3}$ is bipartite and therefore has no triangles. The sharper bound allows only $2(6)-4=8$ edges, so $K_{3,3}$ is nonplanar.</p>
+<p><strong>Larger graphs:</strong> deleting edges or vertices from a crossing-free drawing never creates a crossing, so every subgraph of a planar graph is planar. Therefore any graph containing $K_5$ or $K_{3,3}$ as a subgraph is nonplanar.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>To test a graph, count edges first, then look for forbidden structures.</p>
+<li><strong>Ten vertices, 25 edges.</strong> Since $25 > 24$, the graph is nonplanar. At least one edge must be removed to make it planar, and possibly more.</li>
+<li><strong>$K_{3,4}$, with 7 vertices and 12 edges.</strong> It passes $12 \le 15$, but it is triangle-free and $12 > 10$, so it is nonplanar.</li>
+<li><strong>$K_5$ with one edge split by a new vertex.</strong> Now $n=6$ and $m=11 \le 12$. The test is inconclusive, yet the graph is still nonplanar: a drawing of it without crossings would also be a drawing of $K_5$.</li>
+<p>The key logic is that these bounds are <strong>necessary, not sufficient</strong>. Violating one proves nonplanarity, but satisfying it proves nothing. To show that a graph is planar, exhibit a crossing-free drawing. <strong>Kuratowski's theorem</strong> gives the complete criterion: a graph is planar exactly when it contains no subdivision of $K_5$ or $K_{3,3}$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expected Vertex Degree | Graph Intro Ch06</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="expected-vertex-degree">Expected Vertex Degree</h2>
+<p><strong>Definition.</strong> In the Erdős–Rényi random graph $G(n,p)$ there are $n$ labeled vertices, and each of the $\binom{n}{2}$ possible edges is included independently with probability $p$. The <strong>degree</strong> of a vertex $v$, written $\deg(v)$, is the number of edges touching it. The <strong>expected degree</strong> is its average value over all graphs the model can produce.</p>
+<p><strong>Theorem.</strong> For every vertex $v$ in $G(n,p)$,</p>
+$$
+E[\deg(v)] = p(n-1).
+$$
+<p><strong>Proof.</strong> Vertex $v$ can connect to each of the other $n-1$ vertices. For each such vertex $u$, define an indicator variable $X_u$ that equals $1$ if edge $uv$ is present and $0$ otherwise, so $E[X_u] = p$. Then $\deg(v) = \sum_{u \neq v} X_u$. By linearity of expectation,</p>
+$$
+E[\deg(v)] = \sum_{u \neq v} E[X_u] = p(n-1). \qquad \blacksquare
+$$
+<p>Since the indicators are also independent, the degree follows a binomial distribution, $\deg(v) \sim \text{Binomial}(n-1, p)$, with variance $(n-1)p(1-p)$.</p>
+<p><strong>Worked example.</strong> A network has $n = 101$ computers, and each pair is linked with probability $p = 0.08$. The expected number of links per computer is $0.08 \times 100 = 8$. The variance is $100 \times 0.08 \times 0.92 = 7.36$, giving a standard deviation of about $2.71$. A computer with 7 to 9 links is therefore unremarkable, while one with 25 links would be extremely surprising under this model.</p>
+<p><strong>Problem-solving application.</strong> You want to simulate a social network of $n = 5001$ people in which each person has 20 friends on average. What value of $p$ should you use, and how many friendships should you expect in total?</p>
+<p><em>Step 1: Solve for the edge probability.</em></p>
+$$
+p = \frac{20}{n-1} = \frac{20}{5000} = 0.004
+$$
+<p><em>Step 2: Count edges.</em> Adding all degrees counts each edge twice, so the number of edges $M$ satisfies $\sum_v \deg(v) = 2M$. Taking expectations,</p>
+$$
+E[M] = \frac{n \cdot p(n-1)}{2} = \frac{5001 \times 20}{2} = 50{,}010.
+$$
+<p><em>Step 3: Interpret.</em> The result $p(n-1)$ is an average, not a guarantee. Individual people will have more or fewer than 20 friends.</p>
+<p><strong>Key insight.</strong> If $p$ stays fixed as $n$ grows, the expected degree grows without bound. To model sparse networks with a constant average degree $c$, choose $p = \frac{c}{n-1}$. In this regime, the degree distribution approaches a Poisson distribution with mean $c$ as $n \to \infty$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch6: Random networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

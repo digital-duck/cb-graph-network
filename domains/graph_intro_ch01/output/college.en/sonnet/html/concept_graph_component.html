@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph Component | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-graph-network/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="graph-component">Graph Component</h2>
+<p><strong>Definition.</strong> A <em>component</em> (or <em>connected component</em>) of an undirected graph $G=(V,E)$ is a maximal connected subgraph of $G$. <em>Connected</em> means every pair of its vertices is joined by a path. <em>Maximal</em> means it is not contained in any larger connected subgraph, so you cannot add another vertex or edge of $G$ and keep it connected.</p>
+<p>Define $u \sim v$ to mean that $G$ has a path from $u$ to $v$. This relation is reflexive (a path of length zero), symmetric (reverse the path), and transitive (join two paths, which gives a walk that contains a path). It is therefore an equivalence relation, and its classes are the vertex sets of the components. Consequently, every vertex belongs to exactly one component, and no edge runs between two components.</p>
+<p><strong>Worked example.</strong> Let $V=\{1,\dots,7\}$ and $E=\{12, 23, 13, 45, 56\}$.</p>
+<li>Starting at vertex 1, we reach $\{1,2,3\}$.</li>
+<li>The smallest unvisited vertex, 4, reaches $\{4,5,6\}$.</li>
+<li>Vertex 7 has no edges, so $\{7\}$ is its own component.</li>
+<pre class="mermaid">graph LR
+  subgraph C1
+    n1((1)) --- n2((2))
+    n2 --- n3((3))
+    n1 --- n3
+  end
+  subgraph C2
+    n4((4)) --- n5((5))
+    n5 --- n6((6))
+  end
+  subgraph C3
+    n7((7))
+  end</pre>
+<p><em>A graph with seven vertices and three components.</em></p>
+<p>Note that the path on vertices 4 and 5 alone is connected but <em>not</em> a component, because it can be extended to include vertex 6.</p>
+<p><strong>Problem-solving application.</strong> A network has 10 computers and 6 cables. What is the minimum number of components, and how many additional cables are needed to connect everything?</p>
+<p>Start with 10 isolated vertices, which form 10 components. Each added edge either merges two components (reducing the count by 1) or lies within one (no change). Hence</p>
+$$c \ge n - m,$$
+<p>where $c$ is the number of components, $n$ the number of vertices, and $m$ the number of edges. Here $c \ge 10-6=4$, with equality exactly when no cable creates a cycle. Connecting $c$ components requires at least $c-1$ new cables, so even the best layout needs $3$ more. This matches the fact that a connected graph on $n$ vertices needs at least $n-1$ edges.</p>
+<p><strong>Computing components.</strong> Run a breadth-first or depth-first search from any unvisited vertex, label everything reached, and repeat until all vertices are labeled. The number of searches started equals $c$. With adjacency lists, this takes $O(n+m)$ time, since each vertex is processed once and each edge is examined twice.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

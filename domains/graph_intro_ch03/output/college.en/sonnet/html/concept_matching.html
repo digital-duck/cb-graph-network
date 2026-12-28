@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matching | Graph Intro Ch03</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="matching">Matching</h2>
+<p><strong>Definition.</strong> A <em>matching</em> in a graph $G=(V,E)$ is a subset $M \subseteq E$ in which no two edges share an endpoint. An edge of $M$ <em>covers</em> its two endpoints. When $M$ covers every vertex, it pairs them all off using exactly $|V|/2$ edges, so $|V|$ must be even. If edges carry weights, we can ask which of these complete pairings has the smallest total weight.</p>
+<p><strong>Why it matters for the Chinese postman problem.</strong> A postman must travel every street at least once and return to the start. A connected graph has such a closed route with no repeats exactly when every vertex has even degree. Otherwise, some streets must be walked more than once.</p>
+<p>Since $\sum_{v} \deg(v) = 2|E|$, the number of odd-degree vertices is even. We can therefore pair them up. Build a complete graph on the odd vertices, weight each edge by the shortest-path distance in $G$ between its endpoints, and find the cheapest matching that covers every vertex. Duplicating the streets along the path for each matched pair makes every degree even at the least extra cost.</p>
+<p><strong>Worked example.</strong> A street network has four odd vertices $A, B, C, D$, with these shortest-path distances:</p>
+<p>| Pair | $AB$ | $CD$ | $AC$ | $BD$ | $AD$ | $BC$ | |---|---|---|---|---|---|---| | Distance | 4 | 6 | 3 | 5 | 7 | 2 |</p>
+<p>Exactly three matchings cover all four vertices:</p>
+<li>$\{AB, CD\}$: $4+6=10$</li>
+<li>$\{AC, BD\}$: $3+5=8$</li>
+<li>$\{AD, BC\}$: $7+2=9$</li>
+<p>The minimum is $\{AC, BD\}$. Note that it does <em>not</em> use the single shortest pair, $BC$. Choosing greedily takes $BC$ first, which forces $AD$, for a total of 9 instead of 8.</p>
+<p><strong>Problem-solving application.</strong> If the streets total 40 units, the optimal route has length $40 + 8 = 48$. To solve such problems:</p>
+<li>List the odd-degree vertices.</li>
+<li>Compute shortest-path distances between every pair of them.</li>
+<li>Find the cheapest matching that covers all of them.</li>
+<li>Duplicate the edges along the matched paths.</li>
+<li>Trace a closed route that uses every edge, including each duplicate, exactly once.</li>
+<p>With $2k$ odd vertices, the number of matchings that cover them all is</p>
+$$(2k-1)(2k-3)\cdots 3 \cdot 1$$
+<p>This gives 3 for four vertices but 945 for ten. Listing every option quickly becomes impractical, so larger instances need a more efficient method. One exists: Edmonds showed that the cheapest complete pairing can be found in polynomial time.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch3: Network traversal (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

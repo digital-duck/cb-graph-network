@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shortest Path | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="shortest-path">Shortest Path</h2>
+<h3 id="definition">Definition</h3>
+<p>In a weighted graph, the <strong>length</strong> of a path is the sum of the weights of its edges. A <strong>shortest path</strong> from vertex $s$ to vertex $t$ is one with minimum length among all paths from $s$ to $t$. That minimum is the <strong>distance</strong> $d(s,t)$. Weights can represent miles, minutes, or cost, and several different paths may tie for shortest.</p>
+<p><strong>Dijkstra's algorithm</strong> finds distances from $s$ when all weights are nonnegative:</p>
+<li>Give $s$ the tentative distance $0$ and every other vertex $\infty$.</li>
+<li><strong>Settle</strong> the unsettled vertex $u$ with the smallest tentative distance.</li>
+<li>For each edge from $u$ to $v$ with weight $w(u,v)$, <strong>relax</strong> it:</li>
+$$d(v) \leftarrow \min\bigl(d(v),\ d(u) + w(u,v)\bigr)$$
+<li>Repeat until all reachable vertices are settled.</li>
+<p><strong>Why settling is safe:</strong> Any other route to $u$ must leave the settled region through some unsettled vertex $x$. By the choice of $u$, reaching $x$ already costs at least $d(u)$. The remaining edges are nonnegative, so that route cannot be shorter.</p>
+<p>With a binary heap, the running time is $O((V+E)\log V)$ for $V$ vertices and $E$ edges.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Find a shortest path from $A$ to $E$ in an undirected graph with edges $AB=4$, $AC=2$, $CB=1$, $BD=5$, $CD=8$, $CE=10$, $DE=2$.</p>
+<p>| Settled | $B$ | $C$ | $D$ | $E$ | |---|---|---|---|---| | $A\,(0)$ | 4 | <strong>2</strong> | ∞ | ∞ | | $C\,(2)$ | <strong>3</strong> | | 10 | 12 | | $B\,(3)$ | | | <strong>8</strong> | 12 | | $D\,(8)$ | | | | <strong>10</strong> |</p>
+<p>Bold entries are settled next. Tracing back which edge produced each final value gives $A \to C \to B \to D \to E$, with length $10$. Notice that the direct-looking route $A \to C \to E$ costs $12$.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> You hold one coupon that makes any single edge free. What is the cheapest trip from $A$ to $E$?</p>
+<p><strong>Strategy:</strong> Change the graph, not the algorithm. Track each state as (vertex, coupons used), creating two copies of the graph. Each original edge stays within its copy at full weight. It also provides a weight-$0$ link from the unused copy to the used copy.</p>
+<p>Running Dijkstra from $(A,0)$ finds the route $A \to C$ (pay $2$), then $C \to E$ (free). The total is $2$, using an edge the original solution avoided.</p>
+<p><strong>Choosing a tool:</strong> Use breadth-first search when all edges have equal weight, Dijkstra for nonnegative weights, and the Bellman–Ford algorithm when some weights are negative. If a negative cycle is reachable on the way to the target, no shortest path exists, because each lap lowers the total.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

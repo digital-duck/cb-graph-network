@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ip Address | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-graph-network/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="ip-address">Ip Address</h2>
+<p><strong>Definition.</strong> An IP address (version 4) is an assignable 32-bit number that identifies a network interface, the point where a device attaches to a network. It is written in <em>dotted-decimal</em> form: four 8-bit groups (octets), each from 0 to 255. The bits split into two parts:</p>
+<li>the <strong>network identifier</strong> (the leading bits, or prefix), shared by all hosts on the same network;</li>
+<li>the <strong>host identifier</strong> (the remaining bits), which distinguishes one interface within that network.</li>
+<p>The notation <code>/n</code> means the first $n$ bits form the network identifier. A <strong>subnet mask</strong> has $n$ ones followed by $32-n$ zeros, and a bitwise AND extracts the network address:</p>
+$$\text{network address} = \text{IP address} \mathbin{\&} \text{mask}$$
+<p>Routers forward packets mainly by network prefix, so they need not store a separate route for every device.</p>
+<pre class="mermaid">flowchart LR
+    A["32-bit address"] --> B["Network identifier: first n bits"]
+    A --> C["Host identifier: last 32 - n bits"]
+    B --> D["Router picks the next hop"]
+    C --> E["Local network picks the interface"]</pre>
+<p><em>The prefix guides a packet to the right network; the host bits single out the destination there.</em></p>
+<p><strong>Worked example.</strong> Analyze <code>192.168.10.77/26</code>.</p>
+<p>The mask is 26 ones, or <code>255.255.255.192</code>. The first three octets are kept unchanged. For the last octet:</p>
+$$77 = 01001101_2,\quad 192 = 11000000_2,\quad 01001101_2 \mathbin{\&} 11000000_2 = 01000000_2 = 64$$
+<p>So the network address is <code>192.168.10.64</code>. With $32-26=6$ host bits, the block holds $2^6 = 64$ addresses, from <code>.64</code> to <code>.127</code>. In an ordinary subnet, the all-zeros host value names the network and the all-ones value (<code>.127</code>) is the broadcast address. This leaves $2^6-2=62$ assignable hosts, <code>.65</code> through <code>.126</code>.</p>
+<p><strong>Problem-solving application.</strong> A router has this forwarding table:</p>
+<p>| Prefix | Next hop | |---|---| | <code>10.0.0.0/8</code> | A | | <code>10.4.0.0/16</code> | B | | <code>10.4.8.0/24</code> | C | | <code>0.0.0.0/0</code> | D (default) |</p>
+<p>Where does a packet for <code>10.4.9.20</code> go?</p>
+<li>It matches <code>/8</code>, since the first octet is 10.</li>
+<li>It matches <code>/16</code>, since the first two octets are 10.4.</li>
+<li>It does not match <code>/24</code>, since the third octet is 9, not 8.</li>
+<li>It matches the default route, as every address does.</li>
+<p>Routers apply <strong>longest-prefix match</strong>: the most specific matching entry wins. Here that is <code>/16</code>, so the packet goes to <strong>B</strong>.</p>
+<p><strong>Try it.</strong> You need a subnet for 100 devices. With $h$ host bits, you require $2^h - 2 \ge 100$. The smallest solution is $h=7$ (126 usable addresses), so choose a <code>/25</code>. Remember that a router interface on that subnet also consumes one address.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

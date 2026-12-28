@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K Core | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="k-core">K Core</h2>
+<p>The <strong>$k$-core</strong> of an undirected simple graph $G$ is the maximal subgraph in which every vertex has degree at least $k$, counting only edges <em>inside that subgraph</em>. It may be disconnected or empty. A vertex's <strong>core number</strong> is the largest $k$ for which it belongs to the $k$-core.</p>
+<p><strong>Theorem.</strong> The $k$-core is unique, and it is what remains after repeatedly deleting any vertex of current degree less than $k$.</p>
+<p><strong>Proof.</strong> If two subgraphs both have minimum degree at least $k$, so does their union, because adding edges never lowers a degree. Hence there is one largest such subgraph, $H$. Peeling never deletes a vertex of $H$: the first one deleted would still have all its neighbors in $H$, so its degree would be at least $k$. When peeling stops, the survivors have minimum degree at least $k$, so they lie within $H$. Therefore the survivors are exactly $H$. $\blacksquare$</p>
+<p>With degree-indexed buckets, peeling finds every core number in $O(|V|+|E|)$ time.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Let $A, B, C, D$ all be adjacent to one another. Vertex $E$ is adjacent to $A$, $B$, and $F$, and $F$ has no other neighbors. Find the 3-core.</p>
+<p>| Step | Delete | Reason | Effect | |---|---|---|---| | 1 | $F$ | degree $1 < 3$ | $E$ drops from 3 to 2 | | 2 | $E$ | degree $2 < 3$ | $A$ and $B$ drop from 4 to 3 |</p>
+<p>The 3-core is $\{A,B,C,D\}$. Notice that $E$ <em>started</em> with degree 3 but did not survive. Filtering by original degree is not enough, since deletions cascade.</p>
+<p>The 2-core is $\{A,B,C,D,E\}$, so the core numbers are 1 for $F$, 2 for $E$, and 3 for the other four.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem.</strong> Six courses are the vertices above, and an edge means two courses share a student, so their exams need different time slots. What is the minimum number of slots?</p>
+<p><strong>Strategy.</strong> The largest $k$ with a nonempty $k$-core is called the <strong>degeneracy</strong>, $d$. Peel vertices in order of smallest current degree, then assign slots in <em>reverse</em> order. Each vertex has at most $d$ already-assigned neighbors, so $d+1$ slots always suffice.</p>
+<p><strong>Solution.</strong> Here $d = 3$, so at most 4 slots are needed. Courses $A, B, C, D$ conflict pairwise, so at least 4 are needed. The answer is exactly <strong>4</strong>.</p>
+<p>The maximum degree is 4, so the familiar "maximum degree plus one" bound only guarantees 5. The core structure gives a sharper result.</p>
+<p><strong>Try it:</strong> Add an edge between $F$ and $C$. Which core numbers change? Peel the graph again to check.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Average Path Length | Graph Intro Ch06</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="average-path-length">Average Path Length</h2>
+<p><strong>定义。</strong> 设连通图有 $n$ 个顶点，$d(u,v)$ 表示顶点 $u$ 与 $v$ 之间的最短路径长度（边数）。<strong>平均路径长度</strong>是所有顶点对距离的均值：</p>
+$$
+L=\frac{2}{n(n-1)}\sum_{u<v}d(u,v)
+$$
+<p>对于平均度为 $k$ 的稀疏随机图（Erdős–Rényi 模型），当 $k>1$ 时图中存在巨型连通分量（$L$ 在其中计算）。当 $n$ 很大时有估计</p>
+$$
+L\approx\frac{\ln n}{\ln k}
+$$
+<p><strong>推导思路（启发式，非严格证明）。</strong> 稀疏随机图在局部近似于树：从任一顶点出发，第 1 层约有 $k$ 个顶点，第 $\ell$ 层约有 $k^\ell$ 个。当 $k^\ell$ 增长到与 $n$ 同阶时，几乎覆盖了全图。由 $k^\ell\approx n$ 解得 $\ell\approx \ln n/\ln k$。严格地说，这是 $n\to\infty$ 时的首项近似，忽略了常数阶修正；靠近外层时“树状”假设也会失效。</p>
+<p><strong>例题。</strong> 某社交网络可近似为随机图，$n=10^6$，平均每人有 $k=100$ 个好友。求 $L$。</p>
+$$
+L\approx\frac{\ln 10^6}{\ln 100}=\frac{6\ln 10}{2\ln 10}=3
+$$
+<p>即任意两人平均只需约 3 步即可相连。这就是“小世界”现象：$L$ 随 $n$ 仅按对数增长。</p>
+<p><strong>解题应用。</strong></p>
+<p><em>问题 1：规模扩大的影响。</em> 若上例中用户数增至 $10^8$，$k$ 不变，则 $L\approx 8/2=4$。规模扩大 100 倍，距离只增加 1。</p>
+<p><em>问题 2：反向设计。</em> 一个通信网络有 $n=10^4$ 个节点，要求 $L\approx 4$，每个节点平均需要多少条连接？</p>
+<p>由 $\ln k=\ln n/L$，得</p>
+$$
+k=n^{1/L}=(10^4)^{1/4}=10
+$$
+<p>总边数为 $nk/2=5\times10^4$。注意：若要把 $L$ 降到 2，需要 $k=100$，边数增至 10 倍。缩短距离的代价增长很快。</p>
+<p><em>问题 3：判断适用性。</em> 某环形格子网络中，每个节点只与最近的 10 个邻居相连，$n=10^4$。能否用 $\ln n/\ln k=4$？</p>
+<p>不能。格子中的邻居高度重叠，层大小并不按 $k^\ell$ 增长。每一步沿环最多前进 5 个位置，而两点的平均环上距离约为 $n/4=2500$，故 $L\approx 500$。</p>
+<p><strong>解题要点：</strong> 使用公式前先检查三点：连接是否近似随机、$k>1$、$n$ 是否足够大。此外，度分布极不均匀的网络（如含大型枢纽节点的网络），其距离可能明显偏离此估计。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch6: Random networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

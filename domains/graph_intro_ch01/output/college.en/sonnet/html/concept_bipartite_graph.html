@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bipartite Graph | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bipartite-graph">Bipartite Graph</h2>
+<p><strong>Definition.</strong> A graph $G = (V, E)$ is <strong>bipartite</strong> if its vertex set splits into two disjoint sets $U$ and $W$, with $U \cup W = V$, such that every edge joins a vertex in $U$ to a vertex in $W$. Equivalently, the vertices can be colored with two colors so that no edge joins two vertices of the same color. Such graphs model relationships between two kinds of objects, such as students and courses, or workers and jobs.</p>
+<p><strong>Theorem.</strong> A graph is bipartite if and only if it has no cycle of odd length.</p>
+<p><strong>Proof.</strong> If $G$ is bipartite, every step along a cycle switches sides. Returning to the starting side takes an even number of steps.</p>
+<p>Conversely, suppose $G$ has no odd cycle. In each connected component, pick a root $r$ and color each vertex $v$ by whether its shortest distance $d(v)$ from $r$ is even or odd. If an edge $uv$ joined two vertices of the same color, the path from $r$ to $u$, the edge $uv$, and the path from $v$ back to $r$ would form a closed walk of length $d(u) + d(v) + 1$, which is odd. Every odd closed walk contains an odd cycle, a contradiction. $\blacksquare$</p>
+<p><strong>Worked example.</strong> Is the graph with edges $AB, BC, CD, DE, EF, FA, AD$ bipartite?</p>
+<p>Color $A$ red and alternate outward using breadth-first search:</p>
+<li>The neighbors of $A$ ($B$, $D$, $F$) become blue.</li>
+<li>Their uncolored neighbors ($C$, $E$) become red.</li>
+<li>Check all seven edges: each joins red to blue.</li>
+<p>So the graph is bipartite, with $U = \{A, C, E\}$ and $W = \{B, D, F\}$. Adding edge $AC$ would create the triangle $ABC$, an odd cycle, and destroy this property. This test runs in $O(|V| + |E|)$ time.</p>
+<p><strong>Problem-solving application.</strong> Can a chess knight visit every square of a $5 \times 5$ board exactly once and then jump back to its start?</p>
+<p>Model squares as vertices and legal knight moves as edges. Every move changes square color, so the graph is bipartite. The requested tour is a cycle through all $25$ vertices. Since $25$ is odd and bipartite graphs have no odd cycles, <strong>no such tour exists</strong>. No search is required.</p>
+<p><strong>Strategy.</strong> When a problem involves alternation, look for a two-coloring. Then check parity (cycle lengths) and balance (the sizes of $U$ and $W$). Balance also helps with counting: each edge has exactly one endpoint on each side, so</p>
+$$\sum_{u \in U} \deg(u) = |E| = \sum_{w \in W} \deg(w).$$
+<p><strong>Try it:</strong> Can a bipartite graph in which every vertex has degree $3$ have $5$ vertices on one side and $6$ on the other? The edge count would need to equal both $15$ and $18$, so it cannot.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

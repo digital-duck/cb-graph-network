@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Path Independence | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-graph-network/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="path-independence">Path Independence</h2>
+<p><strong>Definition.</strong> Let $u$ and $v$ be distinct vertices in an undirected simple graph. A collection of paths from $u$ to $v$ is:</p>
+<li><strong>vertex independent</strong> if no two paths share any vertex other than $u$ and $v$;</li>
+<li><strong>edge independent</strong> if no two paths share any edge.</li>
+<p>Vertex independence is the stronger condition. Distinct paths that share an edge also share a vertex besides $u$ and $v$, so vertex-independent paths are always edge independent. The converse is false.</p>
+<p><strong>Worked example.</strong> In the graph below, find the maximum number of independent paths from $s$ to $t$.</p>
+<pre class="mermaid">graph LR
+    s((s)) --- a((a))
+    s --- b((b))
+    a --- c((c))
+    b --- c
+    c --- d((d))
+    c --- e((e))
+    d --- t((t))
+    e --- t</pre>
+<p><em>Two routes can use different edges yet be forced through the same vertex.</em></p>
+<p>The paths $s\,a\,c\,d\,t$ and $s\,b\,c\,e\,t$ share no edge, so they are edge independent. Since $s$ has only two edges, no third such path exists.</p>
+<p>They are not vertex independent, because both visit $c$. Every path from $s$ to $t$ must pass through $c$, so at most <strong>one</strong> vertex-independent path exists.</p>
+<p><strong>The key theorem.</strong> A <em>cut</em> is a set of vertices (or edges) whose removal disconnects $u$ from $v$.</p>
+<p><strong>Menger's theorem.</strong></p>
+<li>For non-adjacent $u$ and $v$, the maximum number of vertex-independent paths equals the minimum number of vertices in a cut separating them.</li>
+<li>For any distinct $u$ and $v$, the maximum number of edge-independent paths equals the minimum number of edges in a cut.</li>
+<p>One direction is easy to prove. A cut must destroy every path, and one removed vertex (or edge) can destroy at most one of several independent paths. So the number of paths can never exceed the size of any cut. The deeper part of the theorem is that equality is always attained.</p>
+<p><strong>Problem-solving application.</strong> A network has links $SA, SB, SC, AD, BD, CE, DT, ET$. How many intermediate routers must fail to disconnect $S$ from $T$?</p>
+<p><em>Step 1: Find paths (lower bound).</em> $S\,A\,D\,T$ and $S\,C\,E\,T$ are vertex independent, giving at least 2.</p>
+<p><em>Step 2: Find a cut (upper bound).</em> Removing $D$ and $E$ isolates $T$, giving at most 2.</p>
+<p>The bounds match, so the answer is <strong>2</strong>. The network survives any single router failure.</p>
+<p><em>Step 3: Improve it.</em> To survive any two router failures, you need three independent paths. Adding the link $BT$ creates $S\,B\,T$, which avoids all vertices used by the other two paths.</p>
+<p><strong>Strategy:</strong> exhibit $k$ independent paths <em>and</em> a cut of size $k$. Together they prove that $k$ is optimal.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

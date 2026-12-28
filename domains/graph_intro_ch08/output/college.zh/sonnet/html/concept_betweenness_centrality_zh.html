@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Betweenness Centrality | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="betweenness-centrality-介数中心性">Betweenness Centrality（介数中心性）</h2>
+<h3 id="定义">定义</h3>
+<p>设图 $G=(V,E)$。对任意两个不同于 $v$ 的顶点 $s,t$，记 $\sigma_{st}$ 为 $s$ 到 $t$ 的最短路径条数，$\sigma_{st}(v)$ 为其中经过 $v$ 的条数。顶点 $v$ 的介数中心性为</p>
+$$
+C_B(v)=\sum_{\substack{s<t\\ s,t\neq v}}\frac{\sigma_{st}(v)}{\sigma_{st}}
+$$
+<p>上式适用于无向图（每个点对只计一次）；不连通的点对记为 0。设 $n=|V|$，除以 $\binom{n-1}{2}$ 可归一化到 $[0,1]$。数值越高，说明该顶点越常充当“桥梁”。</p>
+<p>关键的计数事实：$v$ 位于某条 $s$–$t$ 最短路径上，当且仅当 $d(s,v)+d(v,t)=d(s,t)$；此时 $\sigma_{st}(v)=\sigma_{sv}\cdot\sigma_{vt}$。</p>
+<h3 id="例题">例题</h3>
+<p>无向图的边为 A–B、A–C、B–D、C–D、D–E。求 $C_B(D)$ 和 $C_B(B)$。</p>
+<p><strong>顶点 D</strong>：考察不含 D 的 6 个点对。</p>
+<li>A–E、B–E、C–E：所有最短路径都经过 D，各贡献 1。</li>
+<li>B–C：有两条长度为 2 的路径（经 A 或经 D），贡献 $\tfrac12$。</li>
+<li>A–B、A–C：直接相连，贡献 0。</li>
+<p>所以 $C_B(D)=3.5$，归一化值为 $3.5/6\approx 0.583$。</p>
+<p><strong>顶点 B</strong>：A–D 有两条最短路径，其中一条经过 B，贡献 $\tfrac12$；A–E 同理贡献 $\tfrac12$；其余点对贡献 0。故 $C_B(B)=1$。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：上图代表通信网络。若要找出最关键的中继节点，应保护谁？增加边 B–E 后结果如何？</p>
+<p><strong>分析</strong>：原图中 D 的介数最高，它是通往 E 的唯一通道。加入 B–E 后，重新计算含 D 的最短路径：</p>
+<li>A–E 只走 A–B–E，贡献降为 0。</li>
+<li>B–E 直接相连，贡献 0。</li>
+<li>C–E 只走 C–D–E，仍贡献 1。</li>
+<li>B–C 仍贡献 $\tfrac12$。</li>
+<p>于是 $C_B(D)=1.5$。一条冗余链路就显著降低了网络对 D 的依赖。</p>
+<p><strong>算法与复杂度</strong>：逐对枚举路径代价很高。Brandes 算法从每个源点 $s$ 做一次广度优先搜索，再按距离从远到近累加“依赖值”：</p>
+$$
+\delta_s(v)=\sum_{w:\,v\in P_s(w)}\frac{\sigma_{sv}}{\sigma_{sw}}\bigl(1+\delta_s(w)\bigr)
+$$
+<p>其中 $P_s(w)$ 是 $w$ 在最短路径上的前驱集合。对所有 $s\neq v$ 求和 $\delta_s(v)$，无向图再除以 2，即得 $C_B(v)$。无权图的总时间为 $O(nm)$（$m=|E|$），空间为 $O(n+m)$。带正权的图改用 Dijkstra 算法，时间为 $O(nm+n^2\log n)$。</p>
+<p><strong>解题提示</strong>：度数高不等于介数高。应先寻找割点和连接不同社区的“瓶颈”，再逐对计算比例。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

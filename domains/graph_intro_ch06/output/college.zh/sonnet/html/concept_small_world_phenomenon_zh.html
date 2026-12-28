@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Small World Phenomenon | Graph Intro Ch06</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="small-world-phenomenon">Small World Phenomenon</h2>
+<h3 id="定义">定义</h3>
+<p><strong>小世界现象</strong>是指：即使网络规模极大，大多数节点对之间仍可由很短的链相连。1960年代，米尔格拉姆（Milgram）请参与者通过熟人逐级转寄信件给指定目标；成功送达的链条平均约经过5个中间人，即“六度分隔”的来源。不过，许多信件并未送达。</p>
+<p>设网络有 $N$ 个节点，$L$ 为所有节点对最短路径长度的平均值。“小世界”通常指 $L$ 随 $\ln N$ 成比例增长，或增长得更慢。</p>
+<p><strong>为什么是对数？</strong> 设平均每人有 $k$ 个朋友（$k>1$），且朋友圈很少重叠，则 $d$ 步内大约能接触 $k^d$ 人。令 $k^d\approx N$，得</p>
+$$
+L\approx\frac{\ln N}{\ln k}
+$$
+<p>这是稀疏随机图的近似结果，并非对任意网络都成立的定理。</p>
+<p>现实社交网络还有<strong>高聚类</strong>特征：你的朋友们往往彼此认识。若节点 $i$ 有 $k_i\ge 2$ 个邻居，邻居之间实际有 $e_i$ 条边，则其聚类系数为</p>
+$$
+C_i=\frac{2e_i}{k_i(k_i-1)}
+$$
+<p>瓦茨–斯特罗加茨（Watts–Strogatz）模型说明：在规则环形网络中随机重连少量边，就能制造“捷径”，使 $L$ 骤降，而聚类系数仍然很高。</p>
+<h3 id="例题">例题</h3>
+<p><strong>问题：</strong> 全球约 $8\times10^9$ 人，假设每人认识150人，估计 $L$。</p>
+<p><strong>解：</strong></p>
+$$
+L\approx\frac{\ln(8\times10^9)}{\ln 150}\approx\frac{22.80}{5.01}\approx 4.55
+$$
+<p>即约5步。由于现实中朋友圈高度重叠，每一步新接触的人数少于估计值，该式通常偏乐观。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> 环形网络有 $N=1000$ 个节点，每个节点连接最近的 $k=10$ 个邻居。以概率 $p=0.01$ 重连各边，网络会如何变化？</p>
+<p><strong>第一步：基准值。</strong> 规则环形网络（$N\gg k\gg1$）中：</p>
+$$
+L\approx\frac{N}{2k}=50,\qquad C=\frac{3(k-2)}{4(k-1)}\approx0.667
+$$
+<p>同规模随机图则有 $L\approx\ln 1000/\ln 10=3$，$C\approx k/N=0.01$。</p>
+<p><strong>第二步：计算捷径数。</strong> 总边数为 $Nk/2=5000$，期望重连 $5000\times0.01=50$ 条。</p>
+<p><strong>第三步：估计聚类。</strong> 利用近似式 $C(p)\approx C(0)(1-p)^3$：</p>
+$$
+C(0.01)\approx0.667\times0.99^3\approx0.647
+$$
+<p><strong>结论：</strong> 聚类系数仅下降约3%；而每条长程捷径能同时缩短许多节点对的距离，所以 $L$ 会远小于50（具体数值可用广度优先搜索模拟求得）。因此，在传染病建模中，仅凭“熟人圈很紧密”不能推断传播缓慢：少数跨地区接触就可能大幅加快扩散。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch6: Random networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

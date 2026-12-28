@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Average Path Length | Graph Intro Ch06</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="average-path-length">Average Path Length</h2>
+<p><strong>Definition.</strong> In a connected graph with $n$ vertices, let $d(u,v)$ be the number of edges on a shortest path between $u$ and $v$. The average path length is the mean over all pairs:</p>
+$$
+L = \frac{1}{\binom{n}{2}} \sum_{u<v} d(u,v)
+$$
+<p>For a random graph in which each pair of vertices is joined independently with probability $p$, the average degree is $k = p(n-1)$. In a large, sparse graph with $k > 1$, we can estimate $L$ for the largest connected component. (Pairs in separate components have no path and are excluded.)</p>
+<p><strong>Why a logarithm appears.</strong> Start at one vertex. It has about $k$ neighbors, and each of those leads to about $k$ further vertices. While the graph is still mostly unexplored, roughly $k^\ell$ vertices lie at distance $\ell$. This growth must stop once it has reached about all $n$ vertices:</p>
+$$
+k^{L} \approx n \quad\Longrightarrow\quad L \approx \frac{\ln n}{\ln k}
+$$
+<p>This is a heuristic scaling argument, not an exact equality. It ignores overlaps between neighborhoods and lower-order corrections, but it captures the leading behavior of sparse random graphs.</p>
+<p><strong>Worked example.</strong> A network has $n = 10{,}000$ users, each connected to $k = 10$ others at random on average. Then</p>
+$$
+L \approx \frac{\ln 10{,}000}{\ln 10} = 4
+$$
+<p>A typical pair of users is about four links apart, although each user is directly linked to only $0.1\%$ of the network.</p>
+<p><strong>Problem-solving application.</strong> A designer of a random peer-to-peer network with $n = 1{,}000{,}000$ nodes wants $L \approx 4$. What average degree is needed? Rearranging the estimate gives</p>
+$$
+\ln k \approx \frac{\ln n}{L} \quad\Longrightarrow\quad k \approx n^{1/L} = (10^6)^{1/4} \approx 31.6
+$$
+<p>About 32 connections per node are enough.</p>
+<p>Now compare two upgrades starting from $k = 10$, where $L \approx 6$:</p>
+<li>Doubling the degree to $20$ gives $L \approx \ln 10^6 / \ln 20 \approx 4.6$.</li>
+<li>Doubling the network size to $2 \times 10^6$ at $k = 10$ gives $L \approx 6.3$.</li>
+<p>Extra links shorten paths only logarithmically, but growth in size is also very cheap. This is the "small-world" effect.</p>
+<p><strong>Check your assumptions.</strong> The formula suits sparse, randomly wired graphs. A ring or grid with the same $n$ and $k$ has much longer paths, because neighbors share neighbors and exploration keeps revisiting nearby vertices. Real social networks are clustered too, but even a few random long-range links can sharply reduce $L$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch6: Random networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

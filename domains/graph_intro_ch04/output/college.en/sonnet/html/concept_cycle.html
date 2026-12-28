@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cycle | Graph Intro Ch04</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-graph-network/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="cycle">Cycle</h2>
+<p>A <strong>cycle</strong> is a route in a graph that starts at a vertex, follows edges, and returns to that vertex without repeating any edge or intermediate vertex. In a simple undirected graph, a cycle is written as a vertex sequence</p>
+$$v_0, v_1, \dots, v_{k-1}, v_0$$
+<p>where each consecutive pair is joined by an edge, $k \ge 3$, and $v_0, \dots, v_{k-1}$ are all different. The number $k$ is the <strong>length</strong> of the cycle. In a directed graph, every edge must be followed in its arrow's direction.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Take vertices $A, B, C, D, E$ with edges $AB, BC, CA, CD, DE$.</p>
+<pre class="mermaid">graph LR
+    A --- B
+    B --- C
+    C --- A
+    C --- D
+    D --- E</pre>
+<p><em>A triangle on A, B, C with a dead-end tail through D to E.</em></p>
+<p>The route $A \to B \to C \to A$ is a cycle of length 3. The route $C \to D \to E$ cannot be extended into a cycle: returning to $C$ would mean reusing edges $DE$ and $CD$.</p>
+<h3 id="a-key-test">A key test</h3>
+<p>The <strong>degree</strong> of a vertex is the number of edges touching it.</p>
+<p><strong>Theorem.</strong> If every vertex of a finite, nonempty simple graph has degree at least 2, the graph contains a cycle.</p>
+<p><strong>Proof.</strong> Take a longest path $u_0, u_1, \dots, u_m$ with no repeated vertex. Since $u_0$ has degree at least 2, it has a neighbor $w \ne u_1$. If $w$ were not on the path, we could add it to the front and get a longer path, which is impossible. So $w = u_i$ for some $i \ge 2$, and $u_0, u_1, \dots, u_i, u_0$ is a cycle. $\blacksquare$</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem.</strong> A network has 6 routers, connected by 6 cables. No cable joins a router to itself, and no two cables join the same pair. Must there be a redundant loop?</p>
+<p><strong>Solution.</strong> Suppose there were no cycle. By the theorem, some router would then have at most 1 cable. Remove that router and its cable, if any. This removes 1 router and at most 1 cable, and still leaves no cycle. Repeat until 1 router remains, with no cables. The 5 removals account for at most 5 cables, but there are 6. So there must be a cycle. Removing any one cable on that cycle leaves every router as reachable as before, because traffic can go the other way around.</p>
+<p><strong>Finding it in code.</strong> Depth-first search explores as far as possible along edges before backtracking. In an undirected simple graph, reaching an already-visited vertex other than the one you just came from reveals a cycle.</p>
+<pre><code>def has_cycle(graph):
+    seen = set()
+    def dfs(v, parent):
+        seen.add(v)
+        for w in graph[v]:
+            if w not in seen:
+                if dfs(w, v):
+                    return True
+            elif w != parent:
+                return True
+        return False
+    return any(dfs(v, None) for v in graph if v not in seen)</code></pre>
+<p>With adjacency lists, this runs in $O(V + E)$ time, where $V$ and $E$ are the numbers of vertices and edges.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch4: Trees (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

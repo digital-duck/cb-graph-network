@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planar Graph | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-graph-network/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="planar-graph">Planar Graph</h2>
+<p><strong>Definition.</strong> A graph is <strong>planar</strong> if it <em>can</em> be drawn in the plane so that edges meet only at shared endpoints. Such a crossing-free drawing is called a <strong>plane graph</strong>. It divides the plane into regions called <strong>faces</strong>, including one unbounded outer face. A drawing with crossings does not prove non-planarity, because another drawing may avoid them.</p>
+<p><strong>Euler's formula.</strong> For a connected plane graph with $V$ vertices, $E$ edges and $F$ faces:</p>
+$$V - E + F = 2$$
+<p><em>Proof sketch.</em> A tree has $E = V-1$ and $F = 1$, so the formula holds. Any other connected plane graph has a cycle. Deleting one edge of that cycle merges two faces, lowering both $E$ and $F$ by 1 while keeping the graph connected. Repeat until a tree remains.</p>
+<p><strong>Edge bound.</strong> In a simple connected planar graph with $V \ge 3$, each face has a boundary of length at least 3, and each edge contributes 2 to the total boundary length. Hence $3F \le 2E$. Substituting into Euler's formula gives</p>
+$$E \le 3V - 6.$$
+<p>If the graph also has no triangles, then $4F \le 2E$, so $E \le 2V - 4$.</p>
+<p><strong>Worked example.</strong> The complete graph $K_4$ has $V=4$ and $E=6$. Draw a triangle, place the fourth vertex inside it, and join that vertex to all three corners. No edges cross, and $F = 2 - 4 + 6 = 4$: three inner triangles plus the outer face.</p>
+<pre class="mermaid">graph TD
+    A((A)) --- B((B))
+    A --- C((C))
+    A --- D((D))
+    B --- D
+    C --- D
+    B --- C</pre>
+<p><em>The complete graph on four vertices: six edges, every pair of vertices joined. The hand construction above gives its crossing-free layout, though automatic rendering may place it differently.</em></p>
+<p><strong>Problem-solving application.</strong> <em>Can three houses each be connected to three utilities without any lines crossing?</em></p>
+<p>This asks whether $K_{3,3}$ is planar. Here $V=6$ and $E=9$. The general bound gives $9 \le 12$, which is inconclusive. However, the graph is bipartite, so it has no triangles. The stronger bound requires $E \le 2(6)-4 = 8$. Since $9 > 8$, the answer is <strong>no</strong>.</p>
+<p><strong>Strategy.</strong></p>
+<li>To prove a graph planar, exhibit a crossing-free drawing.</li>
+<li>To disprove it, first test the edge bounds.</li>
+<li>If the bounds are inconclusive, use <strong>Kuratowski's theorem</strong>: a finite graph is planar exactly when it contains no subdivision of $K_5$ or $K_{3,3}$. A subdivision replaces edges with paths through new vertices.</li>
+<p>Remember that satisfying an edge bound never <em>proves</em> planarity.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

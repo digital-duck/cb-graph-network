@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Average Path Length | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="average-path-length">Average Path Length</h2>
+<p><strong>Definition.</strong> Let $G$ be a connected, undirected graph with $n \ge 2$ vertices, and let $d(u,v)$ be the number of edges on a shortest path between $u$ and $v$. The <strong>average path length</strong> is the mean of $d(u,v)$ over all unordered pairs of distinct vertices:</p>
+$$
+L = \frac{1}{\binom{n}{2}} \sum_{\{u,v\}} d(u,v) = \frac{2}{n(n-1)} \sum_{\{u,v\}} d(u,v)
+$$
+<p>A small $L$ means that a typical pair of vertices is only a few steps apart. In weighted graphs, $d(u,v)$ is instead the smallest total edge weight. If a graph is disconnected, some distances are infinite, so this average is not finite.</p>
+<p><strong>Computing it.</strong> In an unweighted graph with $m$ edges, run a breadth-first search (BFS) from every vertex. Each search takes $O(n+m)$ time, for a total of $O(n(n+m))$. This sum counts every pair twice, so divide it by $n(n-1)$.</p>
+<p><strong>Worked example.</strong> Four routers are connected in a line: $A - B - C - D$.</p>
+<p>| Pair | AB | AC | AD | BC | BD | CD | |---|---|---|---|---|---|---| | Distance | 1 | 2 | 3 | 1 | 2 | 1 |</p>
+<p>The distances sum to $10$, and there are $\binom{4}{2} = 6$ pairs, so $L = 10/6 = 5/3 \approx 1.67$.</p>
+<p><strong>Problem-solving application.</strong> You can afford one more cable. Where should it go to minimize $L$?</p>
+<p><em>Try $A - D$.</em> The network becomes a ring. Four pairs are at distance 1 and two pairs are at distance 2, so $L = 8/6 = 4/3$.</p>
+<p><em>Try $A - C$.</em> Again four pairs are adjacent, and the other two ($AD$ and $BD$) are at distance 2, so $L = 4/3$.</p>
+<p><em>Can any choice do better?</em> A lower bound settles this. In a graph with $m$ edges, exactly $m$ pairs are at distance 1. Every other pair is at distance at least 2. Therefore</p>
+$$
+L \ge \frac{m + 2\left(\binom{n}{2} - m\right)}{\binom{n}{2}} = 2 - \frac{m}{\binom{n}{2}}
+$$
+<p>With $n=4$ and $m=4$, the bound is $2 - 4/6 = 4/3$. Both choices reach it, so both are optimal.</p>
+<p><strong>Takeaway.</strong> To solve design problems like this, compare your candidate against the lower bound. Equality holds exactly when no two vertices are more than 2 steps apart. When all possible edges are present, $L = 1$, the smallest value possible.</p>
+<p><strong>Check yourself.</strong> A star network has one hub joined to three other routers. Find $L$. Why is it larger than $4/3$ even though no trip exceeds two steps?</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Network Transitivity | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<script src="/cb-graph-network/vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="network-transitivity">Network Transitivity</h2>
+<p><strong>Network transitivity</strong> measures how often "a friend of my friend is also my friend" across a whole network. A <strong>connected triple</strong> is a path of two edges, identified by its center node and that node's two neighbors. A triple is <strong>closed</strong> if its two end nodes are also linked. In a simple undirected graph, transitivity is</p>
+$$T = \frac{3 \times \text{number of triangles}}{\text{number of connected triples}}$$
+<p>The factor of 3 appears because each triangle contains three closed triples, one centered at each corner. Thus $0 \le T \le 1$.</p>
+<p>A node of degree $k_i$ (its number of neighbors) is the center of $\binom{k_i}{2} = \frac{k_i(k_i-1)}{2}$ triples, so you can count triples without listing them.</p>
+<pre class="mermaid">graph LR
+  A --- B
+  B --- C
+  C --- A
+  C --- D</pre>
+<p><em>A triangle A, B, C with one extra node D attached to C.</em></p>
+<h3 id="worked-example">Worked Example</h3>
+<p>In the graph above, the degrees of A, B, C, and D are 2, 2, 3, and 1. The triple counts are therefore 1, 1, 3, and 0, for a total of 5. There is one triangle, so</p>
+$$T = \frac{3 \times 1}{5} = 0.6$$
+<p>Of the five "friend of a friend" opportunities, three are closed. The two open ones are centered at C and involve D.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> One hub belongs to $m$ triangles that share no other nodes. Find $T$.</p>
+<p><strong>Solution.</strong> The hub has degree $2m$, and each of the other $2m$ nodes has degree 2. The number of triples is</p>
+$$\binom{2m}{2} + 2m(1) = m(2m+1)$$
+<p>Therefore</p>
+$$T = \frac{3m}{m(2m+1)} = \frac{3}{2m+1}$$
+<p>As $m$ grows, $T$ approaches 0. Yet every non-hub node has a local clustering coefficient (the fraction of its neighbor pairs that are linked) of 1, so the <em>average</em> local coefficient approaches 1. Transitivity weights every triple equally, so the hub's many open triples dominate. The average local coefficient weights every node equally. When reporting "clustering," always state which one you used.</p>
+<h3 id="extensions">Extensions</h3>
+<li><strong>Weighted graphs:</strong> assign each triple a value, such as the geometric mean of its two edge weights, then divide the total value of closed triples by the total value of all triples.</li>
+<li><strong>Directed graphs:</strong> count directed paths $i \to j \to k$ among three distinct nodes, and find the fraction also having the shortcut $i \to k$.</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

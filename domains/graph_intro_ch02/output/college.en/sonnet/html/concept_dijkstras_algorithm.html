@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dijkstras Algorithm | Graph Intro Ch02</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="dijkstras-algorithm">Dijkstras Algorithm</h2>
+<p><strong>Dijkstra's algorithm</strong> finds shortest-path distances from a source $u$ to every vertex of a graph whose edge weights satisfy $w(x,y) \ge 0$. Each vertex $v$ carries a label $d(v)$, the length of the best path found so far. Start with $d(u)=0$, all other labels $\infty$, and an empty set $S$ of finished vertices. Then repeat:</p>
+<li>Add to $S$ the unfinished vertex $x$ with the smallest label.</li>
+<li><strong>Relax</strong> each edge $(x,y)$ leaving $x$:</li>
+$$
+d(y) \leftarrow \min\{d(y),\; d(x)+w(x,y)\}
+$$
+<p>Stop when every reachable vertex is in $S$.</p>
+<p><strong>Why it works.</strong> <em>Claim:</em> when $x$ enters $S$, $d(x)$ is the true shortest distance. <em>Proof sketch:</em> assume all earlier additions were correct. Any other path $P$ to $x$ must first leave $S$ at some vertex $z$. That edge was relaxed, so $d(z)$ is at most the length of $P$ up to $z$. Since $x$ had the smallest label, $d(x) \le d(z)$. The rest of $P$ has nonnegative length, so $P$ cannot be shorter than $d(x)$. $\blacksquare$</p>
+<p>With a binary heap, the running time is $O((V+E)\log V)$.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Take directed edges $u\to a$ (4), $u\to b$ (1), $b\to a$ (2), $a\to c$ (1), $b\to c$ (5), and $c\to d$ (3).</p>
+<p>| Vertex added | $d(a)$ | $d(b)$ | $d(c)$ | $d(d)$ | |---|---|---|---|---| | $u$ | 4 | 1 | $\infty$ | $\infty$ | | $b$ | 3 | 1 | 6 | $\infty$ | | $a$ | 3 | 1 | 4 | $\infty$ | | $c$ | 3 | 1 | 4 | 7 | | $d$ | 3 | 1 | 4 | 7 |</p>
+<p>To recover a path, record which vertex last improved each label. Tracing back from $d$ gives $u\to b\to a\to c\to d$, of length 7.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem.</strong> Each network link works independently with probability $p$, where $0<p\le 1$. Which route from $u$ to $t$ is most reliable?</p>
+<p><strong>Strategy.</strong> We want to maximize a product, but Dijkstra minimizes a sum. Assign each link the weight $w=-\ln p$. This weight is nonnegative, and</p>
+$$
+-\ln(p_1p_2\cdots p_k)=\sum_{i=1}^{k}(-\ln p_i)
+$$
+<p>so the shortest path is the most reliable one.</p>
+<p><strong>Check.</strong> A direct link with $p=0.80$ has weight about $0.223$. Two links with $p=0.95$ each have total weight about $0.103$. The two-hop route wins, with reliability $0.9025$.</p>
+<p><strong>Caution.</strong> Negative weights break the proof, because a longer-looking path could later become cheaper. Use the Bellman–Ford algorithm instead.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch2: Extensions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

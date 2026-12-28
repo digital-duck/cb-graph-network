@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proximity Prestige | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="proximity-prestige">Proximity Prestige</h2>
+<h3 id="定义">定义</h3>
+<p><strong>邻近声望</strong>（proximity prestige）衡量有向网络中一个顶点的地位。它同时考虑两个问题：有多少顶点能影响它？这些顶点离它有多近？约定弧 $u\to v$ 表示 $u$ 指向（提名或影响）$v$。</p>
+<p>顶点 $i$ 的<strong>影响域</strong> $I_i$ 是所有能沿有向路径到达 $i$ 的其他顶点的集合，$d(j,i)$ 是从 $j$ 到 $i$ 的最短路径长度。在含 $n$ 个顶点的图中：</p>
+$$
+P_P(i)=\frac{|I_i|/(n-1)}{\sum_{j\in I_i} d(j,i)\,/\,|I_i|}
+$$
+<p>分子是能到达 $i$ 的顶点比例，分母是它们到 $i$ 的平均距离。若 $I_i$ 为空，则规定 $P_P(i)=0$。</p>
+<p><strong>取值范围</strong>：每个距离至少为 1，故平均距离不小于 1；比例不超过 1，因此 $0\le P_P(i)\le 1$。当且仅当其余所有顶点都直接指向 $i$ 时，取值为 1。</p>
+<h3 id="例题">例题</h3>
+<p>图中有顶点 $A,B,C,D,E$，弧为 $B\to A$、$C\to A$、$D\to C$、$A\to E$。比较 $A$ 与 $E$。</p>
+<li><strong>顶点 $A$</strong>：$B,C,D$ 可到达它，距离为 $1,1,2$。因此 $P_P(A)=\dfrac{3/4}{4/3}=\dfrac{9}{16}\approx 0.563$。</li>
+<li><strong>顶点 $E$</strong>：$A,B,C,D$ 可到达它，距离为 $1,2,2,3$。因此 $P_P(E)=\dfrac{4/4}{8/4}=0.5$。</li>
+<p>虽然所有顶点都能影响 $E$，但路径较长，所以它的声望反而低于 $A$。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：只允许新增一条指向 $E$ 的弧，应从哪个顶点出发，才能使 $E$ 的声望最高？</p>
+<p><strong>思路</strong>：$E$ 的影响域已包含全部其他顶点，比例固定为 1，所以只需让距离总和最小。</p>
+<p>| 新增弧 | $A,B,C,D$ 到 $E$ 的距离 | $P_P(E)$ | |---|---|---| | $B\to E$ | $1,1,2,3$ | $4/7\approx 0.571$ | | $C\to E$ | $1,2,1,2$ | $4/6\approx 0.667$ | | $D\to E$ | $1,2,2,1$ | $4/6\approx 0.667$ |</p>
+<p><strong>结论</strong>：选 $C$ 或 $D$ 效果相同且最优。$C$ 让自己和上游的 $D$ 各缩短一步，$D$ 则让自己缩短两步。可见，选择连接点时不能只看单个顶点缩短了多少，还要计入它的整个上游。</p>
+<p><strong>计算方法</strong>：将所有弧反向，从 $i$ 出发做一次广度优先搜索，即可得到 $|I_i|$ 和全部距离，时间复杂度为 $O(n+m)$，其中 $m$ 是弧数。计算所有顶点的邻近声望则需 $O\big(n(n+m)\big)$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

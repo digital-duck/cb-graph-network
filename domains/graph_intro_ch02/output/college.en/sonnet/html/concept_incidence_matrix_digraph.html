@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Incidence Matrix Digraph | Graph Intro Ch02</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="incidence-matrix-digraph">Incidence Matrix Digraph</h2>
+<h3 id="definition">Definition</h3>
+<p>Let $D$ be a digraph with $n$ vertices and $m$ arcs, and no loops. Its <strong>incidence matrix</strong> $M$ is the $n \times m$ matrix with</p>
+$$
+M_{ij} = \begin{cases} 1 & \text{if vertex } i \text{ is the tail of arc } j \\ -1 & \text{if vertex } i \text{ is the head of arc } j \\ 0 & \text{otherwise} \end{cases}
+$$
+<p>Rows represent vertices and columns represent arcs. Each column has exactly one $1$ and one $-1$, so every column sums to zero. Some books reverse the signs, so always check the convention.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Take vertices $1, 2, 3, 4$ and arcs $a_1: 1\to2$, $a_2: 1\to3$, $a_3: 2\to3$, $a_4: 3\to4$. Then</p>
+$$
+M = \begin{pmatrix} 1 & 1 & 0 & 0 \\ -1 & 0 & 1 & 0 \\ 0 & -1 & -1 & 1 \\ 0 & 0 & 0 & -1 \end{pmatrix}
+$$
+<p>In each row, the number of $1$ entries is the vertex's out-degree, and the number of $-1$ entries is its in-degree. Vertex $3$ has out-degree $1$ and in-degree $2$.</p>
+<h3 id="a-key-theorem">A Key Theorem</h3>
+<p>If $D$ has $c$ weakly connected components (pieces that remain connected when arc directions are ignored), then $\operatorname{rank}(M) = n - c$.</p>
+<p><strong>Proof.</strong> Suppose $y^{T}M = 0$. The column for an arc from $u$ to $v$ gives $y_u - y_v = 0$. So $y$ is constant on each component, and may differ between components. The space of such vectors has dimension $c$, so $\operatorname{rank}(M) = n - c$. $\blacksquare$</p>
+<h3 id="problem-solving-application-network-flow">Problem-Solving Application: Network Flow</h3>
+<p>Let $f_j$ be the flow on arc $j$, and $b_i$ the net amount leaving vertex $i$. Conservation of flow is then simply</p>
+$$
+Mf = b
+$$
+<p><strong>Problem.</strong> Send $5$ units from vertex $1$ to vertex $4$. What flows are possible?</p>
+<p><strong>Solution.</strong> Here $b = (5, 0, 0, -5)^{T}$. Set $f_2 = t$ and solve row by row:</p>
+<li>Vertex 1: $f_1 + t = 5$, so $f_1 = 5 - t$.</li>
+<li>Vertex 2: $-f_1 + f_3 = 0$, so $f_3 = 5 - t$.</li>
+<li>Vertex 3: $-t - f_3 + f_4 = 0$, so $f_4 = 5$.</li>
+<li>Vertex 4: $-f_4 = -5$, which checks.</li>
+<p>If flows cannot be negative, then $0 \le t \le 5$.</p>
+<p>The theorem predicts the single free parameter: there are $m - \operatorname{rank}(M) = 4 - 3 = 1$ degrees of freedom. It corresponds to shifting flow around the cycle formed by $a_1$, $a_3$, and $a_2$ (traversed backward).</p>
+<p><strong>Try it:</strong> Why is there no solution if $b = (5, 0, 0, -4)^{T}$? Add all the rows of $Mf = b$ and see what must be true of $b$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch2: Extensions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

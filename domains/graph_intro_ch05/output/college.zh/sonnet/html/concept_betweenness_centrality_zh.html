@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Betweenness Centrality | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="betweenness-centrality">Betweenness Centrality</h2>
+<p><strong>中介中心性</strong>（betweenness centrality）衡量一个顶点在多大程度上充当其他顶点之间的"桥梁"。对无向连通图 $G=(V,E)$ 中的顶点 $u$，定义为</p>
+$$
+C_B(u)=\sum_{\substack{\{s,t\}\subseteq V\setminus\{u\}\\ s\neq t}}\frac{\sigma_{st}(u)}{\sigma_{st}}
+$$
+<p>其中 $\sigma_{st}$ 是 $s$ 到 $t$ 的最短路径条数，$\sigma_{st}(u)$ 是其中经过 $u$ 的条数。设顶点数 $n\ge 3$，除以 $\frac{(n-1)(n-2)}{2}$ 可归一化到 $[0,1]$，便于比较不同规模的图。</p>
+<h3 id="例题">例题</h3>
+<p>图的边为 $AB, AC, BD, CD, DE$。求 $C_B(D)$。</p>
+<p>不含 $D$ 的顶点对共 6 个：</p>
+<li>$AB$、$AC$ 直接相连，贡献为 0。</li>
+<li>$BC$ 有两条最短路径（经 $A$ 或经 $D$），贡献为 $1/2$。</li>
+<li>$AE$、$BE$、$CE$ 的所有最短路径都经过 $D$，各贡献 1。</li>
+<p>因此 $C_B(D)=3.5$，归一化值为 $3.5/6\approx 0.58$。同理可得 $A, B, C, E$ 的值为 $0.5, 1, 1, 0$，可见 $D$ 是关键枢纽：删去它，$E$ 就与网络断开。</p>
+<p><strong>验算技巧</strong>：距离为 $d(s,t)$ 的每条最短路径有 $d(s,t)-1$ 个中间点，故 $\sum_u C_B(u)=\sum_{\{s,t\}}[d(s,t)-1]$。本例两边都等于 6。</p>
+<h3 id="解题应用-brandes-算法">解题应用：Brandes 算法</h3>
+<p>大图中逐对枚举路径代价过高。Brandes 算法对每个源点 $s$ 先做广度优先搜索，求出最短路径数 $\sigma_{sv}$，再按距离从远到近累加"依赖值"：</p>
+$$
+\delta_s(v)=\sum_{w:\,v\in P_s(w)}\frac{\sigma_{sv}}{\sigma_{sw}}\bigl(1+\delta_s(w)\bigr)
+$$
+<p>$P_s(w)$ 是 $w$ 在最短路径上的前驱集合。式中比值表示到 $w$ 的最短路径有多大比例经过 $v$；"1"对应终点 $w$ 本身，$\delta_s(w)$ 对应更远的终点。</p>
+<p>以 $s=A$ 为例，$B,C,D,E$ 的路径数依次为 $1,1,2,2$。倒推得 $\delta_A(E)=0$，$\delta_A(D)=\frac{2}{2}(1+0)=1$，$\delta_A(B)=\delta_A(C)=\frac{1}{2}(1+1)=1$。</p>
+<p>对所有 $s\neq v$ 累加 $\delta_s(v)$，无向图再除以 2，即得 $C_B(v)$。无权图的时间复杂度为 $O(nm)$（$m$ 为边数，图连通），非负权中的正权图改用 Dijkstra 算法，为 $O(nm+n^2\log n)$；空间复杂度均为 $O(n+m)$。</p>
+<p><strong>解题提示</strong>：中介中心性高不等于度数高。连接两个社群的"桥"顶点可能只有两条边，却承载大量最短路径，在分析交通瓶颈或网络脆弱点时应优先检查。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

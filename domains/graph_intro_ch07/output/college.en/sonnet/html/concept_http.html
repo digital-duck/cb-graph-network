@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Http | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="http">Http</h2>
+<p><strong>HTTP</strong> (Hypertext Transfer Protocol) is the set of rules that Web clients, such as browsers, use to request and retrieve resources from Web servers. It follows a <strong>request-response</strong> pattern: the client sends a request, and the server returns a response. HTTP is <strong>stateless</strong>, meaning the protocol itself does not require the server to remember earlier requests. Sites that need memory, such as for logins or shopping carts, commonly add it with cookies.</p>
+<p>A request names a <strong>method</strong> (such as GET to retrieve or POST to submit data) and a <strong>target</strong>. A response carries a <strong>status code</strong>. Both include <strong>headers</strong> describing the message and may include a <strong>body</strong>. HTTP traditionally runs over TCP, while HTTP/3 runs over QUIC, which is built on UDP. HTTPS is HTTP protected by encryption.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>You visit <code>http://example.com/index.html</code>. After finding the server's address and opening a connection, the browser sends:</p>
+<pre><code>GET /index.html HTTP/1.1
+Host: example.com</code></pre>
+<p>The server might reply:</p>
+<pre><code>HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 48
+
+&lt;html&gt;&lt;body&gt;&lt;h1&gt;Hello, Web!&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;</code></pre>
+<p>The first digit of the status code gives its class: 2 means success, 3 redirection, 4 client error (404: not found), and 5 server error.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem.</strong> A page consists of one HTML file and five images on the same server. The round-trip time (RTT) is $50$ ms. Ignore address lookup, encryption, and transmission time. How long does loading take under each strategy?</p>
+<p><strong>Strategy 1: a new connection for every object, one at a time.</strong> Each object costs one RTT to open the TCP connection and one RTT for the request and response:</p>
+$$6 \times 2 \times 50 \text{ ms} = 600 \text{ ms}$$
+<p><strong>Strategy 2: one persistent connection, requests sent one at a time.</strong> You pay for the connection only once:</p>
+$$(1 + 6) \times 50 \text{ ms} = 350 \text{ ms}$$
+<p><strong>Strategy 3: one connection with multiplexing (as in HTTP/2).</strong> Use one RTT to connect and one to fetch the HTML. The browser then learns which images it needs and requests all five together:</p>
+$$(1 + 1 + 1) \times 50 \text{ ms} = 150 \text{ ms}$$
+<p><strong>Takeaway.</strong> When files are small, delay is dominated by the number of sequential round trips. To analyze a slow page, ask which requests must wait for others and which can overlap.</p>
+<p><strong>Try it.</strong> Repeat the calculation for $20$ images. Which strategy's loading time stays unchanged, and why is that idealized?</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

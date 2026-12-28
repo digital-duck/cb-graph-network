@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ip Address | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="ip-address">Ip Address</h2>
+<p><strong>定义</strong>：IP 地址是分配给网络接口、供路由器转发分组使用的逻辑地址。本节讨论 IPv4，其地址长 32 位，通常写成"点分十进制"：每 8 位一组，每组取值 0 到 255。（IPv6 地址长 128 位。）</p>
+<p>地址分为两部分：前面的<strong>网络号</strong>（前缀）标识所在网络，后面的<strong>主机号</strong>标识网络内的接口。记号 $/p$ 表示前 $p$ 位是网络号。<strong>子网掩码</strong>的前 $p$ 位为 1、其余为 0，将它与地址按位与，即得网络地址：</p>
+$$\text{网络地址} = \text{IP 地址} \;\text{AND}\; \text{子网掩码}$$
+<p>主机号全 0 表示网络本身，全 1 表示广播地址。因此当 $p \le 30$ 时，可分配给主机的地址数为</p>
+$$N = 2^{32-p} - 2$$
+<p><strong>例题</strong>：求 192.168.10.77/26 所在子网的信息。</p>
+<li>掩码有 26 个 1，即 255.255.255.192。</li>
+<li>只需计算最后一组：$77 = 01001101_2$，$192 = 11000000_2$，按位与得 $01000000_2 = 64$。</li>
+<li>网络地址为 192.168.10.64。主机号有 6 位，全部置 1 得广播地址 192.168.10.127。</li>
+<li>可用地址为 .65 至 .126，共 $2^6 - 2 = 62$ 个。</li>
+<p><strong>应用一：划分子网</strong>。将 200.1.1.0/24 分给三个部门，分别需要 100、50、25 台主机。</p>
+<p>方法是<strong>从需求最大的部门开始</strong>，选取满足 $2^{32-p} - 2 \ge$ 需求数的最大 $p$：</p>
+<p>| 部门需求 | 分配的子网 | 可用地址数 | |---|---|---| | 100 | 200.1.1.0/25 | 126 | | 50 | 200.1.1.128/26 | 62 | | 25 | 200.1.1.192/27 | 30 |</p>
+<p>剩余的 200.1.1.224/27 可留作扩展。注意，路由器接口也要占用地址，实际规划时应计入需求。</p>
+<p><strong>应用二：路由查找</strong>。某路由表含以下条目：</p>
+<li>10.1.0.0/16 → 接口 A</li>
+<li>10.1.2.0/24 → 接口 B</li>
+<li>10.1.2.128/26 → 接口 C</li>
+<p>目的地址为 10.1.2.200 的分组从哪里转发？路由器采用<strong>最长前缀匹配</strong>：在所有匹配的条目中，选 $p$ 最大者。该地址匹配 /16 和 /24；而 /26 条目只覆盖 .128 至 .191，不包含 .200。因此分组从<strong>接口 B</strong> 转发。</p>
+<p><strong>解题提示</strong>：先把前缀换算成地址范围，再判断归属。不要仅凭前几组数字相同就断定两个地址在同一子网。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

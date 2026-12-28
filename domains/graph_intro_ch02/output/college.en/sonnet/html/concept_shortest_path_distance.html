@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shortest Path Distance | Graph Intro Ch02</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="shortest-path-distance">Shortest Path Distance</h2>
+<p><strong>Definition.</strong> Let $G=(V,E)$ be a graph in which each edge $e$ has a weight $w(e)\ge 0$. The weight of a path $P$ is $w(P)=\sum_{e\in P} w(e)$. The <strong>shortest path distance</strong> from $u$ to $v$ is</p>
+$$
+d(u,v)=\min\{\,w(P) : P \text{ is a } (u,v)\text{-path}\,\}
+$$
+<p>A path achieving this minimum is a <strong>shortest path</strong>, or <strong>geodesic</strong>. If no path exists, we set $d(u,v)=\infty$. Also, $d(u,u)=0$. A geodesic need not be unique, and it need not use the fewest edges.</p>
+<p><strong>Worked example.</strong> An undirected graph has edge weights $w(sa)=4$, $w(sb)=1$, $w(ab)=2$, $w(at)=1$, and $w(bt)=5$. Find $d(s,t)$ by listing every path from $s$ to $t$:</p>
+<p>| Path | Weight | |---|---| | $s,a,t$ | $4+1=5$ | | $s,b,t$ | $1+5=6$ | | $s,b,a,t$ | $1+2+1=4$ | | $s,a,b,t$ | $4+2+5=11$ |</p>
+<p>So $d(s,t)=4$. The geodesic $s,b,a,t$ has three edges, yet it beats both two-edge routes.</p>
+<p><strong>Key property: optimal substructure.</strong> Every subpath of a shortest path is itself a shortest path.</p>
+<p><em>Proof.</em> Suppose a section of a geodesic $P$, running from $x$ to $y$, could be replaced by a lighter route. The replacement would produce a $(u,v)$-walk lighter than $P$. Deleting any repeated loops gives a path that is no heavier, since weights are nonnegative. This contradicts the minimality of $P$. $\blacksquare$</p>
+<p>It follows that for every vertex $v\ne s$,</p>
+$$
+d(s,v)=\min_{u \text{ adjacent to } v}\big[d(s,u)+w(uv)\big]
+$$
+<p>This relationship underlies Dijkstra's algorithm, which finalizes distances in increasing order. Here it gives $d(s,b)=1$, then $d(s,a)=3$, then $d(s,t)=4$.</p>
+<p><strong>Problem-solving application.</strong> Which roads actually matter for the fastest trip? When all weights are positive, edge $xy$, traveled from $x$ to $y$, lies on a shortest $(s,t)$-path exactly when</p>
+$$
+d(s,x)+w(xy)+d(y,t)=d(s,t)
+$$
+<p>For edge $ba$: $1+2+1=4$, so it is essential to this route. For edge $bt$: $1+5+0=6>4$, so closing that road would not affect the trip.</p>
+<p><strong>Try it.</strong> By how much must $w(bt)$ decrease to create a second geodesic? The route through $bt$ costs $1+w(bt)$. Setting this equal to $4$ gives $w(bt)=3$, a decrease of $2$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch2: Extensions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

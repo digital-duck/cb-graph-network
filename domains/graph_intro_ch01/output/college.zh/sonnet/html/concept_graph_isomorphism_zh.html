@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph Isomorphism | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="graph-isomorphism-图同构">Graph Isomorphism（图同构）</h2>
+<p><strong>定义</strong>：设 $G=(V_G,E_G)$ 与 $H=(V_H,E_H)$ 是简单无向图。若存在双射 $f:V_G\to V_H$，使得对任意两个顶点 $u,v\in V_G$ 都有</p>
+$$\{u,v\}\in E_G \iff \{f(u),f(v)\}\in E_H$$
+<p>则称两图<strong>同构</strong>，记作 $G\cong H$。同构的图只是顶点名称或画法不同，结构完全一样。用邻接矩阵表述：$G\cong H$ 当且仅当存在置换矩阵 $P$，使 $A_H=PA_GP^{\mathsf T}$。</p>
+<p><strong>不变量定理</strong>：若 $f$ 是同构，则对每个顶点 $v$ 有 $\deg(v)=\deg(f(v))$。 <strong>证明</strong>：$f$ 把 $v$ 的邻居映到 $f(v)$ 的邻居；反过来，$f(v)$ 的每个邻居也都来自 $v$ 的某个邻居。因此两个邻居集合一一对应，大小相等。$\blacksquare$</p>
+<p>顶点数、边数、度数序列、连通分支数、各长度环的个数都是同构不变量。</p>
+<h3 id="例题">例题</h3>
+<p>$G$ 是五边形，边为 $12,23,34,45,51$；$H$ 是五角星，边为 $13,35,52,24,41$。两图是否同构？</p>
+<p><strong>解</strong>：两图都有5个顶点、5条边，每个顶点度数为2，因此值得尝试构造映射。沿着两个环依次对应：</p>
+$$f(1)=1,\ f(2)=3,\ f(3)=5,\ f(4)=2,\ f(5)=4$$
+<p>逐边检验：$G$ 的五条边依次映为 $13,35,52,24,41$，恰好是 $H$ 的全部边。故 $G\cong H$。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：六边形 $C_6$ 与“两个互不相连的三角形”是否同构？</p>
+<p>两图都有6个顶点、6条边，度数序列都是 $(2,2,2,2,2,2)$。但 $C_6$ 连通且不含三角形，后者有两个连通分支和两个三角形，所以<strong>不同构</strong>。</p>
+<p>这说明：不变量不同，可以断定不同构；不变量相同，<strong>不能</strong>断定同构。</p>
+<p><strong>解题步骤</strong>：</p>
+<li>先比较顶点数、边数和度数序列。</li>
+<li>再比较连通性、环结构等。</li>
+<li>若仍无法区分，就构造映射：优先匹配度数特殊的顶点，再向邻居扩展，遇到矛盾则回溯。</li>
+<li>找到映射后，必须验证邻接与非邻接关系都被保持。当两图边数相同时，只需验证每条边都映为边。</li>
+<p><strong>复杂度</strong>：暴力搜索最多要尝试 $n!$ 个双射；$n=10$ 时已有 $3{,}628{,}800$ 个。图同构问题属于 NP，但目前既不知道它能否在多项式时间内解决，也未证明它是 NP 完全的。Babai 给出了拟多项式时间算法，运行时间为 $\exp\big((\log n)^{O(1)}\big)$。</p>
+<p><strong>练习</strong>：两棵各有4个顶点的树，一棵是路径，另一棵是星形。它们同构吗？（提示：比较最大度数。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

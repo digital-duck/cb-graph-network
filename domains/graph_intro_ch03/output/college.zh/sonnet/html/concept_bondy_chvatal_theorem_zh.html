@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bondy Chvatal Theorem | Graph Intro Ch03</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bondy-chvatal-theorem">Bondy Chvatal Theorem</h2>
+<p><strong>哈密顿圈</strong>是经过图中每个顶点恰好一次的圈，含有哈密顿圈的图称为<strong>哈密顿图</strong>。判定任意图是否为哈密顿图是 NP 完全问题。邦迪–赫瓦塔尔定理提供了一种工具：先按规则给图加边，再判断加边后的图。</p>
+<h3 id="定义与定理">定义与定理</h3>
+<p>设 $G$ 是有 $n \ge 3$ 个顶点的简单图。反复寻找满足下式的<strong>不相邻</strong>顶点对 $u,v$，并添加边 $uv$（度数按当前的图计算）：</p>
+$$
+\deg(u)+\deg(v)\ge n
+$$
+<p>直到不存在这样的顶点对为止。所得的图称为 $G$ 的<strong>闭包</strong> $\mathrm{cl}(G)$，它与加边顺序无关。</p>
+<p><strong>定理</strong>：$G$ 是哈密顿图，当且仅当 $\mathrm{cl}(G)$ 是哈密顿图。</p>
+<p><strong>证明</strong>：只需证明每一步加边不改变哈密顿性。加边不会破坏已有的圈。反之，设 $G+uv$ 有一个使用边 $uv$ 的哈密顿圈，则 $G$ 中有哈密顿路径 $u=v_1,v_2,\dots,v_n=v$。令</p>
+$$
+S=\{i : u \text{ 与 } v_{i+1} \text{ 相邻}\},\quad T=\{i : v \text{ 与 } v_i \text{ 相邻}\}
+$$
+<p>两者都是 $\{1,\dots,n-1\}$ 的子集，且 $|S|+|T|=\deg(u)+\deg(v)\ge n$，故必有公共元素 $i$。于是 $v_1v_{i+1}v_{i+2}\cdots v_nv_iv_{i-1}\cdots v_1$ 是 $G$ 中的哈密顿圈。∎</p>
+<h3 id="例题">例题</h3>
+<p>六人 $a$ 至 $f$ 围坐圆桌，要求邻座必须相识。相识关系为 $ab, ac, bc, bd, be, cd, ce, df, ef$。能否安排？</p>
+<p>初始度数依次为 $2,4,4,3,3,2$，这里 $n=6$。</p>
+<li>添加 $bf, cf, de$（度数和均为 6）。</li>
+<li>此时 $d,e,f$ 的度数都是 4，而 $a$ 为 2，故可添加 $ad$。</li>
+<li>接着添加 $ae, af$。</li>
+<p>闭包是完全图 $K_6$，必有哈密顿圈，所以<strong>可以安排</strong>。例如 $a\to b\to d\to f\to e\to c\to a$。</p>
+<p>注意原图中 $\deg(a)+\deg(d)=5<6$，因此不能直接用奥尔定理；闭包方法的适用范围更广。</p>
+<h3 id="解题策略">解题策略</h3>
+<li>计算度数，反复加边，每次都<strong>更新度数</strong>。</li>
+<li>若闭包为完全图，则原图是哈密顿图。</li>
+<li>若闭包不是完全图，<strong>不能直接下结论</strong>，需分析闭包或原图。</li>
+<p><strong>练习</strong>：判断完全二分图 $K_{2,3}$。两部分顶点的度数分别为 3 和 2，$n=5$。二元部分的两点度数和为 6，应连边；三元部分任两点度数和为 4，不能连边，闭包到此为止。闭包虽不完全，但删去原二元部分的两个顶点后，会剩下 3 个孤立点。哈密顿图删去 $k$ 个顶点后至多有 $k$ 个连通分支，而 $3>2$，故闭包和原图都不是哈密顿图。</p>
+<p>反例提醒：圈 $C_6$ 的闭包就是它本身，并非完全图，但它显然是哈密顿图。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch3: Network traversal (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

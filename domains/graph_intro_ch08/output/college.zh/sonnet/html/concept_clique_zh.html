@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clique | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="clique">Clique</h2>
+<h3 id="定义">定义</h3>
+<p>设简单无向图 $G=(V,E)$，顶点集 $S\subseteq V$。若 $S$ 中任意两个顶点都相邻，则称 $S$ 导出一个<strong>完全子图</strong>。本节所说的<strong>团</strong>（clique）还须满足两个条件：$|S|\ge 3$，并且它不包含在任何更大的完全子图中（即"极大性"）。注意，许多教材把任意完全子图都称为团，把本节的对象称为"极大团"，阅读时应先确认定义。</p>
+<p><strong>极大性判别法</strong>：记 $N(u)$ 为 $u$ 的邻点集，则完全子图 $S$ 是极大的，当且仅当</p>
+$$\bigcap_{u\in S}N(u)=\varnothing$$
+<p><strong>证明</strong>：若交集中有顶点 $v$，则 $v\notin S$ 且 $v$ 与 $S$ 中所有顶点相邻，故 $S\cup\{v\}$ 是更大的完全子图。反之，若有更大的完全子图包含 $S$，则其中任一多出的顶点必属于该交集。$\blacksquare$</p>
+<h3 id="例题">例题</h3>
+<p>图的边为 $AB, AC, AD, BC, BD, CD, CE, DE, EF$。求所有团。</p>
+<li>$\{A,B,C\}$ 是完全子图，但 $D$ 与三者都相邻，所以它<strong>不是</strong>团。</li>
+<li>$\{A,B,C,D\}$ 没有公共邻点，是团。</li>
+<li>$\{C,D,E\}$ 没有公共邻点，是团。</li>
+<li>$\{E,F\}$ 虽然极大，但只有两个顶点，不计入。</li>
+<p>可见团的大小可以不同：<strong>极大</strong>（不能再扩充）不等于<strong>最大</strong>（顶点数最多）。$\{C,D,E\}$ 是极大的，却不是最大的。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：五位同学中，$O$ 与其余四人都能合作，另外 $1$–$2$、$2$–$3$、$3$–$4$、$4$–$1$ 也能合作。小组要求成员两两能合作。有哪些不可再扩充且至少三人的小组？若 $1$ 与 $3$ 也变得能合作，结果如何？</p>
+<p><strong>思路</strong>：逐边寻找公共邻点，扩充到无法扩充为止，最后去掉重复结果。</p>
+<p><strong>原图</strong>：边 $12$ 的公共邻点只有 $O$，得到 $\{O,1,2\}$。同理得 $\{O,2,3\}$、$\{O,3,4\}$、$\{O,4,1\}$，共 4 个团。</p>
+<p><strong>加入边 $13$ 后</strong>：$1,2,3,O$ 两两相邻，原来的两个三角形并入 $\{O,1,2,3\}$；另两个并入 $\{O,1,3,4\}$。由于 $2$ 与 $4$ 不相邻，无法继续扩充，最终有 2 个团。</p>
+<p>这说明：增加一条边，团的数目反而可能减少。</p>
+<p><strong>计算提示</strong>：手算方法适用于小图。系统地枚举极大团常用 Bron–Kerbosch 回溯算法。但在最坏情况下，团的数目随顶点数呈指数增长（Moon–Moser 定理：$n$ 为 3 的倍数时，极大团最多有 $3^{n/3}$ 个），因此任何列出全部团的算法在大图上都可能非常耗时。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

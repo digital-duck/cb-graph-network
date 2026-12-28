@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chromatic Number Degree Bound | Graph Intro Ch02</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="chromatic-number-degree-bound">Chromatic Number Degree Bound</h2>
+<h3 id="定义">定义</h3>
+<p>图的<strong>正常着色</strong>是给每个顶点分配一种颜色，使相邻顶点颜色不同。所需的最少颜色数称为<strong>色数</strong> $\chi(G)$。顶点的<strong>度</strong>是与它相连的边数，全图的最大度记为 $\Delta(G)$。</p>
+<p><strong>定理</strong>：对任意简单连通图 $G$，</p>
+$$\chi(G) \le \Delta(G) + 1$$
+<p><strong>证明（贪心着色）</strong>：准备 $\Delta(G)+1$ 种颜色，按任意顺序逐个处理顶点。轮到顶点 $v$ 时，它至多有 $\deg(v) \le \Delta(G)$ 个已着色的邻居，因此这些邻居至多占用 $\Delta(G)$ 种颜色，至少还剩一种可给 $v$。所有顶点都能如此完成着色，故定理成立。$\blacksquare$</p>
+<p>这个证明同时给出了一个算法，运行时间可做到 $O(|V|+|E|)$。</p>
+<h3 id="例题">例题</h3>
+<p>图 $G$ 由四边形 $ABCD$ 和一个同时连接 $C$、$D$ 的顶点 $E$ 组成。求 $\chi(G)$。</p>
+<li><strong>上界</strong>：$C$ 和 $D$ 的度为 3，其余顶点度为 2，所以 $\Delta=3$，$\chi(G)\le 4$。</li>
+<li><strong>贪心着色</strong>：按 $A,B,C,D,E$ 的顺序，每次取可用的最小编号颜色，依次得到 $1,2,1,2,3$。实际只用了 3 种颜色。</li>
+<li><strong>下界</strong>：$C,D,E$ 两两相邻，构成三角形，至少需要 3 种颜色。</li>
+<p>因此 $\chi(G)=3$。可见 $\Delta+1$ 只是保证够用，未必是最少。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：8 个社团要安排活动时段，有共同成员的社团不能同时活动。已知冲突关系构成连通图，每个社团最多与 3 个社团冲突，且其中有三个社团两两冲突。最少需要几个时段？</p>
+<p><strong>建模</strong>：社团为顶点，冲突为边，时段为颜色，所求即 $\chi(G)$。</p>
+<p><strong>初步估计</strong>：$\Delta\le 3$，所以 4 个时段一定够用。</p>
+<p><strong>改进上界</strong>：<strong>Brooks 定理</strong>指出，若连通图既不是完全图，也不是奇数长度的环，则 $\chi(G)\le\Delta(G)$。本图有 8 个顶点且 $\Delta\le 3$，不可能是完全图；它含有三角形，又有 8 个顶点并且连通，也不可能是一个环。由于图中有三角形，$\Delta\ge 2$；又因它不是环或路径（路径不含三角形），故 $\Delta=3$。于是 $\chi(G)\le 3$。</p>
+<p><strong>确定下界</strong>：三角形要求 $\chi(G)\ge 3$。所以最少需要 <strong>3 个时段</strong>。</p>
+<p><strong>解题要点</strong>：用 $\Delta+1$ 快速得到上界，用两两相邻的顶点组找下界，再检查能否用 Brooks 定理收紧。完全图 $K_n$ 和奇环恰好达到 $\Delta+1$；而星形图的 $\Delta$ 可以很大，色数却只有 2。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch2: Extensions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

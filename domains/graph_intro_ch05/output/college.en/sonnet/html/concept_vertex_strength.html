@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertex Strength | Graph Intro Ch05</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="vertex-strength">Vertex Strength</h2>
+<p><strong>Definition.</strong> In a weighted graph, each edge joining vertices $i$ and $j$ carries a weight $w_{ij}$, which might measure traffic, messages exchanged, or flight passengers. The <strong>strength</strong> of vertex $i$ is the total weight of the edges incident with it:</p>
+$$
+s_i = \sum_{j \in N(i)} w_{ij}
+$$
+<p>Here $N(i)$ is the set of neighbors of $i$. We assume an undirected graph with no self-loops. If every weight equals $1$, then $s_i$ equals the degree $k_i$, the number of incident edges. Strength therefore generalizes degree: degree counts connections, while strength measures their combined size.</p>
+<p><strong>Strength-sum identity.</strong> For any such graph with edge set $E$,</p>
+$$
+\sum_{i} s_i = 2 \sum_{\{i,j\} \in E} w_{ij}
+$$
+<p><em>Proof.</em> Each edge $\{i,j\}$ contributes $w_{ij}$ to exactly two strengths, $s_i$ and $s_j$. Adding all strengths therefore counts every edge weight twice. $\blacksquare$</p>
+<p><strong>Worked example.</strong> Four servers exchange data, with weights in gigabytes: $AB = 5$, $AC = 2$, $BC = 1$, $CD = 8$.</p>
+<p>| Vertex | Incident weights | Degree | Strength | |---|---|---|---| | $A$ | $5, 2$ | $2$ | $7$ | | $B$ | $5, 1$ | $2$ | $6$ | | $C$ | $2, 1, 8$ | $3$ | $11$ | | $D$ | $8$ | $1$ | $8$ |</p>
+<p>As a check, the strengths sum to $32$, which is twice the total edge weight of $16$.</p>
+<p>Notice that $D$ has the smallest degree but the second-largest strength. A single heavy connection can matter more than several light ones. The average weight per connection, $s_i / k_i$, makes this visible: it is $8$ for $D$ but only $3$ for $B$.</p>
+<p><strong>Problem-solving application.</strong> Three cities are all directly linked. Their daily strengths, in hundreds of travelers, are $s_A = 9$, $s_B = 12$, and $s_C = 7$. How many travelers use each route?</p>
+<p><em>Step 1: Find the total weight.</em> By the identity, the total is $W = (9 + 12 + 7)/2 = 14$.</p>
+<p><em>Step 2: Isolate each edge.</em> In a triangle, each vertex touches every edge except the opposite one, so each edge weight equals $W$ minus the strength of the opposite vertex:</p>
+$$
+w_{BC} = 14 - 9 = 5, \quad w_{AC} = 14 - 12 = 2, \quad w_{AB} = 14 - 7 = 7
+$$
+<p><em>Step 3: Verify.</em> For city $A$, $7 + 2 = 9$, as required. The other two cities also check.</p>
+<p><strong>Try it.</strong> Could a triangle with nonnegative weights have strengths $20$, $6$, and $5$? Here $W = 15.5$, so the edge opposite the first vertex would have weight $15.5 - 20 < 0$. No such network exists, because one vertex's strength cannot exceed the sum of the other two.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch5: Network analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

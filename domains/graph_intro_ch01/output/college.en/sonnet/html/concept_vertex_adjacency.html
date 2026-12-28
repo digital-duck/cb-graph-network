@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertex Adjacency | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="vertex-adjacency">Vertex Adjacency</h2>
+<p><strong>Definition.</strong> Let $G = (V, E)$ be a simple undirected graph, with vertex set $V$ and edge set $E$. Two vertices $u$ and $v$ are <strong>adjacent</strong> if $\{u, v\} \in E$. The <strong>neighbor set</strong> (or open neighborhood) of $v$ is</p>
+$$
+N(v) = \{u \in V : \{u, v\} \in E\}
+$$
+<p>Two facts follow. Adjacency is <em>symmetric</em>: $u \in N(v)$ exactly when $v \in N(u)$. Also, since a simple graph has no loops, $v \notin N(v)$. The number of neighbors is the <strong>degree</strong> of the vertex, $\deg(v) = |N(v)|$.</p>
+<p><strong>Worked example.</strong> Let $V = \{A, B, C, D, E\}$ with edges $AB, AC, BC, BD, DE$. To find each neighbor set, scan the edge list and record the other endpoint of every edge touching the vertex.</p>
+<p>| Vertex | Neighbor set | Degree | |---|---|---| | $A$ | $\{B, C\}$ | 2 | | $B$ | $\{A, C, D\}$ | 3 | | $C$ | $\{A, B\}$ | 2 | | $D$ | $\{B, E\}$ | 2 | | $E$ | $\{D\}$ | 1 |</p>
+<p>The degrees sum to $10$, twice the number of edges. This always holds:</p>
+$$
+\sum_{v \in V} \deg(v) = 2|E|
+$$
+<p>The reason is that each edge $\{u, v\}$ is counted exactly twice, once in $N(u)$ and once in $N(v)$. This result, the <strong>handshake lemma</strong>, is a quick check on your neighbor sets.</p>
+<p><strong>Problem-solving application.</strong> Suppose the graph is a social network and edges are friendships. Whom should the app suggest to $A$? A common strategy is to rank non-friends by their number of mutual friends, $|N(A) \cap N(x)|$.</p>
+<li>The candidates are the vertices other than $A$ that are not in $N(A)$: $D$ and $E$.</li>
+<li>For $D$: $N(A) \cap N(D) = \{B\}$, giving one mutual friend.</li>
+<li>For $E$: $N(A) \cap N(E) = \varnothing$, giving none.</li>
+<p>The app should suggest $D$.</p>
+<p><strong>Computing it.</strong> If each neighbor set is stored as a hash set, testing whether two vertices are adjacent takes $O(1)$ expected time. Finding mutual neighbors of $u$ and $v$ means looping over the smaller set and testing membership in the other, for $O(\min(\deg(u), \deg(v)))$ expected time.</p>
+<p><strong>Try it.</strong> Can five people each have exactly three friends within their group? The degree sum would be $15$. By the handshake lemma it must equal $2|E|$, an even number, so no such network exists.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Wide Web | Graph Intro Ch07</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="world-wide-web">World Wide Web</h2>
+<p><strong>Definition.</strong> The World Wide Web is a distributed system of resources, such as pages and images, that are identified by addresses, retrieved over the Internet, and connected by links. The Web is not the Internet itself. The Internet is the network that moves data between computers, while the Web is one service that runs on it, alongside others such as email.</p>
+<p>It works through a shared set of rules for writing addresses, requesting resources, replying to requests, and describing pages and their links. It is <em>distributed</em> because no single computer holds all the pages. Anyone running a server can publish pages and link to pages elsewhere without maintaining a central index.</p>
+<p><strong>Worked example.</strong> You enter this address in a browser:</p>
+<p><code>https://example.org/courses/physics.html#waves</code></p>
+<li>The browser splits it into parts: <code>https</code> says to communicate securely, <code>example.org</code> names the server, <code>/courses/physics.html</code> identifies the page, and <code>waves</code> marks a place within it.</li>
+<li>The browser finds the machine that the name <code>example.org</code> refers to.</li>
+<li>It opens a secure connection to that machine.</li>
+<li>It asks for <code>/courses/physics.html</code>. The part after <code>#</code> stays in the browser and is not sent.</li>
+<li>The server replies, saying that the request succeeded and supplying the page.</li>
+<li>The browser displays the page and scrolls to the place marked <code>waves</code>.</li>
+<p><strong>Problem-solving application.</strong> Suppose that page uses one separate styling file, shows three different images, and has a link written as <code>../labs/pendulum.html</code>.</p>
+<p><em>Where does the link lead?</em> Start in the current folder, <code>/courses/</code>. The symbol <code>..</code> moves up one level, so the result is <code>https://example.org/labs/pendulum.html</code>.</p>
+<p><em>How many requests does the first visit need?</em> One for the page, one for the styling file, and three for the images, for a total of five. This assumes nothing is already saved in the browser, no requests are redirected, and nothing else is fetched, such as a site icon. The pendulum page is not requested until you follow the link.</p>
+<p><em>What went wrong if something fails?</em> Diagnose by stage:</p>
+<p>| Symptom | Likely cause | |---|---| | Server name cannot be found | The name lookup failed | | "404 Not Found" | The server was reached, but has nothing at that path | | "500 Internal Server Error" | The server failed while handling the request | | Text appears without styling | The request for the styling file may have failed |</p>
+<p>The key strategy is to trace the chain from name lookup to connection, request, reply, and display, then find the first step that breaks.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch7: Modern computer networks (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

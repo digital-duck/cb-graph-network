@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertex Degree | Graph Intro Ch01</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="vertex-degree">Vertex Degree</h2>
+<h3 id="definition">Definition</h3>
+<p>Let $G = (V, E)$ be a finite undirected graph, possibly with loops and multiple edges. The <strong>degree</strong> of a vertex $v \in V$, written $\delta(v)$, is the number of edges incident with $v$, with each loop counted twice. A loop counts twice because both of its ends attach to $v$. A vertex with $\delta(v) = 0$ is <strong>isolated</strong>, and one with $\delta(v) = 1$ is a <strong>pendant vertex</strong>.</p>
+<h3 id="the-handshaking-theorem">The Handshaking Theorem</h3>
+<p>For any such graph,</p>
+$$
+\sum_{v \in V} \delta(v) = 2|E|
+$$
+<p><strong>Proof.</strong> Count the edge ends in $G$. Grouping them by vertex gives the sum of the degrees. Grouping them by edge gives $2|E|$, since every edge, including a loop, has exactly two ends. Both methods count the same set. $\blacksquare$</p>
+<p><strong>Corollary.</strong> The number of odd-degree vertices is even. Otherwise, the degree sum would be odd, contradicting the theorem.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Let $G$ have vertices $a, b, c, d$ and edges $ab$, $ac$, $bc$, $cd$, plus a loop at $d$.</p>
+<p>| Vertex | Incident edges | Degree | |---|---|---| | $a$ | $ab$, $ac$ | 2 | | $b$ | $ab$, $bc$ | 2 | | $c$ | $ac$, $bc$, $cd$ | 3 | | $d$ | $cd$, loop | $1 + 2 = 3$ |</p>
+<p>The degree sum is $2+2+3+3 = 10 = 2 \cdot 5$, matching the five edges. Exactly two vertices have odd degree, as the corollary allows.</p>
+<h3 id="problem-solving-applications">Problem-Solving Applications</h3>
+<p><strong>1. Ruling out a network.</strong> Can 9 computers each be directly cabled to exactly 5 others? The degree sum would be $9 \cdot 5 = 45$. Since 45 is odd, no such network exists.</p>
+<p><strong>2. Finding an unknown vertex count.</strong> A graph has 12 edges. Two vertices have degree 5, and all others have degree 2. If there are $k$ other vertices, then</p>
+$$
+2(5) + 2k = 2(12)
+$$
+<p>so $k = 7$, giving 9 vertices in total.</p>
+<p><strong>3. Testing a degree list.</strong> A <strong>simple graph</strong> has no loops or multiple edges. Can one have degrees $3, 3, 1, 1$? The sum is 8, which is even, so the theorem does not rule it out. However, with four vertices, each degree-3 vertex must connect to all three others. Each remaining vertex would then have degree at least 2, not 1. No such simple graph exists.</p>
+<p><strong>Strategy:</strong> Check the parity of the degree sum first. An odd sum proves impossibility, but an even sum does not guarantee that a <em>simple</em> graph exists. You must still check the structural constraints.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch1: Foundations (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generalized Barabasi Albert Graph | Graph Intro Ch06</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="generalized-barabasi-albert-graph">Generalized Barabasi Albert Graph</h2>
+<h3 id="定义">定义</h3>
+<p><strong>广义 Barabási–Albert 图</strong>是在经典 BA 模型的"增长 + 优先连接"之外，再允许<strong>老顶点之间</strong>继续连边的随机图模型（"广义 BA"在文献中有多种版本，本节讨论内部加边版本）。每个时间步执行两件事：</p>
+<li>加入一个新顶点，带 $m$ 条边，按与度成正比的概率连向老顶点；</li>
+<li>在老顶点之间添加 $c$ 条边，选中顶点对 $(i,j)$ 的概率正比于 $k_i k_j$。</li>
+<p><strong>幂律指数的推导（平均场近似）。</strong> 时刻 $t$ 的总度数约为 $2(m+c)t$。新顶点的边使顶点 $i$ 的度以 $m k_i / \sum_j k_j$ 的速率增长。内部边有两个端点，在大网络中每个端点近似按度选取，贡献为 $2c\,k_i/\sum_j k_j$。因此</p>
+$$\frac{dk_i}{dt}=\beta\,\frac{k_i}{t},\qquad \beta=\frac{m+2c}{2(m+c)}$$
+<p>设顶点 $i$ 在时刻 $t_i$ 加入，初始度为 $m$，解得 $k_i(t)=m\,(t/t_i)^{\beta}$。由于加入时间近似均匀分布，可得度分布尾部 $P(k)\sim k^{-\gamma}$，其中</p>
+$$\gamma=1+\frac{1}{\beta}=2+\frac{m}{m+2c}$$
+<p>当 $c=0$ 时回到 BA 模型的 $\gamma=3$；当 $c/m\to\infty$ 时 $\gamma\to 2$。</p>
+<h3 id="例题">例题</h3>
+<p>取 $m=2$，$c=1$。求 $\gamma$，并估计第 $100$ 步加入的顶点在第 $10000$ 步时的度。</p>
+<p><strong>解：</strong> $\beta=\dfrac{4}{6}=\dfrac{2}{3}$，故 $\gamma=2.5$。</p>
+$$k=2\times\left(\frac{10000}{100}\right)^{2/3}\approx 43$$
+<p>同样条件下，经典 BA 模型（$c=0$）只给出 $k=2\times 100^{1/2}=20$。内部加边使早期顶点积累连接更快，枢纽更突出。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> 要生成一个平均度为 $12$、$\gamma=2.2$ 的合成网络，应如何选参数？</p>
+<p><strong>第一步：</strong> 平均度为 $2(m+c)=12$，所以 $m+c=6$。</p>
+<p><strong>第二步：</strong> 由 $\dfrac{m}{m+2c}=0.2$ 得 $c=2m$。</p>
+<p><strong>结果：</strong> $m=2$，$c=4$。</p>
+<p><strong>实现要点：</strong> 维护一个列表，让每个顶点出现的次数等于它的度。从中独立抽取两个元素，即可按近似正比于 $k_i k_j$ 的概率选出顶点对；遇到自环或重复边则重新抽取。</p>
+<p><strong>检查适用范围：</strong> 此模型在 $c\ge 0$ 时只能给出 $2<\gamma\le 3$。若实测网络的 $\gamma=3.5$，仅靠增加内部边无法拟合，需要引入其他机制（如初始吸引度）。另外，上述指数是大网络极限下的结果，有限规模的模拟会因禁止重边和度截断而出现偏差。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch6: Random networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

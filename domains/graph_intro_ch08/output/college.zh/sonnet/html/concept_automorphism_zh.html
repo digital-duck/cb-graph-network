@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automorphism | Graph Intro Ch08</title>
+<script>
+MathJax = {
+  loader: { load: ['[tex]/mathtools'] },
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']],
+         packages: { '[+]': ['mathtools'] } },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="/cb-graph-network/vendor/mathjax/tex-chtml.js" async></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="automorphism">Automorphism</h2>
+<h3 id="定义">定义</h3>
+<p>设 $G=(V,E)$ 是一个简单图。<strong>自同构</strong>（automorphism）是顶点集到自身的双射 $\sigma: V\to V$，并且对任意两个顶点 $u,v$ 都满足</p>
+$$\{u,v\}\in E \iff \{\sigma(u),\sigma(v)\}\in E$$
+<p>也就是说，重新安排顶点的位置后，相邻的仍然相邻，不相邻的仍然不相邻。恒等映射总是自同构，称为<strong>平凡自同构</strong>；其他自同构称为<strong>非平凡自同构</strong>，它们反映了图的对称性。$G$ 的全体自同构在映射复合下构成一个群，记作 $\mathrm{Aut}(G)$。</p>
+<p>解题的关键工具是<strong>不变量</strong>：自同构必须保持顶点的度数，即 $\deg(\sigma(v))=\deg(v)$。因此顶点只能映到度数相同的顶点。</p>
+<h3 id="例题">例题</h3>
+<p>图 $G$ 有顶点 $a,b,c,d,e$，边为 $ab, bc, ca, bd, ce$（一个三角形带两条“角”）。求 $\mathrm{Aut}(G)$。</p>
+<p><strong>第一步：按度数分类。</strong> $b,c$ 的度数为 3，$a$ 的度数为 2，$d,e$ 的度数为 1。</p>
+<p><strong>第二步：确定限制。</strong> $a$ 是唯一的 2 度顶点，所以 $\sigma(a)=a$。$\{b,c\}$ 只能在内部互换。$d$ 是 $b$ 的唯一叶子邻居，$e$ 是 $c$ 的唯一叶子邻居，所以 $d,e$ 的去向完全由 $b,c$ 决定。</p>
+<p><strong>第三步：列出结果。</strong> 只有两种可能：恒等映射，以及同时交换 $b\leftrightarrow c$、$d\leftrightarrow e$。逐边检查可知后者保持所有边，因此 $|\mathrm{Aut}(G)|=2$。</p>
+<h3 id="解题应用-标号计数">解题应用：标号计数</h3>
+<p><strong>问题：</strong> 用标号 $1$ 到 $5$ 标记完全二部图 $K_{2,3}$ 的顶点，能得到多少个不同的边集？</p>
+<p><strong>原理：</strong> 共有 $n!$ 种标号方式。两种标号给出相同的边集，当且仅当它们相差一个自同构。所以每个不同的图恰好被重复计算 $|\mathrm{Aut}(G)|$ 次：</p>
+$$\text{不同标号图的个数}=\frac{n!}{|\mathrm{Aut}(G)|}$$
+<p><strong>求解：</strong> $K_{2,3}$ 两侧顶点的度数不同（分别为 3 和 2），不能跨侧映射；而每一侧内部可以任意排列。因此 $|\mathrm{Aut}(G)|=2!\cdot 3!=12$，答案为 $5!/12=10$。</p>
+<p><strong>验证：</strong> 只需从 5 个标号中选出 2 个作为较小的一侧，$\binom{5}{2}=10$，两种方法一致。</p>
+<p><strong>注意：</strong> 度数相同只是能够互相映射的必要条件，并不充分。找出候选映射后，仍须确认它保持所有的边。对一般的大图，目前尚不知道有多项式时间算法能判定它是否存在非平凡自同构。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Graph Theory Ch8: Social networks (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>
